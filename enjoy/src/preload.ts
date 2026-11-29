@@ -604,6 +604,10 @@ contextBridge.exposeInMainWorld("__ENJOY_APP__", {
       return () => ipcRenderer.removeListener("learning-asr-progress", callback);
     },
   },
+  translationEngine: {
+    translate: (text: string, nativeLanguage: string, engine: unknown) =>
+      ipcRenderer.invoke("translation-engine-translate", text, nativeLanguage, engine),
+  },
   cloudflareTranscribe: {
     getConfig: () => ipcRenderer.invoke("cloudflare-transcribe-config-get"),
     setConfig: (update: import("./types/cloudflare-transcribe").CloudflareTranscribeConfigUpdate) => ipcRenderer.invoke("cloudflare-transcribe-config-set", update),

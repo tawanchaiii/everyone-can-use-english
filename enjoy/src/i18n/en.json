@@ -2165,5 +2165,16 @@
     "emptyKicker": "Practice",
     "emptyTitle": "No practice questions yet",
     "emptyDescription": "Create a lesson and then come back here to review proactively."
+  },
+  "translationEngine": {
+    "title": "Translation engine",
+    "description": "Send the Translate feature to a dedicated translation model (for example Hy-MT3 on this computer) instead of the AI provider. Explanations and lessons still use the AI provider.",
+    "baseUrl": "Base URL (OpenAI-compatible)",
+    "model": "Model",
+    "test": "Test translation",
+    "testHint": "Translates a short sentence into your native language.",
+    "testing": "Testing…",
+    "testSuccess": "Translation engine works: {{result}}",
+    "testFailed": "Translation engine failed: {{error}}"
   }
 }

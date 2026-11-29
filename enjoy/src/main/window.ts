@@ -17,6 +17,7 @@ import { registerLearningIpc } from "./learning/ipc";
 import { registerAcpIpc } from "./agents/acp-ipc";
 import { registerLearningAsrIpc } from "./learning-asr/ipc";
 import { registerCloudflareTranscribeIpc } from "./cloudflare-transcribe";
+import { registerTranslationEngineIpc } from "./translation-engine";
 import db from "@main/db";
 import settings from "@main/settings";
 import downloader from "@main/downloader";
@@ -793,6 +794,7 @@ ${log}
       : pathToFileURL(path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`)).href;
   registerLearningAsrIpc(mainWindow, mainFrameUrl, () => db.learning);
   registerCloudflareTranscribeIpc(mainWindow, mainFrameUrl);
+  registerTranslationEngineIpc(mainWindow, mainFrameUrl);
   registerLearningIpc(mainWindow, mainFrameUrl, () => db.learning);
   registerAcpIpc(mainWindow, mainFrameUrl, () => db.learning);
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {

@@ -19,6 +19,7 @@ export enum UserSettingKeyEnum {
   CLAUDE_ACP = "claude_acp",
   HOTKEYS = "hotkeys",
   GPT_ENGINE = "gpt_engine",
+  TRANSLATION_ENGINE = "translation_engine",
   STT_ENGINE = "stt_engine",
   TTS_CONFIG = "tts_config",
   PROVIDER_SELECTION_MIGRATION = "provider_selection_migration_v1",

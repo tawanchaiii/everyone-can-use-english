@@ -13,6 +13,7 @@ export * from "./native-language-settings";
 export * from "./learning-language-settings";
 
 export * from "./default-engine-settings";
+export * from "./translation-engine-settings";
 export * from "./openai-settings";
 export * from "./provider-settings";
 export * from "./library-settings";

@@ -333,6 +333,9 @@ type EnjoyAppType = {
     }>;
   };
   learningAsr: import("./learning-asr").LearningAsrBridge;
+  translationEngine: {
+    translate: (text: string, nativeLanguage: string, engine: unknown) => Promise<string>;
+  };
   cloudflareTranscribe: import("./cloudflare-transcribe").CloudflareTranscribeBridge;
   ffmpeg: {
     check: () => Promise<boolean>;

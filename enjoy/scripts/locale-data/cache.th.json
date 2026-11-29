@@ -9817,5 +9817,50 @@
     "source": "Mindmap",
     "target": "แผนภาพความคิด",
     "problems": []
+  },
+  "translationEngine.title": {
+    "source": "Translation engine",
+    "target": "เครื่องมือแปล",
+    "problems": []
+  },
+  "translationEngine.description": {
+    "source": "Send the Translate feature to a dedicated translation model (for example Hy-MT3 on this computer) instead of the AI provider. Explanations and lessons still use the AI provider.",
+    "target": "ส่งฟีเจอร์แปลไปยัง model แปลเฉพาะ (เช่น Hy-MT3 บนคอมพิวเตอร์นี้) แทนที่จะใช้ provider AI คำอธิบายและบทเรียนยังคงใช้ provider AI",
+    "problems": []
+  },
+  "translationEngine.baseUrl": {
+    "source": "Base URL (OpenAI-compatible)",
+    "target": "URL พื้นฐาน (รองรับ OpenAI)",
+    "problems": []
+  },
+  "translationEngine.model": {
+    "source": "Model",
+    "target": "model",
+    "problems": []
+  },
+  "translationEngine.test": {
+    "source": "Test translation",
+    "target": "ทดสอบการแปล",
+    "problems": []
+  },
+  "translationEngine.testHint": {
+    "source": "Translates a short sentence into your native language.",
+    "target": "แปลประโยคสั้นๆ ให้เป็นภาษาแม่ของคุณ",
+    "problems": []
+  },
+  "translationEngine.testing": {
+    "source": "Testing…",
+    "target": "กำลังทดสอบ…",
+    "problems": []
+  },
+  "translationEngine.testSuccess": {
+    "source": "Translation engine works: {{result}}",
+    "target": "เครื่องมือแปลทำงานได้: {{result}}",
+    "problems": []
+  },
+  "translationEngine.testFailed": {
+    "source": "Translation engine failed: {{error}}",
+    "target": "เครื่องมือแปลล้มเหลว: {{error}}",
+    "problems": []
   }
 }

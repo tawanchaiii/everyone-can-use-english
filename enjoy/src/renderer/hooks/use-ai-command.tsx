@@ -7,6 +7,7 @@ import {
   lookupCommand,
   extractStoryCommand,
   translateCommand,
+  resolveTranslationEngine,
   analyzeCommand,
   punctuateCommand,
   summarizeTopicCommand,
@@ -14,6 +15,7 @@ import {
   chatSuggestionCommand,
 } from "@commands";
 import type { ChatModelOptions } from "@/lib/chat-model";
+import { UserSettingKeyEnum } from "@/types/enums";
 import {
   createLocalLookupRecord,
   createLookupCacheKey,
@@ -123,11 +125,19 @@ export const useAiCommand = () => {
     cacheKey?: string
   ): Promise<string> => {
     void cacheKey;
-    const modelName = modelFor("translate");
-    const resolvedCacheKey = createAICacheKey("translate", text.trim(), cacheScope(modelName));
+    const engine = resolveTranslationEngine(
+      await EnjoyApp.userSettings.get(UserSettingKeyEnum.TRANSLATION_ENGINE)
+    );
+    const modelName = engine.enabled ? engine.model : modelFor("translate");
+    const scope = engine.enabled
+      ? { nativeLanguage, learningLanguage, provider: "translation-engine", model: engine.model }
+      : cacheScope(modelName);
+    const resolvedCacheKey = createAICacheKey("translate", text.trim(), scope);
     const cached = await EnjoyApp.cacheObjects.get(resolvedCacheKey);
     if (typeof cached === "string" && cached) return cached;
-    const translatedContent = await translateCommand(text, nativeLanguage, providerOptions(modelName));
+    const translatedContent = engine.enabled
+      ? await EnjoyApp.translationEngine.translate(text, nativeLanguage, engine)
+      : await translateCommand(text, nativeLanguage, providerOptions(modelName));
     await EnjoyApp.cacheObjects.set(resolvedCacheKey, translatedContent);
 
     return translatedContent;

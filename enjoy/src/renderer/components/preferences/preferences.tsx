@@ -41,6 +41,7 @@ import {
   SttSettings,
   TtsSettings,
   DefaultEngineSettings,
+  TranslationEngineSettings,
 } from "@renderer/components";
 import { DialogClose } from "@renderer/components/ui";
 import {
@@ -125,6 +126,7 @@ const tabs = (goTo: (tab: string) => void): PreferenceTab[] => [
               <SttSettings />
               <TtsSettings />
               <DefaultEngineSettings />
+              <TranslationEngineSettings />
               <ProviderSettings />
             </div>
           </SettingDisclosure>

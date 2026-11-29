@@ -2165,5 +2165,16 @@
     "emptyKicker": "Luyện tập",
     "emptyTitle": "Chưa có câu hỏi luyện tập",
     "emptyDescription": "Hãy tạo bài học rồi quay lại đây để ôn tập chủ động."
+  },
+  "translationEngine": {
+    "title": "Cơ chế dịch",
+    "description": "Gửi tính năng Dịch sang một mô hình dịch chuyên dụng (ví dụ Hy-MT3 trên máy tính này) thay vì nhà cung cấp AI. Các giải thích và bài học vẫn sử dụng nhà cung cấp AI.",
+    "baseUrl": "Địa chỉ cơ sở (OpenAI tương thích)",
+    "model": "Mô hình",
+    "test": "Kiểm thử dịch",
+    "testHint": "Dịch một câu ngắn sang ngôn ngữ mẹ đẻ của bạn.",
+    "testing": "Kiểm thử…",
+    "testSuccess": "Công cụ dịch đang hoạt động: {{result}}",
+    "testFailed": "Công cụ dịch thất bại: {{error}}"
   }
 }

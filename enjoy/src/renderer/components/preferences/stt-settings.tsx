@@ -14,7 +14,7 @@ import {
   AISettingsProviderContext,
 } from "@renderer/context";
 import { useContext, useEffect, useState } from "react";
-import { SttEngineOptionEnum } from "@/types/enums";
+import { SttEngineOptionEnum, UserSettingKeyEnum } from "@/types/enums";
 import { EchogardenSttSettings } from "@renderer/components";
 import {
   normalizeOpenAiTranscriptionModel,
@@ -23,6 +23,7 @@ import {
 } from "@/lib/speech-models";
 import {
   isLearningAsrEngine,
+  LOCAL_ASR_SERVER_DEFAULTS,
 } from "@/lib/learning-asr-models";
 
 type OpenAiSettingsWithTranscriptionModel = LlmProviderType & {
@@ -50,6 +51,9 @@ export const SttSettings = () => {
   const [cloudflareToken, setCloudflareToken] = useState("");
   const [cloudflareConfigured, setCloudflareConfigured] = useState(false);
   const [savingCloudflare, setSavingCloudflare] = useState(false);
+  const [localServer, setLocalServer] = useState<{ baseUrl: string; model: string }>({
+    ...LOCAL_ASR_SERVER_DEFAULTS,
+  });
   const openAiSettings = openai as
     | OpenAiSettingsWithTranscriptionModel
     | null
@@ -87,6 +91,21 @@ export const SttSettings = () => {
       setCloudflareConfigured(config.configured);
     });
   }, [EnjoyApp]);
+
+  useEffect(() => {
+    void EnjoyApp.userSettings
+      .get(UserSettingKeyEnum.LOCAL_ASR_SERVER)
+      .then((saved) => setLocalServer({
+        baseUrl: saved?.baseUrl || LOCAL_ASR_SERVER_DEFAULTS.baseUrl,
+        model: saved?.model || LOCAL_ASR_SERVER_DEFAULTS.model,
+      }));
+  }, [EnjoyApp]);
+
+  const saveLocalServer = (patch: Partial<typeof localServer>) => {
+    const next = { ...localServer, ...patch };
+    setLocalServer(next);
+    void EnjoyApp.userSettings.set(UserSettingKeyEnum.LOCAL_ASR_SERVER, next);
+  };
 
   useEffect(() => {
     if (selectedSttEngine !== SttEngineOptionEnum.LOCAL) {
@@ -162,7 +181,33 @@ export const SttSettings = () => {
             t("maiTranscribeDescription")}
           {selectedSttEngine === SttEngineOptionEnum.CLOUDFLARE_WORKERS_AI &&
             t("cloudflareWorkerTranscribeDescription")}
+          {selectedSttEngine === SttEngineOptionEnum.LOCAL_SERVER &&
+            t("localAsrServerDescription")}
         </div>
+        {selectedSttEngine === SttEngineOptionEnum.LOCAL_SERVER && (
+          <div
+            className="mt-4 space-y-3 text-sm text-ej-muted"
+            data-testid="local-asr-server-settings"
+          >
+            <div className="space-y-1">
+              <div>{t("localAsrServerBaseUrl")}</div>
+              <Input
+                type="url"
+                value={localServer.baseUrl}
+                onChange={(event) => saveLocalServer({ baseUrl: event.target.value.trim() })}
+                placeholder={LOCAL_ASR_SERVER_DEFAULTS.baseUrl}
+              />
+            </div>
+            <div className="space-y-1">
+              <div>{t("model")}</div>
+              <Input
+                value={localServer.model}
+                onChange={(event) => saveLocalServer({ model: event.target.value.trim() })}
+                placeholder={LOCAL_ASR_SERVER_DEFAULTS.model}
+              />
+            </div>
+          </div>
+        )}
         {selectedSttEngine === SttEngineOptionEnum.LOCAL && editingLocal && (
           <div className="mt-4 px-1 text-sm text-ej-muted">
             <EchogardenSttSettings
@@ -332,6 +377,9 @@ export const SttSettings = () => {
                     {t("azureFastTranscribeName")}
                   </SelectItem>
                   <SelectItem value={SttEngineOptionEnum.OPENAI}>OpenAI</SelectItem>
+                  <SelectItem value={SttEngineOptionEnum.LOCAL_SERVER} data-testid="stt-engine-local-server">
+                    {t("localAsrServerName")}
+                  </SelectItem>
           </SelectContent>
         </Select>
         {selectedSttEngine === SttEngineOptionEnum.LOCAL && (

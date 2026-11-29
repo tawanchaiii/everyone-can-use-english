@@ -190,6 +190,7 @@ export const AiServiceCards = (props: { onEnterKey: () => void }) => {
     { value: SttEngineOptionEnum.OPENAI, label: "OpenAI" },
     { value: SttEngineOptionEnum.AZURE_MAI, label: t("azureMaiTranscribeName") },
     { value: SttEngineOptionEnum.AZURE_SPEECH, label: t("azureFastTranscribeName") },
+    { value: SttEngineOptionEnum.LOCAL_SERVER, label: t("localAsrServerName") },
   ];
 
   const selectedSttEngine =
@@ -240,7 +241,8 @@ export const AiServiceCards = (props: { onEnterKey: () => void }) => {
     : (selectedSttEngine === SttEngineOptionEnum.AZURE_MAI ||
         selectedSttEngine === SttEngineOptionEnum.AZURE_SPEECH) && !azureTranscribeConfigured
       ? "needsKey"
-    : selectedSttEngine === SttEngineOptionEnum.LOCAL
+    : selectedSttEngine === SttEngineOptionEnum.LOCAL ||
+        selectedSttEngine === SttEngineOptionEnum.LOCAL_SERVER
       ? "local"
       : selectedSttEngine === SttEngineOptionEnum.OPENAI &&
           !getProviderConfig("openai").key

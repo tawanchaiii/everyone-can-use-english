@@ -1,4 +1,4 @@
-export type LearningAsrEngine = "cloudflare_workers_ai" | "mai_transcribe" | "openai" | "azure_mai" | "azure_speech";
+export type LearningAsrEngine = "cloudflare_workers_ai" | "mai_transcribe" | "openai" | "azure_mai" | "azure_speech" | "local_server";
 
 export type StudyTimelineEntry = {
   type: "sentence" | "word" | "token" | "phone";
@@ -73,6 +73,7 @@ export type LearningAsrErrorCode =
   | "asr_timeout"
   | "asr_cancelled"
   | "asr_network"
+  | "asr_local_server_unavailable"
   | "asr_invalid_audio"
   | "asr_invalid_response"
   | "asr_no_speech"

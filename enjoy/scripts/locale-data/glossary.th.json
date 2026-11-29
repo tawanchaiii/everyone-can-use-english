@@ -3,7 +3,9 @@
     "Enjoy",
     "MAI Transcribe",
     "MAI-Transcribe",
-    "OpenRouter"
+    "OpenRouter",
+    "Nemotron ASR",
+    "rapid-mlx"
   ],
   "keep": [
     "shadowing",

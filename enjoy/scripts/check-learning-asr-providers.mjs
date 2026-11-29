@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -242,6 +243,84 @@ try {
     await mai.transcribe(audio, { format: "wav", language: "en", duration: 60 });
     assert.deepEqual(deadlines, [90_000, 16 * 60_000, 90_000]);
   } finally { globalThis.setTimeout = originalSetTimeout; }
+
+  // local_server: a real loopback HTTP fixture, so fetch, multipart encoding and socket errors are exercised end to end.
+  const localRequests = [];
+  const localServer = http.createServer(async (request, response) => {
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const form = await new Response(Buffer.concat(chunks), {
+      headers: { "content-type": request.headers["content-type"] },
+    }).formData();
+    localRequests.push({ method: request.method, url: request.url, headers: request.headers, form });
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify({
+      text: " Local transcript ",
+      duration: 2,
+      segments: [{ id: 0, start: 0, end: 1.9, text: " Local transcript " }],
+    }));
+  });
+  await new Promise((resolve) => localServer.listen(0, "127.0.0.1", resolve));
+  const localPort = localServer.address().port;
+  try {
+    const local = subject.createLearningAsrProvider("local_server", {
+      localServer: { baseUrl: `http://127.0.0.1:${localPort}/v1///`, model: "nemotron-asr" },
+    });
+    assert.equal(local.engine, "local_server");
+    assert.equal(local.model, "nemotron-asr");
+    assert.equal(local.preferWhole, true);
+    assert.equal(local.maxWholeRequestBytes, 25_000_000);
+    assert.deepEqual(await local.transcribe(audio, { format: "wav", language: "en-US", duration: 2 }), {
+      transcript: "Local transcript",
+      segments: [{ text: "Local transcript", start: 0, end: 1.9 }],
+    });
+    const [localRequest] = localRequests;
+    assert.equal(localRequest.method, "POST");
+    assert.equal(localRequest.url, "/v1/audio/transcriptions");
+    assert.equal(localRequest.headers.authorization, undefined);
+    assert.equal(localRequest.form.get("model"), "nemotron-asr");
+    assert.equal(localRequest.form.get("response_format"), "verbose_json");
+    assert.deepEqual(localRequest.form.getAll("timestamp_granularities[]"), ["segment"]);
+    assert.equal(localRequest.form.get("language"), "en");
+    const localFile = localRequest.form.get("file");
+    assert.equal(localFile.name, "audio.wav");
+    assert.equal(Buffer.from(await localFile.arrayBuffer()).equals(audio), true);
+    await local.transcribe(audio, { format: "mp3", language: "", duration: 2 });
+    assert.equal(localRequests[1].form.has("language"), false);
+    assert.equal(localRequests[1].form.get("file").type, "audio/mpeg");
+  } finally {
+    await new Promise((resolve) => localServer.close(resolve));
+  }
+  for (const baseUrl of ["", "not a url", "ftp://127.0.0.1/v1", "file:///tmp/v1", "http://user:pass@127.0.0.1/v1", "http://127.0.0.1/v1?x=1"]) {
+    assert.throws(
+      () => subject.createLearningAsrProvider("local_server", { localServer: { baseUrl, model: "m" } }),
+      (error) => error?.code === "asr_failed",
+      baseUrl,
+    );
+  }
+  assert.throws(
+    () => subject.createLearningAsrProvider("local_server", { localServer: { baseUrl: "http://127.0.0.1:1/v1", model: " " } }),
+    (error) => error?.code === "asr_model_unsupported",
+  );
+  // A separate port that was bound then released: nothing listens, so the OS refuses the connection.
+  const closedServer = http.createServer();
+  await new Promise((resolve) => closedServer.listen(0, "127.0.0.1", resolve));
+  const closedPort = closedServer.address().port;
+  await new Promise((resolve) => closedServer.close(resolve));
+  const refused = subject.createLearningAsrProvider("local_server", {
+    localServer: { baseUrl: `http://127.0.0.1:${closedPort}/v1`, model: "nemotron-asr" },
+  });
+  await rejectsWithCode(
+    () => refused.transcribe(audio, { format: "wav", language: "en", duration: 1 }),
+    "asr_local_server_unavailable",
+  );
+  const refusedLocalhost = subject.createLearningAsrProvider("local_server", {
+    localServer: { baseUrl: `http://localhost:${closedPort}/v1`, model: "nemotron-asr" },
+  });
+  await rejectsWithCode(
+    () => refusedLocalhost.transcribe(audio, { format: "wav", language: "en", duration: 1 }),
+    "asr_local_server_unavailable",
+  );
 
   console.log("learning ASR provider checks passed");
 } finally {

@@ -197,6 +197,9 @@ export const TranscriptionCreateForm = (props: {
                   <SelectItem value={SttEngineOptionEnum.OPENAI}>
                     OpenAI
                   </SelectItem>
+                  <SelectItem value={SttEngineOptionEnum.LOCAL_SERVER}>
+                    {t("localAsrServerName")}
+                  </SelectItem>
                   <SelectItem value="upload">{t("upload")}</SelectItem>
                 </SelectContent>
               </Select>
@@ -224,6 +227,8 @@ export const TranscriptionCreateForm = (props: {
                     </div>
                   </>
                 )}
+                {form.watch("service") === SttEngineOptionEnum.LOCAL_SERVER &&
+                  t("localAsrServerDescription")}
                 {form.watch("service") === "upload" &&
                   t("uploadSpeechToTextDescription")}
               </FormDescription>
@@ -417,7 +422,8 @@ const TranscribeProgress = (props: {
         service === SttEngineOptionEnum.AZURE_MAI ||
         service === SttEngineOptionEnum.AZURE_SPEECH ||
         service === SttEngineOptionEnum.MAI_TRANSCRIBE ||
-        service === SttEngineOptionEnum.CLOUDFLARE_WORKERS_AI) &&
+        service === SttEngineOptionEnum.CLOUDFLARE_WORKERS_AI ||
+        service === SttEngineOptionEnum.LOCAL_SERVER) &&
         transcribingProgress > 0 && (
         <Progress
           value={transcribingProgress}

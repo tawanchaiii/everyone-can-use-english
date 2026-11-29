@@ -304,6 +304,9 @@ export const ChatForm = (props: { chat: ChatType; onFinish?: () => void }) => {
                   <SelectItem value={SttEngineOptionEnum.OPENAI}>
                             {t("openai")}
                           </SelectItem>
+                          <SelectItem value={SttEngineOptionEnum.LOCAL_SERVER}>
+                            {t("localAsrServerName")}
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                       <FormDescription>
@@ -324,6 +327,9 @@ export const ChatForm = (props: { chat: ChatType; onFinish?: () => void }) => {
                         {form.watch("config.sttEngine") ===
                           SttEngineOptionEnum.OPENAI &&
                           t("openaiSpeechToTextDescription")}
+                        {form.watch("config.sttEngine") ===
+                          SttEngineOptionEnum.LOCAL_SERVER &&
+                          t("localAsrServerDescription")}
                       </FormDescription>
                     </FormItem>
                   )}

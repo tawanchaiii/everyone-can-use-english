@@ -4,7 +4,14 @@ export const LEARNING_ASR_ENGINES = [
   "openai",
   "azure_mai",
   "azure_speech",
+  "local_server",
 ] as const;
+
+/** Any local OpenAI-compatible `/audio/transcriptions` server; defaults target rapid-mlx Nemotron ASR. */
+export const LOCAL_ASR_SERVER_DEFAULTS = Object.freeze({
+  baseUrl: "http://127.0.0.1:15001/v1",
+  model: "nemotron-asr",
+});
 
 export const LOCAL_ASR_ENGINE = "local" as const;
 export const LEGACY_ASR_ENGINES = ["enjoy_azure", "enjoy_cloudflare"] as const;
@@ -43,6 +50,11 @@ export const LEARNING_ASR_ENGINE_CAPABILITIES: Readonly<
   openai: Object.freeze({
     model: "configured",
     structuredTiming: "model-dependent",
+    longAudioPolicy: "provider-limited",
+  }),
+  local_server: Object.freeze({
+    model: "configured",
+    structuredTiming: "segment",
     longAudioPolicy: "provider-limited",
   }),
 });

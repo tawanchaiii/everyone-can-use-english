@@ -317,6 +317,7 @@ export const useTranscribe = () => {
           asr_timeout: "learningAsrTimeoutError",
           asr_cancelled: "learningAsrCancelled",
           asr_network: "learningAsrNetworkError",
+          asr_local_server_unavailable: "learningAsrLocalServerUnavailable",
           asr_invalid_audio: "learningAsrInvalidAudio",
           asr_invalid_response: "learningAsrInvalidResponse",
           asr_no_speech: "learningAsrNoSpeech",

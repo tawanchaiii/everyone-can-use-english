@@ -2176,5 +2176,9 @@
     "testing": "Kiểm thử…",
     "testSuccess": "Công cụ dịch đang hoạt động: {{result}}",
     "testFailed": "Công cụ dịch thất bại: {{error}}"
-  }
+  },
+  "localAsrServerName": "Server địa phương (tương thích với OpenAI)",
+  "localAsrServerDescription": "Chuyển giọng nói thành văn bản trên máy tính này thông qua một máy chủ phát âm tương thích với OpenAI, chẳng hạn như Nemotron ASR do rapid-mlx cung cấp. Không cần mật khẩu API; hãy khởi động máy chủ trước khi chuyển giọng nói thành văn bản.",
+  "localAsrServerBaseUrl": "URL cơ sở máy chủ",
+  "learningAsrLocalServerUnavailable": "Server chuyển giọng nói thành văn bản địa phương không đang chạy. Khởi động nó, sau đó thử lại."
 }

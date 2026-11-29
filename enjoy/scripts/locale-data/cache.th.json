@@ -9862,5 +9862,25 @@
     "source": "Translation engine failed: {{error}}",
     "target": "เครื่องมือแปลล้มเหลว: {{error}}",
     "problems": []
+  },
+  "localAsrServerName": {
+    "source": "Local server (OpenAI-compatible)",
+    "target": "เซิร์ฟเวอร์ภายในเครื่อง (รองรับ OpenAI)",
+    "problems": []
+  },
+  "localAsrServerDescription": {
+    "source": "Transcribe on this computer through a local OpenAI-compatible speech server, such as Nemotron ASR served by rapid-mlx. No API key is needed; start the server before transcribing.",
+    "target": "ถอดเสียงบนคอมพิวเตอร์นี้ผ่านเซิร์ฟเวอร์เสียงแบบ local ที่รองรับ OpenAI เช่น Nemotron ASR ที่ให้บริการโดย rapid-mlx ไม่จำเป็นต้องใช้ API key เริ่มเซิร์ฟเวอร์ก่อนที่จะถอดเสียง",
+    "problems": []
+  },
+  "localAsrServerBaseUrl": {
+    "source": "Server base URL",
+    "target": "URL เบื้องต้นของเซิร์ฟเวอร์",
+    "problems": []
+  },
+  "learningAsrLocalServerUnavailable": {
+    "source": "The local transcription server is not running. Start it, then retry.",
+    "target": "เซิร์ฟเวอร์ถอดเสียงในพื้นที่ไม่ได้ทำงานอยู่ ให้เริ่มใช้งาน จากนั้นลองใหม่",
+    "problems": []
   }
 }

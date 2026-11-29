@@ -10,7 +10,7 @@ import { getAzureTranscriptionCredentials } from "@main/speech/azure-config";
 import { prepareCloudflareAudio } from "@main/cloudflare-transcribe/preparation";
 import { UserSettingKeyEnum } from "../../types/enums";
 import type { LearningAsrRequest, LearningAsrResponse } from "../../types/learning-asr";
-import { isLearningAsrEngine } from "../../lib/learning-asr-models";
+import { isLearningAsrEngine, LOCAL_ASR_SERVER_DEFAULTS } from "../../lib/learning-asr-models";
 import { normalizeOpenAiTranscriptionModel } from "../../lib/speech-models";
 import { createLearningAsrService } from "./service";
 import { createLearningAsrProvider } from "./providers";
@@ -104,6 +104,13 @@ async function start(
         try { model = normalizeOpenAiTranscriptionModel(saved?.transcriptionModel); }
         catch { throw new LearningAsrError("asr_model_unsupported", "The configured transcription model is unsupported."); }
         config.openai = { key: clean(saved?.key), baseUrl: clean(saved?.baseUrl) || undefined, model };
+      }
+      if (request.service === "local_server") {
+        const saved = await UserSetting.get(UserSettingKeyEnum.LOCAL_ASR_SERVER);
+        config.localServer = {
+          baseUrl: clean(saved?.baseUrl) || LOCAL_ASR_SERVER_DEFAULTS.baseUrl,
+          model: clean(saved?.model) || LOCAL_ASR_SERVER_DEFAULTS.model,
+        };
       }
       runtime.scope.assertOpen(expectedContext);
       if (getRuntime() !== runtime) throw new LearningAsrError("asr_cancelled", "The learning profile changed.");

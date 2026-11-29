@@ -38,6 +38,7 @@ export type LearningAsrProviderConfig = {
   mai?: { key: string };
   openai?: { key: string; baseUrl?: string; model: string };
   azure?: { key: string; endpoint: string; region?: string };
+  localServer?: { baseUrl: string; model: string };
 };
 
 const CLOUDFLARE_MODEL = "@cf/openai/whisper-large-v3-turbo";
@@ -125,6 +126,32 @@ function normalizeOpenAiBaseUrl(value?: string): string {
   });
   const pathname = url.pathname.replace(/\/+$/u, "");
   return `${url.origin}${pathname}`;
+}
+
+function normalizeLocalServerBaseUrl(value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    return fail("asr_failed", "Local transcription server URL is invalid.");
+  }
+  if (
+    (url.protocol !== "http:" && url.protocol !== "https:") ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  ) {
+    return fail("asr_failed", "Local transcription server URL must be an http(s) URL.");
+  }
+  return `${url.origin}${url.pathname.replace(/\/+$/u, "")}`;
+}
+
+function isConnectionRefused(error: unknown): boolean {
+  // undici wraps the socket error; localhost may resolve to ::1 and 127.0.0.1 and yield an AggregateError.
+  const cause = asRecord(asRecord(error)?.cause);
+  return cause?.code === "ECONNREFUSED" ||
+    (Array.isArray(cause?.errors) && cause.errors.some(item => asRecord(item)?.code === "ECONNREFUSED"));
 }
 
 function normalizeAzureEndpoint(value: string): string {
@@ -694,6 +721,70 @@ function openAiProvider(
   };
 }
 
+function localServerProvider(
+  config: LearningAsrProviderConfig["localServer"],
+  fetchImpl: typeof fetch,
+): LearningAsrProvider {
+  if (!config) fail("asr_failed", "Local transcription server configuration is required.");
+  const endpoint = `${normalizeLocalServerBaseUrl(config.baseUrl)}/audio/transcriptions`;
+  const model = cleanString(config.model);
+  if (!model) fail("asr_model_unsupported", "Local transcription server model is required.");
+  const guardedFetch = createGuardedFetch(fetchImpl, {
+    transport: "main-fetch",
+    operation: "asr.local-server",
+  });
+  const providerFetch: typeof fetch = async (input, init) => {
+    try {
+      return await guardedFetch(input, init);
+    } catch (error) {
+      if (isConnectionRefused(error)) {
+        fail("asr_local_server_unavailable", "The local transcription server is not running.");
+      }
+      throw error;
+    }
+  };
+  return {
+    engine: "local_server",
+    model,
+    identity: identityFor({
+      engine: "local_server",
+      model,
+      endpoint,
+      responseFormat: "verbose_json",
+      timestamps: ["segment"],
+    }),
+    preferWhole: true,
+    maxWholeRequestBytes: MAX_OPENAI_AUDIO_BYTES,
+    minRequestIntervalMs: 0,
+    async transcribe(audio, options) {
+      const language = validateRequest(audio, options);
+      if (audio.length > MAX_OPENAI_AUDIO_BYTES) {
+        fail("asr_invalid_audio", "Local server audio exceeds the upload size limit.");
+      }
+      const mimeType = options.format === "wav" ? "audio/wav" : "audio/mpeg";
+      const form = new FormData();
+      form.append("file", new Blob([new Uint8Array(audio)], { type: mimeType }), `audio.${options.format}`);
+      form.append("model", model);
+      form.append("response_format", "verbose_json");
+      // Word granularity is rejected by servers like rapid-mlx; words are aligned locally.
+      form.append("timestamp_granularities[]", "segment");
+      if (language) form.append("language", language);
+      const response = asRecord(await fetchJson(
+        providerFetch,
+        endpoint,
+        { method: "POST", body: form },
+        options.signal,
+        "Local transcription server",
+        options.duration > 120 ? REQUEST_TIMEOUT_MS : 90_000,
+      ));
+      return validateProviderTranscript({
+        transcript: response?.text,
+        segments: response?.segments,
+      }, options.duration);
+    },
+  };
+}
+
 export function createLearningAsrProvider(
   service: LearningAsrEngine,
   config: LearningAsrProviderConfig,
@@ -710,6 +801,9 @@ export function createLearningAsrProvider(
   }
   if (service === "azure_mai" || service === "azure_speech") {
     return azureProvider(service, config.azure, fetchImpl);
+  }
+  if (service === "local_server") {
+    return localServerProvider(config.localServer, fetchImpl);
   }
   return fail("asr_model_unsupported", "Configured transcription engine is unsupported.");
 }

@@ -571,6 +571,8 @@ export { textCommand } from "./src/commands/text.command.ts";`,
     assert.equal(request.url, "http://127.0.0.1:1234/v1/chat/completions");
     assert.equal("authorization" in request.headers, false);
     assert.equal(request.body.model, "local-model");
+    // CORS-strict gateways (opencode-llm-proxy) reject the SDK telemetry headers in preflight.
+    assert.deepEqual(Object.keys(request.headers).filter((name) => name.startsWith("x-stainless")), []);
 
     await createChatModel({
       provider: "ollama",

@@ -346,8 +346,29 @@ const buildOpenAIConfiguration = (
     configuration.defaultHeaders = { Authorization: null };
   }
 
+  // The renderer calls local OpenAI-compatible servers cross-origin. Gateways
+  // such as opencode-llm-proxy only allow standard headers in CORS preflight,
+  // so drop the SDK's telemetry headers; a null default header removes it.
+  if (provider === "lmstudio") {
+    configuration.defaultHeaders = {
+      ...(configuration.defaultHeaders as Record<string, unknown> | undefined),
+      ...Object.fromEntries(STAINLESS_HEADERS.map((name): [string, null] => [name, null])),
+    };
+  }
+
   return configuration;
 };
+
+const STAINLESS_HEADERS = [
+  "X-Stainless-Lang",
+  "X-Stainless-Package-Version",
+  "X-Stainless-OS",
+  "X-Stainless-Arch",
+  "X-Stainless-Runtime",
+  "X-Stainless-Runtime-Version",
+  "X-Stainless-Retry-Count",
+  "X-Stainless-Timeout",
+];
 
 export function createChatModel(
   options: ChatModelOptions = {}

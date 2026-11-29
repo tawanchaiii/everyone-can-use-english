@@ -47,6 +47,9 @@ pub async fn dispatch_backend(
     if let Some(result) = commands::db::handle(backend, channel, args).await {
         return Some(result);
     }
+    if let Some(result) = commands::documents::handle(backend, channel, args).await {
+        return Some(result);
+    }
     commands::user_settings::handle(backend, channel, args).await
 }
 

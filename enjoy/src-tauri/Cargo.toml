@@ -48,6 +48,7 @@ libloading = "0.9"
 realfft = "3.5"
 speexdsp-resampler = "0.1"
 unicode-segmentation = "1.13"
+yt-dlp = "2.10.0"
 
 [dev-dependencies]
 tempfile = "3.27"

@@ -10,13 +10,11 @@ const root = path.resolve(import.meta.dirname, "..");
 const triple = execFileSync("rustc", ["-vV"], { cwd: path.join(root, "src-tauri") })
   .toString()
   .match(/^host: (.+)$/m)[1];
-const arch = { "aarch64-apple-darwin": "arm64", "x86_64-apple-darwin": "x64" }[triple];
-if (!arch) throw new Error(`No bundled binaries for ${triple} yet (ADR-008: macOS first)`);
+if (!["aarch64-apple-darwin", "x86_64-apple-darwin"].includes(triple)) throw new Error(`No bundled binaries for ${triple} yet (ADR-008: macOS first)`);
 
 const binaries = {
   ffmpeg: "node_modules/ffmpeg-static/ffmpeg",
   ffprobe: "node_modules/@andrkrn/ffprobe-static/ffprobe",
-  youtubedr: `lib/youtubedr/${arch}/darwin/youtubedr`,
 };
 
 const out = path.join(root, "src-tauri/binaries");

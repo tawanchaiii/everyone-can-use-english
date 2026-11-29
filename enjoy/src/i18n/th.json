@@ -1812,7 +1812,7 @@
       "otherRevisionStatus": "แสดงสถานะการสร้างของเวอร์ชันอื่น",
       "generationCompleted": "เนื้อหาได้ถูกสร้างขึ้นแล้ว",
       "generationCancelled": "การสร้างเนื้อหาหยุดลงแล้ว",
-      "capabilitiesRefreshed": "ตรวจสอบโคเด็กซ์ CLI และ Claude Code CLI อีกครั้ง",
+      "capabilitiesRefreshed": "ตรวจสอบ Codex, Claude Code และ OpenCode อีกครั้ง",
       "layoutSaved": "รูปแบบตำแหน่งจัดวางถูกบันทึกแล้ว",
       "mapDraftCreated": "ฉบับร่างได้ถูกสร้างขึ้นแล้ว และกำลังมีการสร้างหน้าศึกษา",
       "lessonDraftSaved": "ร่างและรายการที่เลือกไว้ของคุณได้รับการบันทึกแล้ว"
@@ -1845,7 +1845,7 @@
       "title": "การเชื่อมต่อ AI",
       "ready": "พร้อมสร้างเนื้อหาแล้ว",
       "notReady": "การสร้างเนื้อหายังไม่พร้อม",
-      "description": "Enjoy การเชื่อมต่อ Codex และ Claude Code ผ่าน ACP โดยใช้เซสชันเฉพาะสำหรับแต่ละบริการบนเครื่องของคุณ",
+      "description": "Enjoy ส่งต่อการเชื่อมต่อไปยัง Codex, Claude Code และ OpenCode ผ่าน ACP โดยมีเซสชันแยกสำหรับแต่ละบริการบนเครื่องของคุณ",
       "textAndImage": "ข้อความและภาพ",
       "textOnly": "ข้อความ",
       "unavailable": "ยังไม่พร้อม",

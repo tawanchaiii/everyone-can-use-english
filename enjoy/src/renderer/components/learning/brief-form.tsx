@@ -28,10 +28,10 @@ const inputStyle = "mt-1.5 block w-full rounded-[10px] border border-ej-line bg-
 const secondaryButtonStyle = `${controlStyle} border border-ej-line bg-ej-surface text-ej-ink hover:bg-ej-surface2`;
 const primaryButtonStyle = `${controlStyle} bg-ej-ink text-ej-bg hover:opacity-90`;
 const removeButtonStyle = `${controlStyle} text-ej-muted hover:bg-ej-bad-soft hover:text-ej-bad`;
-const LEARNING_PROVIDERS = ["codex", "claude", "azure-openai"] as const satisfies readonly Provider[];
+const LEARNING_PROVIDERS = ["codex", "claude", "opencode", "azure-openai"] as const satisfies readonly Provider[];
 const providerName = (provider: Provider) => provider === "codex"
   ? "Codex"
-  : provider === "claude" ? "Claude ACP" : "Azure OpenAI";
+  : provider === "claude" ? "Claude ACP" : provider === "opencode" ? "OpenCode" : "Azure OpenAI";
 const parseKeywords = (value: string) => value.split(/[\n,]+/u).map(keyword => keyword.trim()).filter(Boolean);
 
 const targetFields = [

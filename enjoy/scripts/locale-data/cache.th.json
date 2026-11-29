@@ -8309,8 +8309,8 @@
     "problems": []
   },
   "learningStudio.notices.capabilitiesRefreshed": {
-    "source": "Rechecked Codex CLI and Claude Code CLI.",
-    "target": "ตรวจสอบโคเด็กซ์ CLI และ Claude Code CLI อีกครั้ง",
+    "source": "Rechecked Codex, Claude Code and OpenCode.",
+    "target": "ตรวจสอบ Codex, Claude Code และ OpenCode อีกครั้ง",
     "problems": []
   },
   "learningStudio.notices.layoutSaved": {
@@ -8434,8 +8434,8 @@
     "problems": []
   },
   "learningStudio.connections.description": {
-    "source": "Enjoy connecting Codex and Claude Code via ACP, using a dedicated session for each service on your machine.",
-    "target": "Enjoy การเชื่อมต่อ Codex และ Claude Code ผ่าน ACP โดยใช้เซสชันเฉพาะสำหรับแต่ละบริการบนเครื่องของคุณ",
+    "source": "Enjoy connects to Codex, Claude Code and OpenCode over ACP, with a separate session for each service on your machine.",
+    "target": "Enjoy ส่งต่อการเชื่อมต่อไปยัง Codex, Claude Code และ OpenCode ผ่าน ACP โดยมีเซสชันแยกสำหรับแต่ละบริการบนเครื่องของคุณ",
     "problems": []
   },
   "learningStudio.connections.textAndImage": {

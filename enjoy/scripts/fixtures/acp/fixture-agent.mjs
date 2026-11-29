@@ -7,8 +7,11 @@ import {
   ndJsonStream,
 } from "@agentclientprotocol/sdk";
 import { Readable, Writable } from "node:stream";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { learningConversation } from "./learning-conversation.mjs";
+
+const LEARNING_PROMPT = "You are generating one bounded learning artifact for Enjoy.";
 
 const sessions = new Map();
 let nextSession = 0;
@@ -62,6 +65,34 @@ const app = agent({ name: "enjoy-acp-fixture" })
     const session = sessions.get(params.sessionId);
     if (!session) throw new Error("missing session");
     const text = params.prompt.filter((block) => block.type === "text").map((block) => block.text).join("\n");
+    // A learning job: play the conversation ENJOY_FIXTURE_LEARNING scripts through the Enjoy MCP server.
+    if (text.startsWith(LEARNING_PROMPT) && process.env.ENJOY_FIXTURE_LEARNING) {
+      const server = session.mcpServers[0];
+      const headers = Object.fromEntries((server?.headers ?? []).map((header) => [header.name, header.value]));
+      const script = JSON.parse(await readFile(process.env.ENJOY_FIXTURE_LEARNING, "utf8"));
+      let calls = 0;
+      const announce = async (tool) => {
+        const toolCall = {
+          toolCallId: `learning-${++calls}`,
+          title: `mcp.enjoy.${tool}`,
+          kind: "execute",
+          status: "pending",
+          rawInput: { server: server.name, tool, arguments: {} },
+          _meta: { claudeCode: { toolName: `mcp__${server.name}__${tool.replace("enjoy.", "enjoy_")}` } },
+        };
+        await client.notify(methods.client.session.update, {
+          sessionId: params.sessionId,
+          update: { sessionUpdate: "tool_call", ...toolCall },
+        });
+      };
+      const outcome = await learningConversation({ url: server.url, headers, script, signal, onTool: announce });
+      if (outcome === "cancelled" || session.cancelled) return { stopReason: "cancelled" };
+      await client.notify(methods.client.session.update, {
+        sessionId: params.sessionId,
+        update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text: `learning ${outcome}` } },
+      });
+      return { stopReason: "end_turn" };
+    }
     if (text === "role-check") {
       const configured = process.env.CODEX_CONFIG
         ? JSON.parse(process.env.CODEX_CONFIG).developer_instructions

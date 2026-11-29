@@ -79,11 +79,15 @@ pub async fn connect_internal(backend: &Backend) -> Result<Arc<Connected>, Strin
         .user_data_path()?
         .ok_or("Database profile is not ready")?;
     let user_data = fs::canonicalize(&user_data).map_err(|error| error.to_string())?;
+    backend.acp.set_proxy(crate::acp::agents::proxy_environment(
+        backend.settings.get("proxy")?.as_ref(),
+    ));
+    let generation = Box::new(learning::AcpGeneration::new(backend.acp.resolver()));
     let connected = Arc::new(Connected {
         db,
         connection_id: uuid::Uuid::new_v4().to_string(),
         profile_id,
-        learning: learning::LearningRuntime::new(user_data),
+        learning: learning::LearningRuntime::new(user_data, generation),
     });
     learning::open(&connected).await?;
     *backend.db.write().await = Some(connected.clone());

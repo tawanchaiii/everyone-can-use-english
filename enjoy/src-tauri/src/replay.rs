@@ -6,7 +6,8 @@
 //! `$TMP`, each distinct UUID becomes `<uuid:N>` in order of first appearance,
 //! timestamps become `<date>`, and `events` and `members` compare in any order
 //! (`NOISE.md`). A case listed in `<namespace>.known-diffs.jsonl` must produce
-//! exactly its `actual` value instead, an intended difference the user approved.
+//! exactly its `actual` value instead, an intended difference the user approved. That
+//! value is the recorded line edited, so its UUIDs are numbered with the recording's.
 
 #![expect(
     clippy::unwrap_used,
@@ -42,6 +43,7 @@ const REPLAYED: &[&str] = &[
     "pronunciationAssessments",
     "speeches",
     "learning",
+    "learningGeneration",
 ];
 
 fn cases_dir() -> PathBuf {
@@ -226,6 +228,8 @@ impl Normalizer {
                         .collect(),
                 )
             }
+            // A lease deadline is wall-clock milliseconds.
+            Value::Number(_) if key == Some("leaseExpiresAt") => Value::String("<ms>".into()),
             Value::Object(map) => Value::Object(
                 map.iter()
                     .map(|(k, v)| (k.clone(), self.normalize(v, Some(k))))
@@ -324,6 +328,17 @@ async fn settle() {
     }
 }
 
+/// The recorder sleeps through background learning work; here it is waited for.
+async fn generation_settled(run: &Run) {
+    let Ok(connected) = run.backend.connected().await else {
+        return;
+    };
+    let start = std::time::Instant::now();
+    while connected.learning.generation.busy() && start.elapsed().as_secs() < 60 {
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+    }
+}
+
 async fn replay(namespace: &str) -> Vec<String> {
     let dir = cases_dir();
     let cases = read_jsonl(&dir.join(format!("{namespace}.cases.jsonl")));
@@ -345,6 +360,13 @@ async fn replay(namespace: &str) -> Vec<String> {
     );
 
     let mut run = Run::new();
+    if namespace == "learningGeneration" {
+        // Every learning agent is the fixture ACP agent; the recorder plays the same script in process.
+        run.backend.acp = crate::acp::TextService::with(
+            Arc::new(|input| Box::pin(crate::acp::client::run_session(input))),
+            crate::commands::learning::generation_tests::fixture_agents(),
+        );
+    }
     let connect = dispatch_backend(&run.backend, "db-connect", &[])
         .await
         .unwrap()
@@ -363,7 +385,10 @@ async fn replay(namespace: &str) -> Vec<String> {
             _ => Vec::new(),
         };
         let dispatched = match channel {
-            "@wait" => Some(Ok(Value::Null)),
+            "@wait" => {
+                generation_settled(&run).await;
+                Some(Ok(Value::Null))
+            }
             "@sql" => {
                 run_sql(&run, args[0].as_str().unwrap(), args.get(1)).await;
                 Some(Ok(Value::Null))
@@ -382,7 +407,7 @@ async fn replay(namespace: &str) -> Vec<String> {
         }
         let actual = actual_norm.normalize(&outcome(&result, events), None);
         let wanted = match known.get(&name) {
-            Some(approved) => actual_norm.normalize(approved, None),
+            Some(approved) => expected_norm.normalize(approved, None),
             None => {
                 let recorded_result = if expected["ok"] == true {
                     Ok(expected["result"].clone())

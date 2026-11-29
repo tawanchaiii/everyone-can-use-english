@@ -6,7 +6,7 @@
 use super::{assets, jobs};
 use crate::backend::Connected;
 use crate::db::{Db, rows};
-use serde_json::{Map, Value, json};
+use serde_json::{Map, Value};
 use std::future::Future;
 use std::path::PathBuf;
 use std::pin::Pin;
@@ -18,18 +18,18 @@ use turso::Connection;
 pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 
 const WATCHDOG_INTERVAL: Duration = Duration::from_secs(1);
-pub const PROVIDERS: [&str; 3] = ["codex", "claude", "azure-openai"];
+pub const PROVIDERS: [&str; 4] = ["codex", "claude", "opencode", "azure-openai"];
 
 /// The native generation path (`src/main/learning/native-generation.ts`): the capability
 /// probe, `generate`, `retryGeneration`, `generateAsset`, `narrateMapNode`, and the provider
-/// attempts they own. The ACP unit (W6.2) implements it; speech stages go through `crate::tts`.
+/// attempts they own. `generation::AcpGeneration` implements it.
 pub trait Generation: Send + Sync {
     /// `capabilities({ fresh: true })`: one `{ provider, text, image, reason }` per provider.
     fn capabilities<'a>(&'a self, c: &'a Connected) -> BoxFuture<'a, Vec<Value>>;
     /// One generation action, its input already checked by the request schema.
     fn request<'a>(
         &'a self,
-        c: &'a Connected,
+        c: &'a Arc<Connected>,
         action: &'a str,
         input: &'a Map<String, Value>,
     ) -> BoxFuture<'a, Result<Value, String>>;
@@ -37,39 +37,12 @@ pub trait Generation: Send + Sync {
     fn cancel_attempt<'a>(&'a self, attempt_id: &'a str) -> BoxFuture<'a, Result<(), String>>;
     /// `isAttemptTracked`: provider cleanup for the attempt has not finished.
     fn is_attempt_tracked(&self, attempt_id: &str) -> bool;
-}
-
-/// Until W6.2 lands: generation actions answer `not_ported`, no provider work exists.
-pub struct NotPorted;
-
-impl Generation for NotPorted {
-    fn capabilities<'a>(&'a self, _c: &'a Connected) -> BoxFuture<'a, Vec<Value>> {
-        Box::pin(async {
-            PROVIDERS
-                .iter()
-                .map(|provider| {
-                    json!({"provider": provider, "text": false, "image": false, "reason": "native_unavailable"})
-                })
-                .collect()
-        })
-    }
-
-    fn request<'a>(
-        &'a self,
-        _c: &'a Connected,
-        action: &'a str,
-        _input: &'a Map<String, Value>,
-    ) -> BoxFuture<'a, Result<Value, String>> {
-        Box::pin(async move { Err(format!("not_ported:learning-request:{action}")) })
-    }
-
-    fn cancel_attempt<'a>(&'a self, _attempt_id: &'a str) -> BoxFuture<'a, Result<(), String>> {
-        Box::pin(async { Ok(()) })
-    }
-
-    fn is_attempt_tracked(&self, _attempt_id: &str) -> bool {
-        false
-    }
+    /// `pendingStops`: attempts whose stop failed; the watchdog retries them.
+    fn pending_stops(&self) -> Vec<String>;
+    /// Profile shutdown: stop every attempt this connection owns.
+    fn close(&self) -> BoxFuture<'_, ()>;
+    /// Background provider work or asset drains are still running.
+    fn busy(&self) -> bool;
 }
 
 pub struct LearningRuntime {
@@ -86,10 +59,10 @@ pub struct LearningRuntime {
 
 impl LearningRuntime {
     /// `assetRoot` is `<canonical userData>/learning-assets`.
-    pub fn new(user_data: PathBuf) -> Self {
+    pub fn new(user_data: PathBuf, generation: Box<dyn Generation>) -> Self {
         Self {
             asset_root: user_data.join("learning-assets"),
-            generation: Box::new(NotPorted),
+            generation,
             writes: tokio::sync::Mutex::new(()),
             closed: AtomicBool::new(false),
             health_error: Mutex::new(None),
@@ -155,12 +128,14 @@ impl LearningRuntime {
         }
     }
 
-    /// `close`/`quiesce`: no new work starts, and the write in flight finishes first.
+    /// `close`/`quiesce`: no new work starts, provider work stops, and the write in flight
+    /// finishes first.
     pub async fn close(&self) {
         self.closed.store(true, Ordering::SeqCst);
         if let Some(handle) = self.watchdog.lock().ok().and_then(|mut slot| slot.take()) {
             handle.abort();
         }
+        self.generation.close().await;
         drop(self.writes.lock().await);
     }
 }
@@ -206,16 +181,18 @@ async fn watchdog(connected: Weak<Connected>) {
     }
 }
 
-/// `tick`: expire stale leases and stop the provider work behind them.
-/// shortcut: a failed stop is not retried on the next tick (Electron's `pendingStops`); only
-/// W6.2 provider work can fail to stop, so add the retry set with it.
+/// `tick`: expire stale leases and stop the provider work behind them, retrying stops that
+/// failed before (`pendingStops`).
 async fn tick(connected: &Connected) -> Result<(), String> {
-    for attempt_id in jobs::expire_leases(connected).await? {
-        connected
-            .learning
-            .generation
-            .cancel_attempt(&attempt_id)
-            .await?;
+    let generation = &connected.learning.generation;
+    let mut stops = jobs::expire_leases(connected).await?;
+    for pending in generation.pending_stops() {
+        if !stops.contains(&pending) {
+            stops.push(pending);
+        }
+    }
+    for attempt_id in stops {
+        generation.cancel_attempt(&attempt_id).await?;
     }
     Ok(())
 }
@@ -225,18 +202,32 @@ async fn tick(connected: &Connected) -> Result<(), String> {
 pub(super) mod tests {
     use super::*;
     use crate::commands::learning::storage::{self, STAGE_ATTEMPT};
+    use serde_json::json;
 
     /// A fresh profile database with its learning runtime opened, as `db-connect` does.
     pub(crate) async fn open_profile(dir: &std::path::Path) -> Arc<Connected> {
+        open_profile_with(
+            dir,
+            Arc::new(|_: &str| Err("native_unavailable".to_string())),
+        )
+        .await
+    }
+
+    /// The same, with agents found by `resolve`.
+    pub(crate) async fn open_profile_with(
+        dir: &std::path::Path,
+        resolve: super::super::generation::Resolver,
+    ) -> Arc<Connected> {
         let user_data = std::fs::canonicalize(dir).unwrap();
         let db = Db::open(&user_data.join("db.sqlite"), &user_data.join("backup"))
             .await
             .unwrap();
+        let generation = Box::new(super::super::generation::AcpGeneration::new(resolve));
         let connected = Arc::new(Connected {
             db,
             connection_id: uuid::Uuid::new_v4().to_string(),
             profile_id: "local".into(),
-            learning: LearningRuntime::new(user_data),
+            learning: LearningRuntime::new(user_data, generation),
         });
         open(&connected).await.unwrap();
         connected

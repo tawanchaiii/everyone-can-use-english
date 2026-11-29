@@ -175,6 +175,11 @@ impl CapabilityRegistry {
         Ok(grant)
     }
 
+    pub fn revoke_attempt(&self, attempt_id: &str) {
+        self.lock()
+            .retain(|(_, grant)| grant.identity.attempt_id != attempt_id);
+    }
+
     pub fn revoke_job(&self, job_id: &str) {
         self.lock()
             .retain(|(_, grant)| grant.identity.job_id != job_id);

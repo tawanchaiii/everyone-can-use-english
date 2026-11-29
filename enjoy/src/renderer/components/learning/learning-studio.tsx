@@ -23,7 +23,7 @@ type Provider = LearningSession["capabilities"][number]["provider"];
 type GenerationSnapshot = LearningOperationMap["job"]["output"];
 type MapNarration = { nodeId: string; nodeTerm: string; revisionId: string; intent: number };
 type GenerationRun = { jobId: string; target: Selection; epoch: number; completedStageIds: Set<string>; narration?: MapNarration };
-const LEARNING_PROVIDERS = ["codex", "claude", "azure-openai"] as const satisfies readonly Provider[];
+const LEARNING_PROVIDERS = ["codex", "claude", "opencode", "azure-openai"] as const satisfies readonly Provider[];
 const controlStyle = "inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[10px] text-xs font-semibold whitespace-nowrap transition-colors duration-ej disabled:opacity-40 disabled:cursor-not-allowed";
 const buttonStyle = `${controlStyle} border border-ej-line bg-ej-surface text-ej-ink hover:bg-ej-surface2`;
 const primaryButtonStyle = `${controlStyle} bg-ej-ink text-ej-bg hover:opacity-90`;
@@ -36,7 +36,16 @@ const retryableStageStates = new Set<GenerationSnapshot["stages"][number]["state
 const hasActiveStages = (snapshot: GenerationSnapshot) => snapshot.stages.some(stage => activeStageStates.has(stage.state));
 const providerName = (provider: Provider) => provider === "codex"
   ? "Codex"
-  : provider === "claude" ? "Claude Code" : "Azure OpenAI";
+  : provider === "claude" ? "Claude Code" : provider === "opencode" ? "OpenCode" : "Azure OpenAI";
+// The AI Services default engine that also names a learning provider.
+const ENGINE_PROVIDERS: Readonly<Record<string, Provider>> = {
+  "codex-acp": "codex",
+  "claude-acp": "claude",
+  "opencode-acp": "opencode",
+  "azure-openai": "azure-openai",
+};
+const providerOfEngine = (name: unknown): Provider | undefined =>
+  typeof name === "string" && Object.hasOwn(ENGINE_PROVIDERS, name) ? ENGINE_PROVIDERS[name] : undefined;
 const capabilityReason = (provider: Provider, reason: string | null) => {
   if (provider === "azure-openai") {
     if (reason?.includes("key_unavailable")) return t("learningStudio.capability.azureKeyUnavailable");
@@ -736,11 +745,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
         configured = undefined;
       }
       if (!active || mode !== "new-map") return;
-      const configuredProvider = configured?.name === "codex-acp"
-        ? "codex"
-        : configured?.name === "claude-acp"
-          ? "claude"
-          : configured?.name === "azure-openai" ? "azure-openai" : undefined;
+      const configuredProvider = providerOfEngine(configured?.name);
       const preferred = configuredProvider && capabilities.some(item => item.provider === configuredProvider && item.text)
         ? configuredProvider
         : capabilities.find(item => item.text)?.provider;
@@ -755,11 +760,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
       try {
         const engine = await window.__ENJOY_APP__?.userSettings?.get(UserSettingKeyEnum.GPT_ENGINE);
         if (!active) return;
-        const provider: Provider | undefined = engine?.name === "codex-acp"
-          ? "codex"
-          : engine?.name === "claude-acp"
-            ? "claude"
-            : engine?.name === "azure-openai" ? "azure-openai" : undefined;
+        const provider = providerOfEngine(engine?.name);
         setPreferredProvider(provider && session?.capabilities.some(item => item.provider === provider && item.text)
           ? provider
           : session?.capabilities.find(item => item.text)?.provider);
@@ -813,7 +814,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
     if (stage.kind === "image" || stage.kind === "audio") return "codex";
     if (retryProviders[stage.id]) return retryProviders[stage.id];
     const provider = [...(generationSnapshot?.attempts ?? [])].reverse().find(attempt => attempt.stageId === stage.id)?.provider;
-    return provider === "claude" || provider === "azure-openai" ? provider : "codex";
+    return LEARNING_PROVIDERS.find(candidate => candidate === provider) ?? "codex";
   };
   const stageFailureText = (stage: GenerationSnapshot["stages"][number]) => {
     const code = [...(generationSnapshot?.attempts ?? [])].reverse().find(attempt => attempt.stageId === stage.id)?.errorCode ?? "";

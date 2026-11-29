@@ -418,6 +418,8 @@ export class NativeLearningGeneration {
 
   async generate(input: GenerateInput): Promise<{ jobId: string }> {
     this.runtime.scope.assertOpen();
+    // OpenCode generation exists only in the Tauri port (src-tauri/src/commands/learning/generation.rs).
+    if (input.provider === "opencode") return fail("native_unavailable");
     const azureConfig = input.provider === "azure-openai"
       ? await this.azureTextConfigFactory()
       : null;
@@ -719,6 +721,7 @@ export class NativeLearningGeneration {
     model?: string;
   }): Promise<{ jobId: string }> {
     this.runtime.scope.assertOpen();
+    if (input.provider === "opencode") return fail("native_unavailable");
     const state = await this.runtime.application.jobs.get(input.jobId);
     const stage = state.stages.find((candidate) => candidate.id === input.stageId);
     if (!stage) fail("learning_not_found");

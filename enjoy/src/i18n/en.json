@@ -1812,7 +1812,7 @@
       "otherRevisionStatus": "Displaying the creation status of another version.",
       "generationCompleted": "The content has been created.",
       "generationCancelled": "Content generation has stopped.",
-      "capabilitiesRefreshed": "Rechecked Codex CLI and Claude Code CLI.",
+      "capabilitiesRefreshed": "Rechecked Codex, Claude Code and OpenCode.",
       "layoutSaved": "Layout saved.",
       "mapDraftCreated": "A draft has been created and a learning page is being created.",
       "lessonDraftSaved": "The draft and set from your selection have been saved."
@@ -1845,7 +1845,7 @@
       "title": "AI Connection",
       "ready": "Ready to create content",
       "notReady": "Content creation is not ready yet",
-      "description": "Enjoy connecting Codex and Claude Code via ACP, using a dedicated session for each service on your machine.",
+      "description": "Enjoy connects to Codex, Claude Code and OpenCode over ACP, with a separate session for each service on your machine.",
       "textAndImage": "Text and images",
       "textOnly": "Text",
       "unavailable": "Not ready",

@@ -148,6 +148,12 @@ impl TextService {
         }
     }
 
+    /// How this service finds an agent, for other ACP users (the learning studio's
+    /// generation); it sees later [`TextService::set_proxy`] calls.
+    pub fn resolver(&self) -> Resolver {
+        self.resolver.clone()
+    }
+
     /// The proxy environment children get, from the saved `proxy` setting (see
     /// [`agents::proxy_environment`]). Takes effect for the next launch.
     pub fn set_proxy(&self, env: Vec<(String, String)>) {

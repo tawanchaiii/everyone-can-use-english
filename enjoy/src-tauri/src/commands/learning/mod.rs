@@ -6,15 +6,23 @@
 //! Electron also pins the sender to the app's main frame (`ipc-guard.ts`); a Tauri command
 //! only ever comes from the app's own webview, so that check has no counterpart here.
 
+mod application;
 mod assets;
+mod azure;
 mod canonical;
 mod contract;
+mod generation;
+#[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "tests fail loudly")]
+pub(crate) mod generation_tests;
 mod grading;
 mod jobs;
+mod narration;
 mod runtime;
 mod storage;
 
 pub use assets::serve as serve_asset;
+pub use generation::AcpGeneration;
 pub use runtime::{LearningRuntime, open};
 
 use crate::backend::{Backend, Connected};
@@ -75,6 +83,7 @@ const SAFE_ERRORS: &[&str] = &[
     "acp_node_unsupported",
     "acp_adapter_unavailable",
     "acp_adapter_changed",
+    "acp_adapter_missing",
     "native_model_unavailable",
     "azure_text_not_configured",
     "azure_text_auth",
@@ -418,7 +427,7 @@ fn parse_input(action: &str, input: &Value) -> Option<Row> {
     Some(parsed)
 }
 
-async fn dispatch(c: &Connected, action: &str, input: &Row) -> IpcResult {
+async fn dispatch(c: &Arc<Connected>, action: &str, input: &Row) -> IpcResult {
     let id = input.get("id").cloned().unwrap_or(Value::Null);
     match action {
         "list" => Ok(json!({

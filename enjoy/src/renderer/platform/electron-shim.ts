@@ -38,13 +38,31 @@ const unsubscribe = (channel: string, listener?: Listener) => {
   }
 };
 
+// Structured clone carried ArrayBuffers to Electron; JSON cannot, so binary
+// arguments travel as {"$base64": "..."}, the same tag the IPC recorder uses.
+const toBase64 = (bytes: Uint8Array) => {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+};
+
+const encodeArg = (value: unknown): unknown => {
+  if (value instanceof ArrayBuffer) return { $base64: toBase64(new Uint8Array(value)) };
+  if (ArrayBuffer.isView(value)) return { $base64: toBase64(new Uint8Array(value.buffer, value.byteOffset, value.byteLength)) };
+  if (Array.isArray(value)) return value.map(encodeArg);
+  if (value && typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, encodeArg(item)]));
+  }
+  return value;
+};
+
 export const ipcRenderer = {
   invoke: (channel: string, ...args: unknown[]) =>
-    invoke("ipc_invoke", { channel, args }).catch((error) => {
+    invoke("ipc_invoke", { channel, args: args.map(encodeArg) }).catch((error) => {
       throw remoteError(channel, error);
     }),
   send: (channel: string, ...args: unknown[]) => {
-    void invoke("ipc_invoke", { channel, args }).catch((error) => console.error(remoteError(channel, error)));
+    void invoke("ipc_invoke", { channel, args: args.map(encodeArg) }).catch((error) => console.error(remoteError(channel, error)));
   },
   on: (channel: string, listener: Listener) => {
     subscribe(channel, listener);

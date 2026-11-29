@@ -1,10 +1,6 @@
 //! SELECTs built from the plain Sequelize `FindOptions` the renderer sends
 //! (`where` equality, `order`, `limit`, `offset`). Attribute names are checked
 //! against the model, so renderer input never reaches the SQL text.
-#![expect(
-    dead_code,
-    reason = "the data domains ported from W2.3 on build their queries with it"
-)]
 
 use crate::db::rows::{self, Model, Row};
 use serde_json::Value;
@@ -57,6 +53,13 @@ impl Find {
     }
 
     /// `order: [["createdAt", "DESC"], ...]`; snake_case column names are accepted too, as Sequelize does.
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "the conversations and documents domains order by renderer input"
+        )
+    )]
     pub fn order_value(mut self, model: &Model, order: Option<&Value>) -> Result<Self, String> {
         let Some(Value::Array(entries)) = order else {
             return Ok(self);

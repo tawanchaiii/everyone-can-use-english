@@ -3,6 +3,11 @@
 
 pub mod app;
 pub mod app_settings;
+pub mod cache_objects;
 pub mod db;
+pub mod notes;
+pub mod segments;
+pub mod sequelize;
 pub mod system;
+pub mod transcriptions;
 pub mod user_settings;

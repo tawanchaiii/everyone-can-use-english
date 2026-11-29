@@ -1,10 +1,6 @@
 //! Rows to JSON the way a Sequelize model's `toJSON()` reached the renderer:
 //! camelCase attributes, DATE as an ISO string (`Date.toJSON`), BOOLEAN as
 //! true/false, JSON columns parsed.
-#![expect(
-    dead_code,
-    reason = "the model mapping is shared by the data domains ported from W2.3 on"
-)]
 
 use chrono::{DateTime, SecondsFormat, Utc};
 use serde_json::{Map, Number, Value};
@@ -15,6 +11,13 @@ pub enum Kind {
     Text,
     Integer,
     Real,
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "no ported table has a boolean column yet; documents and learning do"
+        )
+    )]
     Bool,
     Json,
     Date,

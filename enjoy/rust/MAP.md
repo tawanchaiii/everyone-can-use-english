@@ -38,9 +38,9 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 | Unit | Covers | State |
 |---|---|---|
 | W2.1 db-core | turso connection, migrations table compatibility, db namespace | partial (2026-11-29): Db open with pre-Turso backup, schema for new files, SequelizeMeta check, row/JSON mapping, db-connect/disconnect/backup/restore, lsof guard (ADR-012); runs on a copy of the real library. Left: learning runtime connection (W6.1) |
-| W2.2 settings-cache | userSettings, cacheObjects | partial: userSettings get/set/delete/clear. Left: cacheObjects, cloudflare_transcribe and azure_openai secrets (safeStorage), provider-selection planning for new databases |
-| W2.3 media-records | audios, videos, transcriptions, segments, waveforms | open |
-| W2.4 practice-records | recordings, pronunciationAssessments, speeches, notes | open |
+| W2.2 settings-cache | userSettings, cacheObjects | partial: userSettings get/set/delete/clear; cacheObjects get/set/delete/clear/write-file (replay 16/16; clear skips the in-place `VACUUM` Turso lacks). Left: cloudflare_transcribe and azure_openai secrets (safeStorage), provider-selection planning for new databases |
+| W2.3 media-records | audios, videos, transcriptions, segments, waveforms | partial: transcriptions (find-or-create, update, stale-`processing` expiry, notify) and segments (create via ffmpeg crop, find, find-all with `target`); replay 9/11 and 15/16. The misses return a raw Sequelize instance in Electron, nothing in the renderer reads it. Left: audios, videos, waveforms; `audios-create` is seeded from the recording in `replay.rs` until audios lands; segments-create finds ffmpeg through `ENJOY_FFMPEG`, an `ffmpeg-static` above the crate, then PATH (W3.1 replaces it); the audio/video models in `segments.rs` move to their namespaces |
+| W2.4 practice-records | recordings, pronunciationAssessments, speeches, notes | partial: notes (create, find, find-all, update, delete, group-by-target, group-by-segment, notify with the segment); replay 19/27, the misses are `notes-create` (raw Sequelize instance, unread) and the cases that read its `dataValues.id`. Left: recordings, pronunciationAssessments, speeches |
 | W2.5 conversations | conversations, messages, chats, chatAgents, chatMembers, chatMessages | open |
 | W2.6 documents-study | documents, localStudy | open |
 

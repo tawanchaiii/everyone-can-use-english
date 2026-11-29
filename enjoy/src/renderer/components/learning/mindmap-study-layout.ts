@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import type { MindmapGraph, MindmapNode } from "../../../types/learning";
 
 export const MAX_STUDY_WORDS_PER_GROUP = 6;
@@ -67,8 +68,8 @@ function hasExactPartition(
 function buildLegacyGroups(nodes: readonly MindmapNode[]): MindmapStudyGroup[] {
   return chunks(nodes, MAX_STUDY_WORDS_PER_GROUP).map((groupNodes, index) => ({
     id: `legacy-related-${index + 1}`,
-    title: index === 0 ? "Từ liên quan" : "Từ liên quan (tiếp theo)",
-    translationVi: "Các từ theo thứ tự của sơ đồ đã lưu",
+    title: index === 0 ? t("mindmap.relatedWords") : t("mindmap.continued", { title: t("mindmap.relatedWords") }),
+    translationVi: t("mindmap.legacyGroupTranslation"),
     nodeIds: groupNodes.map((node) => node.id),
     example: "",
     exampleTranslationVi: "",
@@ -91,7 +92,7 @@ export function buildMindmapStudyLayout(graph: MindmapGraph): MindmapStudyLayout
     return chunks(groupNodes, MAX_STUDY_WORDS_PER_GROUP).map((nodes, chunkIndex): MindmapStudyGroupSection => ({
       id: chunkIndex === 0 ? group.id : `${group.id}-part-${chunkIndex + 1}`,
       sourceGroupId: group.id,
-      title: chunkIndex === 0 ? group.title : `${group.title} (tiếp theo)`,
+      title: chunkIndex === 0 ? group.title : t("mindmap.continued", { title: group.title }),
       translationVi: group.translationVi,
       nodes,
       example: group.example,

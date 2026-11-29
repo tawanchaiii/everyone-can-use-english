@@ -23,7 +23,7 @@ const makeNode = (id, overrides = {}) => ({
 
 try {
   const output = path.join(temp, "mindmap-view.mjs");
-  await build({
+  await build({ inject: [path.join(import.meta.dirname, "helpers/i18n-vi-react.mjs")],
     entryPoints: [path.join(projectRoot, "src/renderer/components/learning/mindmap-view.tsx")],
     bundle: true,
     format: "esm",

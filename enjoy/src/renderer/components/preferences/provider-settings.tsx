@@ -138,26 +138,26 @@ export const ProviderSettings = () => {
               </div>
               <FormDescription>
                 {acpProvider
-                  ? "Dùng phiên đăng nhập hiện có của CLI trên máy qua ACP. Không cần API key hoặc Base URL."
+                  ? t("providerSettings.acpDescription")
                   : t(definition.descriptionKey)}
               </FormDescription>
 
               {acpProvider && (
                 <div className="rounded-md border p-3 text-sm">
                   <div className="font-medium">
-                    {acpStatus?.available ? "Đã kết nối" : "Không khả dụng"}
+                    {acpStatus?.available ? t("providerSettings.acpConnected") : t("providerSettings.acpUnavailable")}
                   </div>
                   {!acpStatus?.available && (
                     <div className="mt-1 text-ej-muted">
                       {acpStatus?.reason ||
-                        "Không tìm thấy ACP runtime tương ứng."}
+                        t("providerSettings.acpRuntimeNotFound")}
                     </div>
                   )}
                   {acpStatus?.available && (
                     <div className="mt-1 text-ej-muted">
                       {acpStatus.models.length > 0
-                        ? `Mô hình: ${acpStatus.models.map((model) => model.name).join(", ")}`
-                        : "Runtime chưa cung cấp model nào."}
+                        ? t("providerSettings.acpModels", { models: acpStatus.models.map((model) => model.name).join(", ") })
+                        : t("providerSettings.acpNoModels")}
                     </div>
                   )}
                 </div>
@@ -297,7 +297,7 @@ export const ProviderSettings = () => {
                 disabled={acpStatusLoading}
                 onClick={() => void refreshAcpStatus()}
               >
-                {acpStatusLoading ? "Đang kiểm tra…" : "Thử lại"}
+                {acpStatusLoading ? t("providerSettings.checking") : t("retry")}
               </Button>
             ) : (
               <Button

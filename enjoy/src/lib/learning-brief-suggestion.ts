@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { z } from "zod";
 import { zodToJsonSchema } from "zod-to-json-schema";
 import { LearningTargetSchema, LessonBriefSchema, RawBriefInputSchema, MAX_LESSON_TARGETS } from "./learning-schemas";
@@ -69,12 +70,12 @@ export async function suggestLessonBrief(
   } catch (error) {
     if (signal.aborted) throw new DOMException("Suggestion cancelled", "AbortError");
     const code = error instanceof Error ? error.message : "";
-    if (code.includes("auth")) throw new Error("Hãy đăng nhập CLI của dịch vụ AI rồi kiểm tra lại kết nối.");
-    if (code.includes("model_unavailable")) throw new Error("Hãy chọn lại model trong Dịch vụ AI rồi thử lại.");
-    if (code.includes("acp_node")) throw new Error("Kết nối ACP cần Node.js 22 trở lên trên máy.");
-    if (code.includes("acp_adapter")) throw new Error("Adapter ACP chưa sẵn sàng. Hãy kiểm tra bản cài đặt Enjoy.");
-    if (code.includes("timeout")) throw new Error("Dịch vụ AI phản hồi quá lâu. Hãy thử lại.");
-    throw new Error("Gợi ý chưa hoàn tất hoặc chưa đúng định dạng. Bạn có thể thử lại; đầu vào vẫn được giữ nguyên.");
+    if (code.includes("auth")) throw new Error(t("briefSuggestion.errors.authRequired"));
+    if (code.includes("model_unavailable")) throw new Error(t("briefSuggestion.errors.modelUnavailable"));
+    if (code.includes("acp_node")) throw new Error(t("briefSuggestion.errors.acpNodeRequired"));
+    if (code.includes("acp_adapter")) throw new Error(t("briefSuggestion.errors.acpAdapterNotReady"));
+    if (code.includes("timeout")) throw new Error(t("briefSuggestion.errors.timeout"));
+    throw new Error(t("briefSuggestion.errors.incomplete"));
   } finally {
     signal.removeEventListener("abort", cancel);
   }

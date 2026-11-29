@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Button, toast } from "@renderer/components/ui";
 import { AppSettingsProviderContext } from "@renderer/context";
 import {
@@ -9,6 +10,7 @@ import {
 } from "./settings-primitives";
 
 export const AzureSpeechSettings = () => {
+  const { t } = useTranslation();
   const { EnjoyApp } = useContext(AppSettingsProviderContext);
   const [region, setRegion] = useState("");
   const [endpoint, setEndpoint] = useState("");
@@ -42,18 +44,18 @@ export const AzureSpeechSettings = () => {
       setEndpoint(config.endpoint);
       setConfigured(config.configured || config.transcriptionConfigured);
       window.dispatchEvent(new Event("azure-speech-config-updated"));
-      toast.success("Đã lưu cấu hình Azure Speech.");
+      toast.success(t("azureSpeechSettings.saved"));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không thể lưu Azure Speech.");
+      toast.error(error instanceof Error ? error.message : t("azureSpeechSettings.saveFailed"));
     }
   };
 
   return (
-    <SettingGroup title="Azure Speech và MAI Transcribe">
+    <SettingGroup title={t("azureSpeechSettings.title")}>
       <SettingCard>
         <SettingRow
           label="Resource endpoint"
-          description="Dùng cho chép lời MAI-Transcribe-2 và Speech Fast Transcription. TTS và chấm phát âm dùng region bên dưới."
+          description={t("azureSpeechSettings.endpointDescription")}
         >
           <input
             aria-label="Azure Speech resource endpoint"
@@ -65,7 +67,7 @@ export const AzureSpeechSettings = () => {
         </SettingRow>
         <SettingRow
           label="Region"
-          description={configured ? "Đã lưu key an toàn trên máy này." : "Cần subscription key và region riêng của Azure Speech."}
+          description={configured ? t("azureSpeechSettings.keySavedSecurely") : t("azureSpeechSettings.keyAndRegionRequired")}
         >
           <input
             className="h-9 w-44 rounded-[10px] border border-ej-line bg-ej-surface px-3 text-xs text-ej-ink"
@@ -76,11 +78,11 @@ export const AzureSpeechSettings = () => {
         </SettingRow>
         <SettingRow
           label="Subscription key"
-          description="Để trống để giữ key đã lưu."
+          description={t("azureSpeechSettings.keepSavedKeyHint")}
         >
           <SettingSecretInput
             value={key}
-            placeholder={configured ? "••••••••" : "Nhập key"}
+            placeholder={configured ? "••••••••" : t("azureSpeechSettings.keyPlaceholder")}
             onChange={(event) => setKey(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") void save();
@@ -89,7 +91,7 @@ export const AzureSpeechSettings = () => {
         </SettingRow>
         <div className="flex justify-end px-4 pb-4">
           <Button type="button" size="sm" onClick={() => void save()}>
-            Lưu Azure Speech
+            {t("azureSpeechSettings.save")}
           </Button>
         </div>
       </SettingCard>

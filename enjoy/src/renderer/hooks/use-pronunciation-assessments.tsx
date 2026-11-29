@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import { t } from "i18next";
 import { AppSettingsProviderContext } from "@renderer/context";
 
 export const usePronunciationAssessments = () => {
@@ -10,7 +11,7 @@ export const usePronunciationAssessments = () => {
     const config = await EnjoyApp.speeches.getAzureConfig();
     if (!config.configured) {
       throw new Error(
-        "Chưa cấu hình Azure Speech. Hãy nhập subscription key và region trong Dịch vụ AI."
+        t("pronunciationAssessments.azureSpeechNotConfigured")
       );
     }
   };

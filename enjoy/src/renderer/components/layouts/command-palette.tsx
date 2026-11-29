@@ -20,6 +20,7 @@ import { AppSettingsProviderContext } from "@renderer/context";
 import { Dialog, DialogContent, DialogTitle } from "@renderer/components/ui";
 import { GradientCover } from "@renderer/components/enjoy";
 import { cn } from "@renderer/lib/utils";
+import { useTranslation } from "react-i18next";
 
 type PaletteEntry = {
   id: string;
@@ -32,20 +33,21 @@ type PaletteEntry = {
   coverUrl?: string;
 };
 
+// ROUTES hold i18n keys in title/kind; translated when results are built.
 const ROUTES: PaletteEntry[] = [
-  { id: "r-home", title: "Trang chủ", kind: "Màn hình", href: "/", Icon: HomeIcon },
-  { id: "r-chats", title: "Trò chuyện", kind: "Màn hình", href: "/chats", Icon: MessagesSquareIcon },
-  { id: "r-audios", title: "Âm thanh", kind: "Màn hình", href: "/audios", Icon: HeadphonesIcon },
-  { id: "r-videos", title: "Video", kind: "Màn hình", href: "/videos", Icon: VideoIcon },
-  { id: "r-documents", title: "Tài liệu", kind: "Màn hình", href: "/documents", Icon: NewspaperIcon },
-  { id: "r-stories", title: "Bài đọc", kind: "Màn hình", href: "/stories", Icon: BookOpenIcon },
-  { id: "r-studio", title: "Xưởng bài học", kind: "Màn hình", href: "/learning-studio", Icon: BookMarkedIcon },
-  { id: "r-conversations", title: "Trợ lý AI", kind: "Màn hình", href: "/conversations", Icon: BotIcon },
-  { id: "r-assess", title: "Đánh giá phát âm", kind: "Màn hình", href: "/pronunciation_assessments", Icon: SpeechIcon },
-  { id: "r-vocabulary", title: "Từ vựng", kind: "Màn hình", href: "/vocabulary", Icon: BookMarkedIcon },
-  { id: "r-notes", title: "Ghi chú", kind: "Màn hình", href: "/notes", Icon: NotebookPenIcon },
-  { id: "r-dictionary", title: "Từ điển", kind: "Màn hình", href: "/dictionary", Icon: LanguagesIcon },
-  { id: "r-profile", title: "Hồ sơ & thống kê", kind: "Màn hình", href: "/profile", Icon: UserIcon },
+  { id: "r-home", title: "sidebar.home", kind: "titleBar.screen", href: "/", Icon: HomeIcon },
+  { id: "r-chats", title: "sidebar.chats", kind: "titleBar.screen", href: "/chats", Icon: MessagesSquareIcon },
+  { id: "r-audios", title: "sidebar.audios", kind: "titleBar.screen", href: "/audios", Icon: HeadphonesIcon },
+  { id: "r-videos", title: "sidebar.videos", kind: "titleBar.screen", href: "/videos", Icon: VideoIcon },
+  { id: "r-documents", title: "sidebar.documents", kind: "titleBar.screen", href: "/documents", Icon: NewspaperIcon },
+  { id: "r-stories", title: "sidebar.stories", kind: "titleBar.screen", href: "/stories", Icon: BookOpenIcon },
+  { id: "r-studio", title: "sidebar.learningStudio", kind: "titleBar.screen", href: "/learning-studio", Icon: BookMarkedIcon },
+  { id: "r-conversations", title: "sidebar.aiAssistant", kind: "titleBar.screen", href: "/conversations", Icon: BotIcon },
+  { id: "r-assess", title: "pronunciationAssessment", kind: "titleBar.screen", href: "/pronunciation_assessments", Icon: SpeechIcon },
+  { id: "r-vocabulary", title: "sidebar.vocabulary", kind: "titleBar.screen", href: "/vocabulary", Icon: BookMarkedIcon },
+  { id: "r-notes", title: "sidebar.notes", kind: "titleBar.screen", href: "/notes", Icon: NotebookPenIcon },
+  { id: "r-dictionary", title: "sidebar.dictionary", kind: "titleBar.screen", href: "/dictionary", Icon: LanguagesIcon },
+  { id: "r-profile", title: "sidebar.profileStats", kind: "titleBar.screen", href: "/profile", Icon: UserIcon },
 ];
 
 const MAX_RESULTS = 12;
@@ -55,6 +57,7 @@ export const CommandPalette = (props: {
   onOpenChange: (open: boolean) => void;
 }) => {
   const { open, onOpenChange } = props;
+  const { t } = useTranslation();
   const { EnjoyApp } = useContext(AppSettingsProviderContext);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
@@ -75,8 +78,8 @@ export const CommandPalette = (props: {
         ...(audios || []).map((item: AudioType) => ({
           id: `audio-${item.id}`,
           title: item.name,
-          meta: "Âm thanh",
-          kind: "Âm thanh",
+          meta: t("sidebar.audios"),
+          kind: t("sidebar.audios"),
           href: `/audios/${item.id}`,
           coverId: item.id,
           coverUrl: item.coverUrl,
@@ -84,8 +87,8 @@ export const CommandPalette = (props: {
         ...(videos || []).map((item: VideoType) => ({
           id: `video-${item.id}`,
           title: item.name,
-          meta: "Video",
-          kind: "Video",
+          meta: t("sidebar.videos"),
+          kind: t("sidebar.videos"),
           href: `/videos/${item.id}`,
           coverId: item.id,
           coverUrl: item.coverUrl,
@@ -93,8 +96,8 @@ export const CommandPalette = (props: {
         ...(documents || []).map((item: DocumentEType) => ({
           id: `document-${item.id}`,
           title: item.title,
-          meta: "Tài liệu",
-          kind: "Tài liệu",
+          meta: t("sidebar.documents"),
+          kind: t("sidebar.documents"),
           href: `/documents/${item.id}`,
           coverId: item.id,
         })),
@@ -103,7 +106,7 @@ export const CommandPalette = (props: {
   }, [open]);
 
   const results = useMemo(() => {
-    const all = [...ROUTES, ...media];
+    const all = [...ROUTES.map((route) => ({ ...route, title: t(route.title), kind: t(route.kind) })), ...media];
     const keyword = query.trim().toLowerCase();
     if (!keyword) return all.slice(0, MAX_RESULTS);
     return all
@@ -113,7 +116,7 @@ export const CommandPalette = (props: {
           .includes(keyword)
       )
       .slice(0, MAX_RESULTS);
-  }, [query, media]);
+  }, [query, media, t]);
 
   useEffect(() => setActiveIndex(0), [query]);
 
@@ -145,7 +148,7 @@ export const CommandPalette = (props: {
         container={document.body}
         className="max-w-[620px] p-0 gap-0 overflow-hidden rounded-2xl border-ej-line bg-ej-surface [&>button]:hidden"
       >
-        <DialogTitle className="sr-only">Tìm kiếm hoặc nhảy tới…</DialogTitle>
+        <DialogTitle className="sr-only">{t("titleBar.search")}</DialogTitle>
         <div className="flex items-center gap-3 px-4 h-14 border-b border-ej-line">
           <SearchIcon className="size-4 text-ej-muted shrink-0" />
           <input
@@ -153,7 +156,7 @@ export const CommandPalette = (props: {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Tìm kiếm hoặc nhảy tới…"
+            placeholder={t("titleBar.search")}
             className="flex-1 bg-transparent outline-none text-[15px] text-ej-ink placeholder:text-ej-muted"
           />
           <kbd className="text-xxs text-ej-muted border border-ej-line rounded px-1.5 py-0.5">
@@ -164,7 +167,7 @@ export const CommandPalette = (props: {
         <div className="max-h-[380px] overflow-y-auto py-2">
           {results.length === 0 && (
             <div className="px-4 py-8 text-center text-xs text-ej-muted">
-              Không tìm thấy kết quả nào.
+              {t("titleBar.noResults")}
             </div>
           )}
           {results.map((entry, index) => (

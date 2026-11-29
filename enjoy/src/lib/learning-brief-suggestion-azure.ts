@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { textCommand } from "../commands/text.command";
 import type { ChatModelOptions } from "./chat-model";
 import { briefSuggestionPrompt, parseBriefSuggestion } from "./learning-brief-suggestion";
@@ -27,14 +28,14 @@ export async function suggestLessonBriefWithAzure(
     if (signal.aborted) throw new DOMException("Suggestion cancelled", "AbortError");
     const message = error instanceof Error ? error.message : "";
     if (/401|403|unauthori[sz]ed|authentication|api.?key/iu.test(message)) {
-      throw new Error("Azure OpenAI chưa xác thực được API key. Hãy kiểm tra cấu hình trong Dịch vụ AI.");
+      throw new Error(t("briefSuggestion.errors.azureAuthFailed"));
     }
     if (/429|quota|rate.?limit/iu.test(message)) {
-      throw new Error("Azure OpenAI đã hết hạn mức hoặc đang giới hạn yêu cầu. Hãy thử lại sau.");
+      throw new Error(t("briefSuggestion.errors.azureRateLimited"));
     }
     if (/timeout|timed out/iu.test(message)) {
-      throw new Error("Azure OpenAI phản hồi quá lâu. Hãy thử lại.");
+      throw new Error(t("briefSuggestion.errors.azureTimeout"));
     }
-    throw new Error("Gợi ý Azure chưa hoàn tất hoặc chưa đúng định dạng. Bạn có thể thử lại; đầu vào vẫn được giữ nguyên.");
+    throw new Error(t("briefSuggestion.errors.azureIncomplete"));
   }
 }

@@ -80,11 +80,12 @@ export const PronunciationAssessmentForm = () => {
       return true;
     } catch (error) {
       toast.error(
-        `Bản ghi đã được lưu. ${
-          error instanceof Error
-            ? error.message
-            : "Hãy cấu hình Azure Speech trước khi tạo đánh giá phát âm."
-        }`
+        t("pronunciationAssessmentForm.recordingSavedWithError", {
+          error:
+            error instanceof Error
+              ? error.message
+              : t("pronunciationAssessmentForm.configureAzureSpeech"),
+        })
       );
       return false;
     }

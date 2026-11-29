@@ -6,6 +6,8 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 
 import {
   selectRetryExercises,
@@ -245,9 +247,9 @@ function latestAttemptMap(
 
 function feedbackMessage(result: GradeResult): string {
   if (typeof result.message === "string" && result.message.trim()) return result.message;
-  if (result.correct === true) return "Chính xác. Câu trả lời đã được ghi nhận.";
-  if (result.correct === false) return "Chưa đúng. Hãy xem lại gợi ý và thử lại.";
-  return "Hãy tự đánh giá câu trả lời của bạn và luyện lại nếu cần.";
+  if (result.correct === true) return t("practicePanel.feedbackCorrect");
+  if (result.correct === false) return t("practicePanel.feedbackIncorrect");
+  return t("practicePanel.feedbackSelfAssess");
 }
 
 function recordingMimeType(): string | undefined {
@@ -282,6 +284,7 @@ function MeaningAnswer({
   answer: string[];
   onChange: (answer: string[]) => void;
 }) {
+  const { t } = useTranslation();
   const allowsMultiple = exercise.answerChoiceIds.length > 1;
   return (
     <fieldset className="mt-4 space-y-2" data-testid={`practice-meaning-${exercise.id}`}>
@@ -289,7 +292,7 @@ function MeaningAnswer({
       <div
         className="space-y-2"
         role={allowsMultiple ? "group" : "radiogroup"}
-        aria-label={allowsMultiple ? "Chọn một hoặc nhiều đáp án" : "Chọn một đáp án"}
+        aria-label={allowsMultiple ? t("practicePanel.chooseMultipleAria") : t("practicePanel.chooseOneAria")}
       >
         {exercise.choices.map((choice, index) => {
           const checked = answer.includes(choice.id);
@@ -336,11 +339,12 @@ function FillAnswer({
   answer: string;
   onChange: (answer: string) => void;
 }) {
+  const { t } = useTranslation();
   const inputId = `practice-fill-input-${exercise.id}`;
   return (
     <div className="mt-4">
       <label htmlFor={inputId} className="mb-2 block ej-label">
-        Câu trả lời
+        {t("practicePanel.answerLabel")}
       </label>
       <input
         id={inputId}
@@ -349,7 +353,7 @@ function FillAnswer({
         onChange={(event) => onChange(event.currentTarget.value)}
         autoComplete="off"
         className={`${FIELD} h-11 font-literata text-[15px]`}
-        placeholder="Nhập câu trả lời..."
+        placeholder={t("practicePanel.answerPlaceholder")}
         data-testid={`practice-fill-input-${exercise.id}`}
       />
     </div>
@@ -365,6 +369,7 @@ function OrderAnswer({
   answer: string[];
   onChange: (answer: string[]) => void;
 }) {
+  const { t } = useTranslation();
   const tokensById = new Map(exercise.tokens.map((token) => [token.id, token]));
   const move = (index: number, offset: -1 | 1) => {
     const nextIndex = index + offset;
@@ -377,9 +382,9 @@ function OrderAnswer({
   return (
     <div className="mt-4" data-testid={`practice-order-${exercise.id}`}>
       <p className="mb-2 ej-label">
-        Thứ tự câu
+        {t("practicePanel.orderLabel")}
       </p>
-      <ol className="space-y-2" aria-label="Các từ trong câu">
+      <ol className="space-y-2" aria-label={t("practicePanel.orderTokensAria")}>
         {answer.map((tokenId, index) => {
           const token = tokensById.get(tokenId);
           if (!token) return null;
@@ -395,7 +400,7 @@ function OrderAnswer({
                 type="button"
                 onClick={() => move(index, -1)}
                 disabled={index === 0}
-                aria-label={`Đưa ${token.text} lên trước`}
+                aria-label={t("practicePanel.moveTokenUpAria", { token: token.text })}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-ej-line text-ej-ink2 transition-colors duration-ej hover:bg-ej-surface2 disabled:cursor-not-allowed disabled:opacity-30"
                 data-testid={`practice-order-up-${exercise.id}-${token.id}`}
               >
@@ -405,7 +410,7 @@ function OrderAnswer({
                 type="button"
                 onClick={() => move(index, 1)}
                 disabled={index === answer.length - 1}
-                aria-label={`Đưa ${token.text} xuống sau`}
+                aria-label={t("practicePanel.moveTokenDownAria", { token: token.text })}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border border-ej-line text-ej-ink2 transition-colors duration-ej hover:bg-ej-surface2 disabled:cursor-not-allowed disabled:opacity-30"
                 data-testid={`practice-order-down-${exercise.id}-${token.id}`}
               >
@@ -428,11 +433,12 @@ function RetellAnswer({
   answer: string;
   onChange: (answer: string) => void;
 }) {
+  const { t } = useTranslation();
   const textareaId = `practice-retell-input-${exercise.id}`;
   return (
     <div className="mt-4">
       <label htmlFor={textareaId} className="mb-2 block ej-label">
-        Kể lại bằng tiếng Anh
+        {t("practicePanel.retellLabel")}
       </label>
       <textarea
         id={textareaId}
@@ -440,12 +446,12 @@ function RetellAnswer({
         onChange={(event) => onChange(event.currentTarget.value)}
         rows={5}
         className={`${FIELD} resize-y py-2.5 font-literata text-[15px] leading-7`}
-        placeholder="Viết hoặc ghi âm cách bạn kể lại nội dung..."
+        placeholder={t("practicePanel.retellPlaceholder")}
         data-testid={`practice-retell-input-${exercise.id}`}
       />
       {exercise.hints && exercise.hints.length > 0 ? (
         <ul className="mt-3 space-y-1 text-xs leading-5 text-ej-muted" data-testid={`practice-retell-hints-${exercise.id}`}>
-          {exercise.hints.map((hint) => <li key={hint}>Gợi ý: {hint}</li>)}
+          {exercise.hints.map((hint) => <li key={hint}>{t("practicePanel.hint", { hint })}</li>)}
         </ul>
       ) : null}
     </div>
@@ -460,6 +466,7 @@ export function PracticePanel({
   onPlayRecording,
   className,
 }: PracticePanelProps) {
+  const { t } = useTranslation();
   const viewExercises = exercises as unknown as readonly PracticeExercise[];
   const [answers, setAnswers] = useState<Record<string, AnswerValue>>(() =>
     Object.fromEntries(viewExercises.map((exercise) => [exercise.id, initialAnswer(exercise)])),
@@ -649,11 +656,11 @@ export function PracticePanel({
       if (!mountedRef.current || !current) return;
       setRecordingErrors((current) => ({
         ...current,
-        [questionId]: "Không thể lưu bản ghi âm này.",
+        [questionId]: t("practicePanel.recordingSaveFailed"),
       }));
       setRecordingStates((current) => ({ ...current, [questionId]: "idle" }));
     }
-  }, [isCurrentSession, releaseSessionMedia, setRecordingValue]);
+  }, [isCurrentSession, releaseSessionMedia, setRecordingValue, t]);
 
   const startRecording = useCallback(async (questionId: string) => {
     if (activeRecordingRef.current) return;
@@ -665,7 +672,7 @@ export function PracticePanel({
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       setRecordingErrors((current) => ({
         ...current,
-        [questionId]: "Thiết bị này chưa hỗ trợ ghi âm.",
+        [questionId]: t("practicePanel.recordingUnsupported"),
       }));
       return;
     }
@@ -698,7 +705,7 @@ export function PracticePanel({
         setRecordingStates((current) => ({ ...current, [questionId]: "idle" }));
         setRecordingErrors((current) => ({
           ...current,
-          [questionId]: "Thiết bị này chưa hỗ trợ định dạng ghi âm được yêu cầu.",
+          [questionId]: t("practicePanel.recordingFormatUnsupported"),
         }));
         return;
       }
@@ -709,7 +716,7 @@ export function PracticePanel({
         if (!isCurrentSession(session) || session.discard || event.data.size === 0) return;
         const nextBytes = session.bytes + event.data.size;
         if (nextBytes > MAX_RECORDING_BYTES) {
-          abortSession(session, "Bản ghi âm vượt quá giới hạn 16 MiB và đã được hủy.");
+          abortSession(session, t("practicePanel.recordingTooLarge"));
           return;
         }
         session.chunks.push(event.data);
@@ -720,12 +727,12 @@ export function PracticePanel({
           releaseSessionMedia(session);
           return;
         }
-        abortSession(session, "Đã xảy ra lỗi khi ghi âm.");
+        abortSession(session, t("practicePanel.recordingError"));
       };
       recorder.onstop = () => { void finishRecording(session); };
       recorder.start(RECORDING_TIMESLICE_MS);
       session.timer = setTimeout(() => {
-        if (isCurrentSession(session)) abortSession(session, "Bản ghi âm đã đạt giới hạn 10 phút và được hủy.");
+        if (isCurrentSession(session)) abortSession(session, t("practicePanel.recordingTooLong"));
       }, MAX_RECORDING_DURATION_MS);
       setRecordingStates((current) => ({ ...current, [questionId]: "recording" }));
     } catch {
@@ -735,10 +742,10 @@ export function PracticePanel({
       setRecordingStates((current) => ({ ...current, [questionId]: "idle" }));
       setRecordingErrors((current) => ({
         ...current,
-        [questionId]: "Không thể truy cập microphone. Hãy cấp quyền ghi âm rồi thử lại.",
+        [questionId]: t("practicePanel.microphoneAccessFailed"),
       }));
     }
-  }, [abortSession, clearActiveSession, finishRecording, isCurrentSession, nextRecordingEpoch, releaseSessionMedia]);
+  }, [abortSession, clearActiveSession, finishRecording, isCurrentSession, nextRecordingEpoch, releaseSessionMedia, t]);
 
   const cancelRecording = useCallback((questionId: string) => {
     const session = recordingSessionsRef.current.get(questionId);
@@ -761,9 +768,9 @@ export function PracticePanel({
     try {
       recorder.stop();
     } catch {
-      abortSession(session, "Đã xảy ra lỗi khi dừng ghi âm.");
+      abortSession(session, t("practicePanel.recordingStopError"));
     }
-  }, [abortSession]);
+  }, [abortSession, t]);
 
   const submitExercise = useCallback(async (
     event: FormEvent<HTMLFormElement>,
@@ -777,8 +784,8 @@ export function PracticePanel({
       setErrors((current) => ({
         ...current,
         [exercise.id]: exercise.kind === "retell"
-          ? "Hãy viết hoặc ghi âm câu trả lời trước khi gửi."
-          : "Hãy hoàn thành câu trả lời trước khi gửi.",
+          ? t("practicePanel.retellAnswerRequired")
+          : t("practicePanel.answerRequired"),
       }));
       return;
     }
@@ -807,12 +814,12 @@ export function PracticePanel({
       if (!mountedRef.current) return;
       setErrors((current) => ({
         ...current,
-        [exercise.id]: "Không thể lưu kết quả lúc này. Hãy thử lại.",
+        [exercise.id]: t("practicePanel.submitFailed"),
       }));
     } finally {
       if (mountedRef.current) setSubmitting((current) => ({ ...current, [exercise.id]: false }));
     }
-  }, [answers, onSubmit, recordings]);
+  }, [answers, onSubmit, recordings, t]);
 
   const panelClassName = [
     "space-y-6",
@@ -822,19 +829,19 @@ export function PracticePanel({
   return (
     <section className={panelClassName} data-testid="practice-panel" aria-labelledby="practice-panel-title">
       <header className="rounded-ej-lg border border-ej-line bg-ej-surface p-5 shadow-ej">
-        <p className="ej-label">Luyện tập chủ động</p>
-        <h2 id="practice-panel-title" className="mt-2 font-literata text-2xl font-bold tracking-[-0.02em] text-ej-ink">Ôn lại điều bạn vừa học</h2>
-        <p className="mt-1.5 max-w-2xl text-xs leading-5 text-ej-muted">Hoàn thành từng câu rồi gửi để hệ thống lưu kết quả. Với phần kể lại, kết quả cần được bạn tự đánh giá.</p>
+        <p className="ej-label">{t("practicePanel.headerKicker")}</p>
+        <h2 id="practice-panel-title" className="mt-2 font-literata text-2xl font-bold tracking-[-0.02em] text-ej-ink">{t("practicePanel.headerTitle")}</h2>
+        <p className="mt-1.5 max-w-2xl text-xs leading-5 text-ej-muted">{t("practicePanel.headerDescription")}</p>
       </header>
 
       {targetSummary.length > 0 ? (
         <section className="rounded-ej-lg border border-ej-line bg-ej-surface p-5" aria-labelledby="practice-summary-title" data-testid="practice-summary">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="ej-label">Tiến độ</p>
-              <h3 id="practice-summary-title" className="mt-1 font-literata text-lg font-bold text-ej-ink">Mỗi mục tiêu, một bước nhỏ</h3>
+              <p className="ej-label">{t("practicePanel.progressKicker")}</p>
+              <h3 id="practice-summary-title" className="mt-1 font-literata text-lg font-bold text-ej-ink">{t("practicePanel.progressTitle")}</h3>
             </div>
-            <p className="text-xs text-ej-muted">Số liệu tính trên toàn bộ lịch sử làm bài</p>
+            <p className="text-xs text-ej-muted">{t("practicePanel.progressNote")}</p>
           </div>
           <div className="mt-4 grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]">
             {targetSummary.map((summary) => {
@@ -844,10 +851,10 @@ export function PracticePanel({
                   <div className="flex items-start justify-between gap-2">
                     <h4 className="min-w-0 truncate font-literata text-base font-bold text-ej-ink">{target?.term ?? summary.targetId}</h4>
                     {summary.needsReview
-                      ? <Pill tone="warn">Cần ôn lại</Pill>
-                      : <Pill tone="ok">Ổn</Pill>}
+                      ? <Pill tone="warn">{t("practicePanel.needsReview")}</Pill>
+                      : <Pill tone="ok">{t("practicePanel.onTrack")}</Pill>}
                   </div>
-                  <p className="ej-tabular mt-2 text-xs text-ej-muted">{summary.attempts} lần làm · {summary.correct} đúng · {summary.incorrect} sai</p>
+                  <p className="ej-tabular mt-2 text-xs text-ej-muted">{t("practicePanel.summaryStats", { attempts: summary.attempts, correct: summary.correct, incorrect: summary.incorrect })}</p>
                 </article>
               );
             })}
@@ -857,8 +864,8 @@ export function PracticePanel({
 
       {retryExercises.length > 0 ? (
         <section className="rounded-ej-lg border border-ej-line2 bg-ej-warn-soft p-5" aria-labelledby="practice-retry-title" data-testid="practice-retry-section">
-          <p className="ej-label text-ej-warn">Lượt ôn lại gần nhất</p>
-          <h3 id="practice-retry-title" className="mt-1 font-literata text-lg font-bold text-ej-ink">Câu cần luyện thêm</h3>
+          <p className="ej-label text-ej-warn">{t("practicePanel.retryKicker")}</p>
+          <h3 id="practice-retry-title" className="mt-1 font-literata text-lg font-bold text-ej-ink">{t("practicePanel.retryTitle")}</h3>
           <ul className="mt-3 flex flex-wrap gap-2">
             {retryExercises.map((exercise) => <li key={exercise.id} className="max-w-full"><Pill tone="warn" className="max-w-full"><span className="truncate">{exercise.prompt}</span></Pill></li>)}
           </ul>
@@ -884,9 +891,9 @@ export function PracticePanel({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-ej-accent-soft px-1.5 text-xxs font-bold text-ej-accent-ink">{index + 1}</span>
-                  <span className="ej-label">{exercise.kind === "meaning" ? "Ý nghĩa" : exercise.kind === "fill" ? "Điền từ" : exercise.kind === "order" ? "Sắp xếp" : "Kể lại"}</span>
+                  <span className="ej-label">{exercise.kind === "meaning" ? t("practicePanel.kindMeaning") : exercise.kind === "fill" ? t("practicePanel.kindFill") : exercise.kind === "order" ? t("practicePanel.kindOrder") : t("practicePanel.kindRetell")}</span>
                 </div>
-                {isRetry ? <Pill tone="warn">Ôn lại</Pill> : null}
+                {isRetry ? <Pill tone="warn">{t("practicePanel.retryBadge")}</Pill> : null}
               </div>
               <h3 className="mt-2.5 font-literata text-lg font-bold leading-7 text-ej-ink">{exercise.prompt}</h3>
 
@@ -897,7 +904,7 @@ export function PracticePanel({
 
               {exercise.kind === "retell" ? (
                 <div className="mt-4 rounded-ej border border-ej-line bg-ej-surface2 p-4" data-testid={`practice-retell-recording-${exercise.id}`}>
-                  <p className="ej-label">Mục tiêu cần nhắc lại</p>
+                  <p className="ej-label">{t("practicePanel.retellTargets")}</p>
                   <ul className="mt-2 space-y-2 text-xs text-ej-ink2" data-testid={`practice-retell-targets-${exercise.id}`}>
                     {exercise.targetIds.map((targetId) => {
                       const target = targets.find((candidate) => candidate.id === targetId);
@@ -907,26 +914,26 @@ export function PracticePanel({
                   <div className="mt-4 flex flex-wrap items-center gap-2">
                     {recordingState === "recording" || recordingState === "requesting" ? (
                       <>
-                        <button type="button" onClick={() => stopRecording(exercise.id)} disabled={recordingState === "requesting"} className={DANGER_BUTTON} data-testid={`practice-recording-stop-${exercise.id}`}><Square className="h-3.5 w-3.5" aria-hidden />{recordingState === "requesting" ? "Đang xin quyền..." : "Dừng ghi âm"}</button>
-                        <button type="button" onClick={() => cancelRecording(exercise.id)} className={SECONDARY_BUTTON} data-testid={`practice-recording-cancel-${exercise.id}`}>Hủy</button>
+                        <button type="button" onClick={() => stopRecording(exercise.id)} disabled={recordingState === "requesting"} className={DANGER_BUTTON} data-testid={`practice-recording-stop-${exercise.id}`}><Square className="h-3.5 w-3.5" aria-hidden />{recordingState === "requesting" ? t("practicePanel.requestingPermission") : t("practicePanel.stopRecording")}</button>
+                        <button type="button" onClick={() => cancelRecording(exercise.id)} className={SECONDARY_BUTTON} data-testid={`practice-recording-cancel-${exercise.id}`}>{t("practicePanel.cancel")}</button>
                       </>
                     ) : (
-                      <button type="button" onClick={() => { void startRecording(exercise.id); }} disabled={activeRecordingQuestionId !== null && activeRecordingQuestionId !== exercise.id} className={SECONDARY_BUTTON} data-testid={`practice-recording-start-${exercise.id}`}><Mic className="h-3.5 w-3.5 text-ej-bad" aria-hidden />Ghi âm câu trả lời</button>
+                      <button type="button" onClick={() => { void startRecording(exercise.id); }} disabled={activeRecordingQuestionId !== null && activeRecordingQuestionId !== exercise.id} className={SECONDARY_BUTTON} data-testid={`practice-recording-start-${exercise.id}`}><Mic className="h-3.5 w-3.5 text-ej-bad" aria-hidden />{t("practicePanel.startRecording")}</button>
                     )}
                     {pendingRecording?.previewUrl ? <audio controls src={pendingRecording.previewUrl} className="h-9 max-w-full" data-testid={`practice-recording-preview-${exercise.id}`} /> : null}
-                    {pendingRecording ? <button type="button" onClick={() => setRecordingValue(exercise.id, null)} className={SECONDARY_BUTTON} data-testid={`practice-recording-remove-${exercise.id}`}><Trash2 className="h-3.5 w-3.5" aria-hidden />Xóa bản ghi</button> : null}
+                    {pendingRecording ? <button type="button" onClick={() => setRecordingValue(exercise.id, null)} className={SECONDARY_BUTTON} data-testid={`practice-recording-remove-${exercise.id}`}><Trash2 className="h-3.5 w-3.5" aria-hidden />{t("practicePanel.removeRecording")}</button> : null}
                   </div>
                   {recordingError ? <p className="mt-2 text-xs text-ej-bad" role="alert" data-testid={`practice-recording-error-${exercise.id}`}>{recordingError}</p> : null}
                 </div>
               ) : null}
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
-                <button type="submit" disabled={Boolean(submitting[exercise.id]) || recordingState === "recording" || recordingState === "requesting"} className={PRIMARY_BUTTON} data-testid={`practice-submit-${exercise.id}`}><Check className="h-3.5 w-3.5" aria-hidden />{submitting[exercise.id] ? "Đang lưu..." : "Gửi câu trả lời"}</button>
-                {latestAttempts.get(exercise.id)?.recordingAssetId && onPlayRecording ? <button type="button" onClick={() => onPlayRecording(latestAttempts.get(exercise.id)!.recordingAssetId!)} className={SECONDARY_BUTTON} data-testid={`practice-play-recording-${exercise.id}`}>Nghe bản ghi trước</button> : null}
+                <button type="submit" disabled={Boolean(submitting[exercise.id]) || recordingState === "recording" || recordingState === "requesting"} className={PRIMARY_BUTTON} data-testid={`practice-submit-${exercise.id}`}><Check className="h-3.5 w-3.5" aria-hidden />{submitting[exercise.id] ? t("practicePanel.saving") : t("practicePanel.submitAnswer")}</button>
+                {latestAttempts.get(exercise.id)?.recordingAssetId && onPlayRecording ? <button type="button" onClick={() => onPlayRecording(latestAttempts.get(exercise.id)!.recordingAssetId!)} className={SECONDARY_BUTTON} data-testid={`practice-play-recording-${exercise.id}`}>{t("practicePanel.playPreviousRecording")}</button> : null}
               </div>
 
               {error ? <p className="mt-3 text-xs text-ej-bad" role="alert" data-testid={`practice-error-${exercise.id}`}>{error}</p> : null}
-              {result ? <div className={`mt-4 rounded-[10px] border px-3.5 py-2.5 text-xs leading-5 ${result.correct === true ? "border-ej-ok bg-ej-ok-soft text-ej-ok" : result.correct === false ? "border-ej-bad bg-ej-bad-soft text-ej-bad" : "border-ej-warn bg-ej-warn-soft text-ej-warn"}`} role="status" aria-live="polite" data-testid={`practice-feedback-${exercise.id}`}><span className="font-semibold">{result.correct === true ? "Đúng" : result.correct === false ? "Cần luyện thêm" : "Tự đánh giá"}</span><span className="ml-2">{feedbackMessage(result)}</span></div> : null}
+              {result ? <div className={`mt-4 rounded-[10px] border px-3.5 py-2.5 text-xs leading-5 ${result.correct === true ? "border-ej-ok bg-ej-ok-soft text-ej-ok" : result.correct === false ? "border-ej-bad bg-ej-bad-soft text-ej-bad" : "border-ej-warn bg-ej-warn-soft text-ej-warn"}`} role="status" aria-live="polite" data-testid={`practice-feedback-${exercise.id}`}><span className="font-semibold">{result.correct === true ? t("practicePanel.resultCorrect") : result.correct === false ? t("practicePanel.resultNeedsPractice") : t("practicePanel.resultSelfAssess")}</span><span className="ml-2">{feedbackMessage(result)}</span></div> : null}
             </form>
           );
         })}
@@ -935,9 +942,9 @@ export function PracticePanel({
       {viewExercises.length === 0 ? (
         <div data-testid="practice-empty">
           <EjEmptyState
-            kicker="Luyện tập"
-            title="Chưa có câu hỏi luyện tập"
-            description="Hãy tạo bài học rồi quay lại đây để ôn tập chủ động."
+            kicker={t("practicePanel.emptyKicker")}
+            title={t("practicePanel.emptyTitle")}
+            description={t("practicePanel.emptyDescription")}
           />
         </div>
       ) : null}

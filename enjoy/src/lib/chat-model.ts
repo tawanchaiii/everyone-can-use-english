@@ -1,5 +1,6 @@
 import { assertAllowedNetworkUrl, createGuardedFetch } from "./network-policy";
 import { ChatOllama } from "@langchain/ollama";
+import { t } from "i18next";
 import { ChatOpenAI } from "@langchain/openai";
 import { AcpChatModel } from "./acp-chat-model";
 import { VertexExpressChatModel } from "./vertex-express-chat-model";
@@ -100,7 +101,7 @@ export const resolveAzureOpenAiBaseUrl = (baseUrl?: string): string => {
   const value = trimToUndefined(baseUrl);
   if (!value) {
     throw new Error(
-      "Chưa cấu hình Azure OpenAI Base URL. Dùng endpoint kết thúc bằng /openai/v1."
+      t("aiErrors.azureOpenAi.baseUrlMissing")
     );
   }
 
@@ -108,7 +109,7 @@ export const resolveAzureOpenAiBaseUrl = (baseUrl?: string): string => {
   try {
     url = new URL(value);
   } catch {
-    throw new Error("Azure OpenAI Base URL không hợp lệ.");
+    throw new Error(t("aiErrors.azureOpenAi.baseUrlInvalid"));
   }
   if (
     url.protocol !== "https:" ||
@@ -117,7 +118,7 @@ export const resolveAzureOpenAiBaseUrl = (baseUrl?: string): string => {
     url.search ||
     url.hash
   ) {
-    throw new Error("Azure OpenAI Base URL phải là HTTPS và không chứa credential hoặc query.");
+    throw new Error(t("aiErrors.azureOpenAi.baseUrlInsecure"));
   }
 
   const azureResourceHost = AZURE_OPENAI_HOSTS.some((suffix) =>
@@ -135,7 +136,7 @@ export const getChatModelRequestPolicy = (
   const explicitProvider = trimToUndefined(options.provider)?.toLowerCase();
   const provider = explicitProvider;
   if (!provider || provider === "enjoyai" || provider === "needs-selection") {
-    throw new Error("Chưa chọn provider AI. Mở Cài đặt > Dịch vụ AI để chọn provider và model.");
+    throw new Error(t("aiErrors.chatModel.providerNotSelected"));
   }
   if (options.baseUrl) assertAllowedNetworkUrl(options.baseUrl, { transport: "chat-sdk", operation: "configure" });
   if (!SUPPORTED_PROVIDERS.has(provider)) {
@@ -145,7 +146,7 @@ export const getChatModelRequestPolicy = (
     provider !== "codex-acp" && provider !== "claude-acp" &&
     !trimToUndefined(options.modelName)
   ) {
-    throw new Error(`Chưa chọn model cho ${provider}.`);
+    throw new Error(t("aiErrors.chatModel.modelNotSelected", { provider }));
   }
   if (provider === "azure-openai") {
     const azureBaseUrl = resolveAzureOpenAiBaseUrl(options.baseUrl);
@@ -350,7 +351,7 @@ export function createChatModel(
 ): ChatOpenAI | ChatOllama | AcpChatModel | VertexExpressChatModel {
   const policy = getChatModelRequestPolicy(options);
   if (["openai", "azure-openai", "gemini", "deepseek", "openrouter"].includes(policy.provider) && !trimToUndefined(options.key)) {
-    throw new Error(`Chưa cấu hình API key cho ${policy.provider}.`);
+    throw new Error(t("aiErrors.chatModel.apiKeyMissing", { provider: policy.provider }));
   }
 
   if (policy.protocol === "vertex-express") {

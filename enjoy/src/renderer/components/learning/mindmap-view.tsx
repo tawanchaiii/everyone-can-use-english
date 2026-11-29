@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import i18next from "i18next";
+import { useTranslation } from "react-i18next";
 
 import type { MindmapEdgeKind, MindmapGraph, MindmapNode as MindmapGraphNode } from "../../../types/learning";
 import { buildMindmapStudyLayout, type MindmapStudyGroupSection } from "./mindmap-study-layout";
@@ -22,8 +24,13 @@ export type MindmapViewProps = {
 };
 
 export const MINDMAP_EDGE_LABELS: Readonly<Record<MindmapEdgeKind, string>> = {
-  category: "Nhóm", synonym: "Đồng nghĩa", antonym: "Trái nghĩa", "word-family": "Họ từ",
-  collocation: "Kết hợp từ", situation: "Tình huống", "related-concept": "Khái niệm liên quan",
+  get category() { return i18next.t("mindmap.edges.category"); },
+  get synonym() { return i18next.t("mindmap.edges.synonym"); },
+  get antonym() { return i18next.t("mindmap.edges.antonym"); },
+  get "word-family"() { return i18next.t("mindmap.edges.wordFamily"); },
+  get collocation() { return i18next.t("mindmap.edges.collocation"); },
+  get situation() { return i18next.t("mindmap.edges.situation"); },
+  get "related-concept"() { return i18next.t("mindmap.edges.relatedConcept"); },
 };
 const EDGE_COLORS: Readonly<Record<MindmapEdgeKind, string>> = {
   category: "#3b766b", synonym: "#967044", antonym: "#a94b50", "word-family": "#6c5a9e",
@@ -94,9 +101,9 @@ export function mapMindmapEdges(graph: MindmapGraph) {
 }
 
 function evidenceLabel(status: MindmapGraphNode["evidence"]["status"]): string {
-  if (status === "dictionary") return "Từ điển";
-  if (status === "user") return "Người học";
-  return "Chưa xác minh";
+  if (status === "dictionary") return i18next.t("mindmap.evidence.dictionary");
+  if (status === "user") return i18next.t("mindmap.evidence.user");
+  return i18next.t("mindmap.evidence.unverified");
 }
 
 type BranchPath = Readonly<{ id: string; d: string }>;
@@ -142,6 +149,7 @@ function useBranchPaths(nodeIds: readonly string[]) {
 function GroupIllustration({ group, image, requested, onGenerate }: {
   group: MindmapStudyGroupSection; image?: MindmapGroupImage; requested: boolean; onGenerate?: () => void;
 }) {
+  const { t } = useTranslation();
   const [failedSrc, setFailedSrc] = useState<string>();
   useEffect(() => setFailedSrc(undefined), [image?.src]);
   const available = image && failedSrc !== image.src;
@@ -151,8 +159,8 @@ function GroupIllustration({ group, image, requested, onGenerate }: {
       {available ? <img src={image.src} alt={image.alt} onError={() => setFailedSrc(image.src)} /> : (
         <div className="mindmap-study__image-empty" role="status">
           <span className="mindmap-study__image-empty-mark" aria-hidden="true">✦</span>
-          <p>{failedSrc ? "Không mở được minh họa đã lưu. Nội dung học vẫn đầy đủ." : requested ? "Minh họa chưa sẵn sàng. Bạn vẫn có thể học toàn bộ nội dung chữ." : "Nhóm từ này chưa có minh họa."}</p>
-          {onGenerate && <button type="button" className="mindmap-study__image-action" onClick={onGenerate}>{failedSrc ? "Tạo lại minh họa" : "Tạo minh họa"}</button>}
+          <p>{failedSrc ? t("mindmap.illustrationLoadFailed") : requested ? t("mindmap.illustrationPending") : t("mindmap.illustrationMissing")}</p>
+          {onGenerate && <button type="button" className="mindmap-study__image-action" onClick={onGenerate}>{failedSrc ? t("mindmap.regenerateIllustration") : t("mindmap.generateIllustration")}</button>}
         </div>
       )}
     </div>
@@ -163,6 +171,7 @@ function WordCard({ node, selected, meaningsVisible, relations, onSelect, onSpea
   node: MindmapGraphNode; selected: boolean; meaningsVisible: boolean; relations: readonly string[];
   onSelect: () => void; onSpeak?: () => void; setNodeRef: (id: string, element: HTMLElement | null) => void;
 }) {
+  const { t } = useTranslation();
   const ipa = (node as MindmapGraphNode & { ipa?: string }).ipa;
   return (
     <article ref={(element) => setNodeRef(node.id, element)} className="mindmap-study__word" data-testid={`mindmap-study-node-${node.id}`} data-study-node-id={node.id} data-selected={selected || undefined}>
@@ -171,17 +180,17 @@ function WordCard({ node, selected, meaningsVisible, relations, onSelect, onSpea
           <span className="mindmap-study__term">{node.term}</span>
           {ipa && <span className="mindmap-study__ipa">/{ipa.replace(/^\/+|\/+$/g, "")}/</span>}
         </button>
-        {onSpeak && <button type="button" className="mindmap-study__speak" data-testid={`mindmap-speak-node-${node.id}`} aria-label={`Nghe từ ${node.term}`} onClick={onSpeak}><span aria-hidden="true">♪</span></button>}
+        {onSpeak && <button type="button" className="mindmap-study__speak" data-testid={`mindmap-speak-node-${node.id}`} aria-label={t("mindmap.listenTerm", { term: node.term })} onClick={onSpeak}><span aria-hidden="true">♪</span></button>}
       </div>
-      {meaningsVisible ? <p className="mindmap-study__meaning" data-testid={`mindmap-meaning-${node.id}`}>{node.translationVi}</p> : <p className="mindmap-study__meaning mindmap-study__meaning--hidden">Nghĩa đang được che</p>}
+      {meaningsVisible ? <p className="mindmap-study__meaning" data-testid={`mindmap-meaning-${node.id}`}>{node.translationVi}</p> : <p className="mindmap-study__meaning mindmap-study__meaning--hidden">{t("mindmap.meaningHidden")}</p>}
       <details className="mindmap-study__details">
-        <summary>Chi tiết và ví dụ</summary>
+        <summary>{t("mindmap.detailsAndExamples")}</summary>
         <div className="mindmap-study__detail-body">
-          <p><span className="mindmap-study__detail-label">Nghĩa:</span> {node.sense}</p>
-          <p><span className="mindmap-study__detail-label">Định nghĩa:</span> {node.definition}</p>
-          <p><span className="mindmap-study__detail-label">Ví dụ:</span> <q lang="en">{node.example}</q></p>
-          <p><span className="mindmap-study__detail-label">Nguồn:</span> {evidenceLabel(node.evidence.status)}</p>
-          {relations.length > 0 && <div><p className="mindmap-study__detail-label">Quan hệ:</p><ul className="mindmap-study__relations">{relations.map((relation) => <li key={relation}>{relation}</li>)}</ul></div>}
+          <p><span className="mindmap-study__detail-label">{t("mindmap.senseLabel")}</span> {node.sense}</p>
+          <p><span className="mindmap-study__detail-label">{t("mindmap.definitionLabel")}</span> {node.definition}</p>
+          <p><span className="mindmap-study__detail-label">{t("mindmap.exampleLabel")}</span> <q lang="en">{node.example}</q></p>
+          <p><span className="mindmap-study__detail-label">{t("mindmap.sourceLabel")}</span> {evidenceLabel(node.evidence.status)}</p>
+          {relations.length > 0 && <div><p className="mindmap-study__detail-label">{t("mindmap.relationsLabel")}</p><ul className="mindmap-study__relations">{relations.map((relation) => <li key={relation}>{relation}</li>)}</ul></div>}
         </div>
       </details>
     </article>
@@ -228,6 +237,7 @@ function StudyGroup({ group, groupNumber, graph, selectedNodeId, meaningsVisible
 }
 
 export function MindmapView({ graph, onSelectNode, selectedNodeId, onSpeakNode, groupImages, illustrationsRequested = false, onGenerateGroupImage, className }: MindmapViewProps) {
+  const { t } = useTranslation();
   const layout = useMemo(() => buildMindmapStudyLayout(graph), [graph]);
   const [localSelectedNodeId, setLocalSelectedNodeId] = useState(selectedNodeId);
   const [meaningsVisible, setMeaningsVisible] = useState(true);
@@ -258,41 +268,41 @@ export function MindmapView({ graph, onSelectNode, selectedNodeId, onSpeakNode, 
   return (
     <section className={`mindmap-study ${className ?? ""}`} data-testid="mindmap-view">
       <header className="mindmap-study__cover">
-        <p className="mindmap-study__eyebrow">Sổ từ vựng minh họa</p>
+        <p className="mindmap-study__eyebrow">{t("mindmap.eyebrow")}</p>
         <button type="button" className="mindmap-study__topic-button" data-testid={`mindmap-list-node-${layout.root?.id ?? "root"}`} data-study-node-id={layout.root?.id} aria-pressed={layout.root?.id === activeSelectedNodeId} onClick={() => layout.root && selectNode(layout.root.id)}>
-          <span className="mindmap-study__topic">{layout.root?.term ?? "Sơ đồ học"}</span>
+          <span className="mindmap-study__topic">{layout.root?.term ?? t("mindmap.defaultTopic")}</span>
         </button>
-        {layout.root && (meaningsVisible ? <p className="mindmap-study__topic-translation" data-testid={`mindmap-meaning-${layout.root.id}`}>{layout.root.translationVi}</p> : <p className="mindmap-study__topic-translation">Nghĩa đang được che</p>)}
+        {layout.root && (meaningsVisible ? <p className="mindmap-study__topic-translation" data-testid={`mindmap-meaning-${layout.root.id}`}>{layout.root.translationVi}</p> : <p className="mindmap-study__topic-translation">{t("mindmap.meaningHidden")}</p>)}
         {layout.root && <div className="mindmap-study__root-actions">
-          {onSpeakNode && <button type="button" className="mindmap-study__speak" data-testid={`mindmap-speak-node-${layout.root.id}`} aria-label={`Nghe từ ${layout.root.term}`} onClick={() => onSpeakNode(layout.root!)}><span aria-hidden="true">♪</span></button>}
+          {onSpeakNode && <button type="button" className="mindmap-study__speak" data-testid={`mindmap-speak-node-${layout.root.id}`} aria-label={t("mindmap.listenTerm", { term: layout.root.term })} onClick={() => onSpeakNode(layout.root!)}><span aria-hidden="true">♪</span></button>}
           <details className="mindmap-study__root-details mindmap-study__details">
-            <summary>Chi tiết chủ đề</summary>
+            <summary>{t("mindmap.topicDetails")}</summary>
             <div className="mindmap-study__detail-body">
-              <p><span className="mindmap-study__detail-label">Nghĩa:</span> {layout.root.sense}</p>
-              <p><span className="mindmap-study__detail-label">Định nghĩa:</span> {layout.root.definition}</p>
-              <p><span className="mindmap-study__detail-label">Ví dụ:</span> <q lang="en">{layout.root.example}</q></p>
-              <p><span className="mindmap-study__detail-label">Nguồn:</span> {evidenceLabel(layout.root.evidence.status)}</p>
-              {rootRelations.length > 0 && <div><p className="mindmap-study__detail-label">Quan hệ:</p><ul className="mindmap-study__relations">{rootRelations.map((relation) => <li key={relation}>{relation}</li>)}</ul></div>}
+              <p><span className="mindmap-study__detail-label">{t("mindmap.senseLabel")}</span> {layout.root.sense}</p>
+              <p><span className="mindmap-study__detail-label">{t("mindmap.definitionLabel")}</span> {layout.root.definition}</p>
+              <p><span className="mindmap-study__detail-label">{t("mindmap.exampleLabel")}</span> <q lang="en">{layout.root.example}</q></p>
+              <p><span className="mindmap-study__detail-label">{t("mindmap.sourceLabel")}</span> {evidenceLabel(layout.root.evidence.status)}</p>
+              {rootRelations.length > 0 && <div><p className="mindmap-study__detail-label">{t("mindmap.relationsLabel")}</p><ul className="mindmap-study__relations">{rootRelations.map((relation) => <li key={relation}>{relation}</li>)}</ul></div>}
             </div>
           </details>
         </div>}
         <div className="mindmap-study__toolbar">
-          <span className="mindmap-study__count">{layout.groups.length} nhóm · {Math.max(0, graph.nodes.length - (layout.root ? 1 : 0))} từ</span>
-          <button type="button" className="mindmap-study__reveal" aria-pressed={!meaningsVisible} data-testid="mindmap-toggle-meanings" onClick={() => setMeaningsVisible((visible) => !visible)}>{meaningsVisible ? "Ẩn nghĩa" : "Hiện nghĩa"}</button>
+          <span className="mindmap-study__count">{t("mindmap.count", { groups: layout.groups.length, words: Math.max(0, graph.nodes.length - (layout.root ? 1 : 0)) })}</span>
+          <button type="button" className="mindmap-study__reveal" aria-pressed={!meaningsVisible} data-testid="mindmap-toggle-meanings" onClick={() => setMeaningsVisible((visible) => !visible)}>{meaningsVisible ? t("mindmap.hideMeanings") : t("mindmap.showMeanings")}</button>
         </div>
       </header>
       <div className="mindmap-study__book">
         <article className="mindmap-study__page" data-testid="study-map-page" data-page-number={page.number}>
-          <div className="mindmap-study__page-heading">Trang {page.number}</div>
+          <div className="mindmap-study__page-heading">{t("mindmap.pageNumber", { number: page.number })}</div>
           {page.groups.length > 0 ? <div className="mindmap-study__groups">{page.groups.map((group) => {
             const groupNumber = layout.groups.indexOf(group) + 1;
             return <StudyGroup key={group.id} group={group} groupNumber={groupNumber} graph={graph} selectedNodeId={activeSelectedNodeId} meaningsVisible={meaningsVisible} image={groupImages?.[group.sourceGroupId]} illustrationsRequested={illustrationsRequested} onGenerateGroupImage={onGenerateGroupImage} onSelectNode={selectNode} onSpeakNode={onSpeakNode} />;
-          })}</div> : <p className="mindmap-study__empty">Chủ đề này chưa có từ nhánh để trình bày.</p>}
+          })}</div> : <p className="mindmap-study__empty">{t("mindmap.emptyTopic")}</p>}
         </article>
-        {layout.pages.length > 1 && <nav className="mindmap-study__pagination" aria-label="Phân trang sơ đồ học">
-          <button type="button" className="mindmap-study__page-button" aria-label="Trang trước" disabled={pageIndex === 0} onClick={() => setPageIndex((index) => Math.max(0, index - 1))}>← Trang trước</button>
+        {layout.pages.length > 1 && <nav className="mindmap-study__pagination" aria-label={t("mindmap.pagination")}>
+          <button type="button" className="mindmap-study__page-button" aria-label={t("mindmap.previousPage")} disabled={pageIndex === 0} onClick={() => setPageIndex((index) => Math.max(0, index - 1))}>← {t("mindmap.previousPage")}</button>
           <span className="mindmap-study__page-status" aria-live="polite">{page.number} / {layout.pages.length}</span>
-          <button type="button" className="mindmap-study__page-button" aria-label="Trang tiếp" disabled={pageIndex === layout.pages.length - 1} onClick={() => setPageIndex((index) => Math.min(layout.pages.length - 1, index + 1))}>Trang tiếp →</button>
+          <button type="button" className="mindmap-study__page-button" aria-label={t("mindmap.nextPage")} disabled={pageIndex === layout.pages.length - 1} onClick={() => setPageIndex((index) => Math.min(layout.pages.length - 1, index + 1))}>{t("mindmap.nextPage")} →</button>
         </nav>}
       </div>
     </section>

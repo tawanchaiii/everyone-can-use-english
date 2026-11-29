@@ -30,9 +30,9 @@ export const NetworkState = () => {
     () => [
       {
         key: "connection",
-        label: "Kết nối thiết bị",
+        label: t("networkProbe.deviceConnection"),
         run: async (): Promise<ProbeResult> => ({
-          text: navigator.onLine ? "Có kết nối" : "Offline",
+          text: navigator.onLine ? t("networkProbe.online") : t("networkState.offline"),
           tone: navigator.onLine ? "ok" : "warn",
         }),
       },

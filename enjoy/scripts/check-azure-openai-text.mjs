@@ -12,7 +12,7 @@ const output = path.join(temp, "azure-openai-text.mjs");
 const originalFetch = globalThis.fetch;
 
 try {
-  await build({
+  await build({ inject: [path.join(import.meta.dirname, "helpers/i18n-vi.mjs")],
     stdin: {
       contents: `
         export { textCommand } from "./src/commands/text.command.ts";

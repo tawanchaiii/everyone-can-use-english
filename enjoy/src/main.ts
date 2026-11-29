@@ -164,6 +164,6 @@ app.on("before-quit", (event) => {
     app.quit();
   }).catch(() => {
     quitPending = false;
-    dialog.showErrorBox("Chưa thể đóng Enjoy", "Xưởng bài học chưa dừng xong tác vụ đang chạy. Hãy thử đóng ứng dụng lại sau ít giây.");
+    dialog.showErrorBox(t("mainProcess.quitBlockedTitle"), t("mainProcess.quitBlockedMessage"));
   });
 });

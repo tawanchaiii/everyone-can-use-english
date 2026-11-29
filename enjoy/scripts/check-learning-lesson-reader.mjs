@@ -273,7 +273,7 @@ try {
   const source = await readFile(path.join(root, "src/renderer/components/learning/lesson-reader.tsx"), "utf8");
   assert.doesNotMatch(source, /dangerouslySetInnerHTML|ipcRenderer|window\./u, "reader must stay renderer-safe");
 
-  await build({
+  await build({ inject: [path.join(import.meta.dirname, "helpers/i18n-vi-react.mjs")],
     entryPoints: [path.join(root, "src/renderer/components/learning/lesson-reader.tsx")],
     bundle: true,
     format: "esm",

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 import type { LearningBridge, LearningOperationMap, LearningSession } from "../../../types/learning-api";
 import { CEFR_LEVELS, LessonBriefSchema, LessonDraftSchema, MindmapGraphSchema } from "../../../lib/learning-schemas";
 import type { LessonBundle, MapBundle } from "../../../main/learning/storage";
@@ -37,62 +39,62 @@ const providerName = (provider: Provider) => provider === "codex"
   : provider === "claude" ? "Claude Code" : "Azure OpenAI";
 const capabilityReason = (provider: Provider, reason: string | null) => {
   if (provider === "azure-openai") {
-    if (reason?.includes("key_unavailable")) return "Không thể đọc API key Azure OpenAI đã lưu. Hãy nhập lại key trong Dịch vụ AI.";
-    if (reason?.includes("not_configured") || reason?.includes("missing")) return "Azure OpenAI chưa được cấu hình đủ endpoint, deployment và API key trong Dịch vụ AI.";
-    return "Enjoy chưa hoàn tất kiểm tra cấu hình Azure OpenAI.";
+    if (reason?.includes("key_unavailable")) return t("learningStudio.capability.azureKeyUnavailable");
+    if (reason?.includes("not_configured") || reason?.includes("missing")) return t("learningStudio.capability.azureNotConfigured");
+    return t("learningStudio.capability.azureCheckPending");
   }
-  if (reason?.includes("auth")) return `${providerName(provider)} CLI đã được tìm thấy nhưng chưa xác nhận đăng nhập.`;
-  if (reason?.includes("node")) return "Kết nối ACP cần Node.js phiên bản được hỗ trợ trên máy. Hãy kiểm tra trong Dịch vụ AI.";
-  if (reason?.includes("version")) return `Phiên bản kết nối ${providerName(provider)} hiện tại chưa được hỗ trợ. Hãy kiểm tra trong Dịch vụ AI.`;
-  if (reason?.includes("adapter")) return `Chưa tìm thấy adapter ACP cho ${providerName(provider)}. Hãy kiểm tra bản cài đặt Enjoy.`;
-  if (reason?.includes("executable") || reason?.includes("missing")) return `Chưa tìm thấy ${providerName(provider)} CLI trên máy.`;
-  return `Enjoy chưa hoàn tất kiểm tra ${providerName(provider)} CLI.`;
+  if (reason?.includes("auth")) return t("learningStudio.capability.cliNotSignedIn", { provider: providerName(provider) });
+  if (reason?.includes("node")) return t("learningStudio.capability.nodeUnsupported");
+  if (reason?.includes("version")) return t("learningStudio.capability.versionUnsupported", { provider: providerName(provider) });
+  if (reason?.includes("adapter")) return t("learningStudio.capability.adapterMissing", { provider: providerName(provider) });
+  if (reason?.includes("executable") || reason?.includes("missing")) return t("learningStudio.capability.cliMissing", { provider: providerName(provider) });
+  return t("learningStudio.capability.cliCheckPending", { provider: providerName(provider) });
 };
 const generationError = (failure: unknown, provider?: Provider) => {
   const message = failure instanceof Error ? failure.message : String(failure ?? "");
   const name = provider ? providerName(provider) : "AI";
-  if (message.includes("model_unavailable")) return "Model đã chọn không còn khả dụng. Hãy chọn lại model trong Dịch vụ AI rồi thử lại.";
-  if (message.includes("acp_node")) return "Kết nối ACP cần Node.js 22 trở lên. Hãy cài Node.js rồi kiểm tra lại kết nối.";
-  if (message.includes("acp_adapter")) return "Adapter ACP chưa sẵn sàng. Hãy kiểm tra bản cài đặt Enjoy rồi thử lại.";
-  if (message.includes("speech_auth")) return "Chưa xác thực được dịch vụ giọng đọc. Hãy kiểm tra credential TTS trong Cài đặt rồi thử lại.";
-  if (message.includes("speech_network")) return "Không thể kết nối tới dịch vụ giọng đọc. Hãy kiểm tra kết nối tới dịch vụ TTS rồi thử lại.";
-  if (message.includes("speech_quota")) return "Dịch vụ giọng đọc đã hết hạn mức sử dụng. Hãy kiểm tra hạn mức TTS rồi thử lại.";
-  if (message.includes("azure_text_not_configured")) return "Azure OpenAI chưa được cấu hình đủ endpoint, deployment và API key trong Dịch vụ AI.";
-  if (message.includes("azure_text_auth")) return "Azure OpenAI chưa xác thực được API key. Hãy kiểm tra cấu hình trong Dịch vụ AI.";
-  if (message.includes("azure_text_quota")) return "Azure OpenAI đã hết hạn mức hoặc đang giới hạn yêu cầu. Hãy thử lại sau.";
-  if (message.includes("azure_text_timeout")) return "Azure OpenAI phản hồi quá lâu. Hãy thử lại.";
-  if (message.includes("azure_text_invalid") || message.includes("learning_validation_exhausted")) return "Azure OpenAI chưa tạo được nội dung hợp lệ. Hãy thử lại hoặc chọn model khác.";
-  if (message.includes("auth")) return `${name} chưa xác nhận đăng nhập. Hãy đăng nhập trong CLI rồi kiểm tra lại kết nối.`;
-  if (message.includes("version")) return `Phiên bản ${name} CLI hiện tại chưa được hỗ trợ. Hãy cập nhật Enjoy hoặc dùng phiên bản CLI được hỗ trợ.`;
-  if (message.includes("resource_busy") || message.includes("stage_busy")) return "Nội dung này đang có một tác vụ tạo khác. Hãy chờ hoặc dừng tác vụ đó trước.";
-  if (message.includes("revision_conflict")) return "Nội dung đã có phiên bản mới. Hãy mở lại rồi tạo từ phiên bản mới nhất.";
-  if (message.includes("speech_not_configured")) return "Chưa cấu hình giọng đọc. Hãy chọn dịch vụ TTS trong Cài đặt rồi thử lại.";
-  return `Không thể tạo nội dung bằng ${name}. Hãy kiểm tra kết nối rồi thử lại.`;
+  if (message.includes("model_unavailable")) return t("learningStudio.generationError.modelUnavailable");
+  if (message.includes("acp_node")) return t("learningStudio.generationError.acpNode");
+  if (message.includes("acp_adapter")) return t("learningStudio.generationError.acpAdapter");
+  if (message.includes("speech_auth")) return t("learningStudio.generationError.speechAuth");
+  if (message.includes("speech_network")) return t("learningStudio.generationError.speechNetwork");
+  if (message.includes("speech_quota")) return t("learningStudio.generationError.speechQuota");
+  if (message.includes("azure_text_not_configured")) return t("learningStudio.capability.azureNotConfigured");
+  if (message.includes("azure_text_auth")) return t("learningStudio.generationError.azureAuth");
+  if (message.includes("azure_text_quota")) return t("learningStudio.generationError.azureQuota");
+  if (message.includes("azure_text_timeout")) return t("learningStudio.generationError.azureTimeout");
+  if (message.includes("azure_text_invalid") || message.includes("learning_validation_exhausted")) return t("learningStudio.generationError.azureInvalid");
+  if (message.includes("auth")) return t("learningStudio.generationError.notSignedIn", { name });
+  if (message.includes("version")) return t("learningStudio.generationError.versionUnsupported", { name });
+  if (message.includes("resource_busy") || message.includes("stage_busy")) return t("learningStudio.generationError.resourceBusy");
+  if (message.includes("revision_conflict")) return t("learningStudio.generationError.revisionConflict");
+  if (message.includes("speech_not_configured")) return t("learningStudio.generationError.speechNotConfigured");
+  return t("learningStudio.generationError.generic", { name });
 };
 const jobStatusText = (snapshot: GenerationSnapshot) => {
   if (!hasActiveStages(snapshot)) {
-    if (snapshot.job.state === "completed") return "Đã tạo xong nội dung";
-    if (snapshot.job.state === "cancelled") return "Đã dừng tạo nội dung. Bạn có thể thử lại bước chưa hoàn tất.";
-    if (snapshot.job.state === "interrupted") return "Tác vụ bị gián đoạn. Hãy thử lại bước chưa hoàn tất.";
-    if (snapshot.job.state === "partial") return "Đã nhận một phần. Hãy thử lại bước chưa hoàn tất.";
-    return "Tạo nội dung không thành công. Hãy thử lại bước chưa hoàn tất.";
+    if (snapshot.job.state === "completed") return t("learningStudio.jobStatus.completed");
+    if (snapshot.job.state === "cancelled") return t("learningStudio.jobStatus.cancelled");
+    if (snapshot.job.state === "interrupted") return t("learningStudio.jobStatus.interrupted");
+    if (snapshot.job.state === "partial") return t("learningStudio.jobStatus.partial");
+    return t("learningStudio.jobStatus.failed");
   }
-  if (snapshot.job.state === "queued") return "Đang xếp hàng";
-  if (snapshot.job.state === "partial") return "Đã nhận một phần, đang tạo phần còn lại";
-  return "Đang tạo nội dung";
+  if (snapshot.job.state === "queued") return t("learningStudio.jobStatus.queued");
+  if (snapshot.job.state === "partial") return t("learningStudio.jobStatus.partialRunning");
+  return t("learningStudio.jobStatus.running");
 };
 const stageStatusText = (state: GenerationSnapshot["stages"][number]["state"]) => ({
-  queued: "Đang chờ",
-  running: "Đang tạo",
-  completed: "Đã nhận",
-  failed: "Không thành công",
-  interrupted: "Bị gián đoạn",
-  cancelling: "Đang dừng",
-  cancelled: "Đã dừng",
-  reconciling: "Đang kiểm tra kết quả",
-  awaiting_retry: "Đang chờ thử lại",
+  queued: t("learningStudio.stageStatus.queued"),
+  running: t("learningStudio.stageStatus.running"),
+  completed: t("learningStudio.stageStatus.completed"),
+  failed: t("learningStudio.stageStatus.failed"),
+  interrupted: t("learningStudio.stageStatus.interrupted"),
+  cancelling: t("learningStudio.stageStatus.cancelling"),
+  cancelled: t("learningStudio.stageStatus.cancelled"),
+  reconciling: t("learningStudio.stageStatus.reconciling"),
+  awaiting_retry: t("learningStudio.stageStatus.awaitingRetry"),
 }[state]);
-const stageKindText = (kind: GenerationSnapshot["stages"][number]["kind"]) => ({ text: "Nội dung bài", map: "Mindmap", image: "Hình minh hoạ", audio: "Giọng đọc", exercises: "Bài luyện" }[kind]);
+const stageKindText = (kind: GenerationSnapshot["stages"][number]["kind"]) => ({ text: t("learningStudio.stageKind.text"), map: t("learningStudio.stageKind.map"), image: t("learningStudio.stageKind.image"), audio: t("learningStudio.stageKind.audio"), exercises: t("learningStudio.stageKind.exercises") }[kind]);
 const stageToneOf = (state: GenerationSnapshot["stages"][number]["state"]): "ok" | "bad" | "accent" | "muted" => {
   if (state === "completed") return "ok";
   if (retryableStageStates.has(state)) return "bad";
@@ -168,6 +170,7 @@ export function createLayoutSaveQueue(onBusy: (busy: boolean) => void): LayoutSa
 }
 
 export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
+  const { t } = useTranslation();
   const selectedModel = async (provider: Provider): Promise<string | undefined> => {
     const settings = window.__ENJOY_APP__?.userSettings;
     if (!settings) return undefined;
@@ -188,7 +191,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
   };
   const azureBriefConfig = async () => {
     const settings = window.__ENJOY_APP__?.userSettings;
-    if (!settings) throw new Error("Azure OpenAI chưa được cấu hình trong Dịch vụ AI.");
+    if (!settings) throw new Error(t("learningStudio.errors.azureBriefNotConfigured"));
     const [rawConfig, engine] = await Promise.all([
       settings.get(UserSettingKeyEnum.AZURE_OPENAI),
       settings.get(UserSettingKeyEnum.GPT_ENGINE),
@@ -196,7 +199,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
     const saved = normalizeProviderConfig("azure-openai", rawConfig);
     const modelName = resolveAzureLearningModel(saved, engine);
     if (!saved.key?.trim() || !saved.baseUrl?.trim() || !modelName) {
-      throw new Error("Azure OpenAI chưa được cấu hình đủ endpoint, deployment và API key trong Dịch vụ AI.");
+      throw new Error(t("learningStudio.capability.azureNotConfigured"));
     }
     return { key: saved.key, baseUrl: saved.baseUrl, modelName, maxTokens: 4_000 };
   };
@@ -295,7 +298,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
     setGenerationStarting(true);
     void pollGeneration(run);
     if (isCurrentView(epoch, target) && latest.revisionId !== selectedRevisionId) {
-      setNotice("Đang hiển thị trạng thái tạo của một phiên bản khác.");
+      setNotice(t("learningStudio.notices.otherRevisionStatus"));
     }
   }
   const refreshLibrary = async (expectedEpoch?: number): Promise<boolean> => {
@@ -337,12 +340,12 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
       try {
         await restoreGeneration(selected, selectedRevisionId, epoch);
       } catch {
-        if (isCurrentView(epoch, selected)) setError("Đã mở nội dung nhưng chưa tải lại được trạng thái tạo.");
+        if (isCurrentView(epoch, selected)) setError(t("learningStudio.errors.restoreGenerationAfterOpen"));
       }
       return true;
     }
     catch {
-      if (isCurrentView(epoch, selected)) setError("Chưa mở được nội dung. Hãy thử chọn lại bài hoặc sơ đồ.");
+      if (isCurrentView(epoch, selected)) setError(t("learningStudio.errors.openFailed"));
       return false;
     }
   };
@@ -359,7 +362,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
     setListeningAsset(undefined);
     setListeningMapNode(undefined);
     if (target) void restoreGeneration(target, id, epoch).catch(() => {
-      if (isCurrentView(epoch, target)) setError("Chưa tải lại được trạng thái tạo nội dung.");
+      if (isCurrentView(epoch, target)) setError(t("learningStudio.errors.restoreGenerationFailed"));
     });
   };
   const action = async (operation: () => Promise<void>, success: string) => {
@@ -373,7 +376,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
     }
     catch (failure) {
       const message = failure instanceof Error ? failure.message : "";
-      if (isCurrentView(epoch)) setError(message.includes("asset_cleanup_failed") ? "Nội dung đã được xoá khỏi thư viện, nhưng một số file chưa dọn xong. Hãy kiểm tra quyền ghi của thư mục thư viện rồi mở lại app để thử dọn tiếp." : message.includes("revision_conflict") ? "Nội dung đã có phiên bản mới. Hãy mở lại trước khi lưu." : message.includes("resource_busy") ? "Bài này còn một tác vụ đang chạy. Hãy dừng tác vụ trước khi xoá." : "Thao tác chưa hoàn tất. Hãy mở lại nội dung để kiểm tra trạng thái đã lưu.");
+      if (isCurrentView(epoch)) setError(message.includes("asset_cleanup_failed") ? t("learningStudio.errors.assetCleanupFailed") : message.includes("revision_conflict") ? t("learningStudio.errors.saveRevisionConflict") : message.includes("resource_busy") ? t("learningStudio.errors.deleteResourceBusy") : t("learningStudio.errors.actionIncomplete"));
     } finally {
       if (busyToken.current === token) setBusy(false);
     }
@@ -425,8 +428,8 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
         setGenerationStarting(false);
         setGenerationCancelling(false);
         setRetryingStageId(undefined);
-        if (snapshot.job.state === "completed") setNotice("Đã tạo xong nội dung.");
-        else if (snapshot.job.state === "cancelled") setNotice("Đã dừng tạo nội dung.");
+        if (snapshot.job.state === "completed") setNotice(t("learningStudio.notices.generationCompleted"));
+        else if (snapshot.job.state === "cancelled") setNotice(t("learningStudio.notices.generationCancelled"));
         else if (snapshot.job.state === "failed") {
           const failedAttempt = [...snapshot.attempts].reverse().find(attempt => attempt.state === "failed");
           setError(generationError(failedAttempt?.errorCode));
@@ -482,7 +485,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
     if (!target || !activeRevision) return;
     const resourceRevisionId = target.kind === "lesson" ? lesson?.lesson.activeRevisionId : map?.map.activeRevisionId;
     if (activeRevision.id !== resourceRevisionId || activeRevision.status !== "draft") {
-      setError("Chỉ bản nháp hiện hành mới có thể tạo nội dung. Hãy mở bản hiện hành hoặc tạo một bản nháp mới.");
+      setError(t("learningStudio.errors.onlyActiveDraft"));
       return;
     }
     const activeRevisionId = activeRevision.id;
@@ -558,7 +561,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
     const target = selectionRef.current;
     if (!snapshot || !stage || !target || retryingStageId || generationRun.current) return;
     if (snapshot.job.revisionId !== displayedRevisionId || !displayedIsActiveRevision || (displayedRevisionStatus !== "draft" && stage.kind !== "image" && stage.kind !== "audio")) {
-      setError("Bước này không thuộc bản hiện hành có thể thử lại. Hãy mở bản hiện hành để tiếp tục.");
+      setError(t("learningStudio.errors.retryNotActiveRevision"));
       return;
     }
     const provider = stage.kind === "image" || stage.kind === "audio" ? "codex" : requestedProvider;
@@ -613,12 +616,12 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
       if (result.assetId) {
         await refreshSelection(target, epoch);
         if (isCurrentView(epoch, target) && narrationIntent.current === intent && !playNarration(narration)) {
-          setError("Đã tạo giọng đọc nhưng chưa tải được file audio. Hãy thử lại.");
+          setError(t("learningStudio.errors.narrationAudioNotLoaded"));
         }
         return;
       }
       if (!result.jobId) {
-        setError("Chưa nhận được file giọng đọc. Hãy thử lại.");
+        setError(t("learningStudio.errors.narrationMissing"));
         return;
       }
       const run: GenerationRun = { jobId: result.jobId, target, epoch, completedStageIds: new Set(), narration };
@@ -642,14 +645,14 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
       const context = await bridge.getContext({ refreshCapabilities: true });
       if (!isCurrentView(epoch)) return;
       if ((connectionId && context.connectionId !== connectionId) || (profileId && context.profileId !== profileId)) {
-        setError("Hồ sơ học tập đã thay đổi. Hãy mở lại Xưởng bài học để kiểm tra kết nối mới.");
+        setError(t("learningStudio.errors.profileChanged"));
         return;
       }
       sessionRef.current = context;
       setSession(context);
-      setNotice("Đã kiểm tra lại Codex CLI và Claude Code CLI.");
+      setNotice(t("learningStudio.notices.capabilitiesRefreshed"));
     } catch {
-      if (isCurrentView(epoch)) setError("Chưa kiểm tra lại được kết nối CLI. Hãy thử lại.");
+      if (isCurrentView(epoch)) setError(t("learningStudio.errors.capabilitiesRefreshFailed"));
     } finally {
       if (isCurrentView(epoch)) setProbing(false);
     }
@@ -662,10 +665,10 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
         await request("saveMapLayout", { mapRevisionId, positions: positions.map(position => ({ ...position })) });
       },
       isCurrent: () => isCurrentView(epoch, { kind: "map", id: mapId }),
-      onSaved: () => setNotice("Đã lưu bố cục."),
+      onSaved: () => setNotice(t("learningStudio.notices.layoutSaved")),
       onError: (failure) => {
         const message = failure instanceof Error ? failure.message : "";
-        setError(message.includes("revision_conflict") ? "Bố cục đã có phiên bản mới. Hãy mở lại mindmap trước khi lưu." : "Không thể lưu bố cục mindmap. Hãy thử lại.");
+        setError(message.includes("revision_conflict") ? t("learningStudio.errors.layoutConflict") : t("learningStudio.errors.layoutSaveFailed"));
       },
     });
   };
@@ -689,7 +692,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
           // The local library remains usable when provider discovery is offline.
         }).finally(() => { if (active) setProbing(false); });
       }
-    })().catch(() => { if (active) setError("Xưởng bài học chưa mở được thư viện local. Hãy thử mở lại trang."); })
+    })().catch(() => { if (active) setError(t("learningStudio.errors.libraryLoadFailed")); })
       .finally(() => { if (active) setLoading(false); });
     return () => {
       active = false;
@@ -802,7 +805,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
       const asset = map.assets.find(candidate => candidate.id === slot.selectedAssetId && candidate.kind === "image");
       if (!asset) return [];
       const group = graph.data.studyGroups?.find(candidate => candidate.id === slot.sourceId);
-      return [[slot.sourceId, { src: assetUrl(asset.relativePath), alt: group?.illustration?.alt ?? `Hình minh họa cho ${group?.title ?? slot.sourceId}` }]];
+      return [[slot.sourceId, { src: assetUrl(asset.relativePath), alt: group?.illustration?.alt ?? t("learningStudio.map.groupImageAlt", { title: group?.title ?? slot.sourceId }) }]];
     }))
     : {};
   const retryProviderFor = (stage: GenerationSnapshot["stages"][number]): Provider => {
@@ -813,15 +816,15 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
   };
   const stageFailureText = (stage: GenerationSnapshot["stages"][number]) => {
     const code = [...(generationSnapshot?.attempts ?? [])].reverse().find(attempt => attempt.stageId === stage.id)?.errorCode ?? "";
-    if (code.includes("speech_not_configured")) return "Chưa cấu hình giọng đọc. Hãy chọn dịch vụ TTS trong Cài đặt rồi thử lại.";
-    if (code.includes("azure_text_not_configured")) return "Azure OpenAI chưa được cấu hình đủ endpoint, deployment và API key.";
-    if (code.includes("azure_text_auth")) return "Azure OpenAI chưa xác thực được API key.";
-    if (code.includes("azure_text_quota")) return "Azure OpenAI đã hết hạn mức hoặc đang giới hạn yêu cầu.";
-    if (code.includes("azure_text_timeout")) return "Azure OpenAI phản hồi quá lâu.";
-    if (code.includes("azure_text_invalid") || code.includes("learning_validation_exhausted")) return "Azure OpenAI chưa tạo được nội dung hợp lệ.";
-    if (code.includes("auth")) return "Phiên đăng nhập CLI chưa được xác nhận. Hãy đăng nhập rồi thử lại.";
-    if (code.includes("version")) return "Phiên bản CLI hiện tại chưa được hỗ trợ. Hãy cập nhật Enjoy hoặc dùng phiên bản CLI được hỗ trợ.";
-    return retryableStageStates.has(stage.state) ? "Bước này cần bạn thử lại." : "";
+    if (code.includes("speech_not_configured")) return t("learningStudio.generationError.speechNotConfigured");
+    if (code.includes("azure_text_not_configured")) return t("learningStudio.stageFailure.azureNotConfigured");
+    if (code.includes("azure_text_auth")) return t("learningStudio.stageFailure.azureAuth");
+    if (code.includes("azure_text_quota")) return t("learningStudio.stageFailure.azureQuota");
+    if (code.includes("azure_text_timeout")) return t("learningStudio.stageFailure.azureTimeout");
+    if (code.includes("azure_text_invalid") || code.includes("learning_validation_exhausted")) return t("learningStudio.stageFailure.azureInvalid");
+    if (code.includes("auth")) return t("learningStudio.stageFailure.cliNotSignedIn");
+    if (code.includes("version")) return t("learningStudio.stageFailure.cliVersionUnsupported");
+    return retryableStageStates.has(stage.state) ? t("learningStudio.stageFailure.needsRetry") : "";
   };
 
   const createMap = async (event: FormEvent) => {
@@ -830,7 +833,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
     const title = mapTitle.trim();
     const capability = sessionRef.current?.capabilities.find(item => item.provider === mapProvider);
     if (!capability?.text) {
-      setError(`Chưa có dịch vụ AI tạo chữ sẵn sàng. ${capabilityReason(mapProvider, capability?.reason ?? null)} Nội dung bạn nhập vẫn được giữ nguyên.`);
+      setError(t("learningStudio.errors.noTextProvider", { reason: capabilityReason(mapProvider, capability?.reason ?? null) }));
       return;
     }
     const epoch = generation.current;
@@ -852,7 +855,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
       const started = await startGenerationFor(mapProvider, target, created.revision.id, openEpoch);
       if (started && isCurrentView(openEpoch, target)) {
         setMapTitle("");
-        setNotice("Đã tạo bản nháp và đang tạo trang học.");
+        setNotice(t("learningStudio.notices.mapDraftCreated"));
       }
     } catch (failure) {
       if (isCurrentView(epoch)) setError(generationError(failure, mapProvider));
@@ -866,60 +869,60 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
     <div className="w-full mx-auto max-w-content px-7 pt-[22px] pb-11">
       <div className="flex items-start gap-4 mb-6">
         <div className="min-w-0 flex-1">
-          <div className="ej-label text-ej-accent mb-1">Học bằng câu chuyện của bạn</div>
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-ej-ink">Xưởng bài học</h1>
-          <p className="mt-1 max-w-xl text-xs text-ej-muted">Một tập từ, nhiều cách nhớ: đọc truyện, khám phá liên hệ, nghe và tự kể lại.</p>
+          <div className="ej-label text-ej-accent mb-1">{t("learningStudio.header.kicker")}</div>
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-ej-ink">{t("learningStudio.header.title")}</h1>
+          <p className="mt-1 max-w-xl text-xs text-ej-muted">{t("learningStudio.header.description")}</p>
         </div>
-        <button type="button" className={buttonStyle} onClick={() => navigateMode(mode === "connections" ? "library" : "connections")}><PlugZapIcon className="size-3.5" /> Kết nối AI</button>
+        <button type="button" className={buttonStyle} onClick={() => navigateMode(mode === "connections" ? "library" : "connections")}><PlugZapIcon className="size-3.5" /> {t("learningStudio.connections.button")}</button>
       </div>
 
       <div className="sr-only" role="status" aria-live="polite">{notice}</div>
       {notice && <p className="mb-4 rounded-ej border border-ej-accent-soft2 bg-ej-accent-soft px-3.5 py-2.5 text-xs text-ej-accent-ink">{notice}</p>}
       {error && <p role="alert" className="mb-4 rounded-ej border border-ej-line2 bg-ej-bad-soft px-3.5 py-2.5 text-xs text-ej-bad">{error}</p>}
 
-      {loading ? <p role="status" className="py-16 text-center text-xs text-ej-muted">Đang mở thư viện của bạn…</p> : <div className="grid items-start gap-5 lg:grid-cols-[236px_minmax(0,1fr)]">
-        <aside className="space-y-4 rounded-ej border border-ej-line bg-ej-surface p-3.5" aria-label="Thư viện bài học">
+      {loading ? <p role="status" className="py-16 text-center text-xs text-ej-muted">{t("learningStudio.library.loading")}</p> : <div className="grid items-start gap-5 lg:grid-cols-[236px_minmax(0,1fr)]">
+        <aside className="space-y-4 rounded-ej border border-ej-line bg-ej-surface p-3.5" aria-label={t("learningStudio.library.ariaLabel")}>
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-            <button disabled={!session} className={primaryButtonStyle} onClick={() => navigateMode("new-lesson")}><PlusIcon className="size-3.5" /> Bài học mới</button>
-            <button disabled={!session} className={buttonStyle} onClick={() => navigateMode("new-map")}><NetworkIcon className="size-3.5" /> Mindmap mới</button>
+            <button disabled={!session} className={primaryButtonStyle} onClick={() => navigateMode("new-lesson")}><PlusIcon className="size-3.5" /> {t("learningStudio.library.newLesson")}</button>
+            <button disabled={!session} className={buttonStyle} onClick={() => navigateMode("new-map")}><NetworkIcon className="size-3.5" /> {t("learningStudio.library.newMap")}</button>
           </div>
 
           <div>
-            <h2 className="ej-label mb-1.5 flex items-center justify-between gap-2"><span>Bài học</span><span className="ej-tabular">{library.lessons.length}</span></h2>
+            <h2 className="ej-label mb-1.5 flex items-center justify-between gap-2"><span>{t("learningStudio.library.lessons")}</span><span className="ej-tabular">{library.lessons.length}</span></h2>
             <ul className="space-y-0.5">{library.lessons.map(item => <li key={item.id}><button aria-current={selection?.id === item.id ? "page" : undefined} className={`w-full break-words rounded-[10px] px-2.5 py-2 text-left text-xs transition-colors duration-ej ${selection?.id === item.id ? "bg-ej-accent-soft font-semibold text-ej-accent-ink" : "text-ej-ink2 hover:bg-ej-surface2"}`} onClick={() => void open({ kind: "lesson", id: item.id })}>{item.title}</button></li>)}</ul>
-            {!library.lessons.length && <p className="px-2.5 py-1.5 text-xs text-ej-muted">Chưa có bài học.</p>}
+            {!library.lessons.length && <p className="px-2.5 py-1.5 text-xs text-ej-muted">{t("learningStudio.library.noLessons")}</p>}
           </div>
 
           <div>
             <h2 className="ej-label mb-1.5 flex items-center justify-between gap-2"><span>Mindmap</span><span className="ej-tabular">{library.maps.length}</span></h2>
             <ul className="space-y-0.5">{library.maps.map(item => <li key={item.id}><button aria-current={selection?.id === item.id ? "page" : undefined} className={`w-full break-words rounded-[10px] px-2.5 py-2 text-left text-xs transition-colors duration-ej ${selection?.id === item.id ? "bg-ej-accent-soft font-semibold text-ej-accent-ink" : "text-ej-ink2 hover:bg-ej-surface2"}`} onClick={() => void open({ kind: "map", id: item.id })}>{item.title}</button></li>)}</ul>
-            {!library.maps.length && <p className="px-2.5 py-1.5 text-xs text-ej-muted">Chưa có sơ đồ.</p>}
+            {!library.maps.length && <p className="px-2.5 py-1.5 text-xs text-ej-muted">{t("learningStudio.library.noMaps")}</p>}
           </div>
 
-          <p className="border-t border-ej-line pt-3 text-xxs leading-relaxed text-ej-muted">Nội dung đã lưu có thể mở lại khi không có mạng.</p>
+          <p className="border-t border-ej-line pt-3 text-xxs leading-relaxed text-ej-muted">{t("learningStudio.library.offlineNote")}</p>
         </aside>
 
-        <section className="min-w-0 space-y-5" aria-label="Nội dung học tập">
+        <section className="min-w-0 space-y-5" aria-label={t("learningStudio.content.ariaLabel")}>
           {mode === "connections" && <div className="space-y-4 rounded-ej border border-ej-line bg-ej-surface p-5">
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="text-base font-bold text-ej-ink">Kết nối AI</h2>
-                <Pill tone={textProviderReady ? "ok" : "muted"}>{textProviderReady ? "Sẵn sàng tạo nội dung" : "Chưa sẵn sàng tạo nội dung"}</Pill>
+                <h2 className="text-base font-bold text-ej-ink">{t("learningStudio.connections.title")}</h2>
+                <Pill tone={textProviderReady ? "ok" : "muted"}>{textProviderReady ? t("learningStudio.connections.ready") : t("learningStudio.connections.notReady")}</Pill>
               </div>
-              <p className="mt-1 text-xs text-ej-muted">Enjoy kết nối Codex và Claude Code qua ACP, dùng phiên đăng nhập riêng của từng dịch vụ trên máy.</p>
+              <p className="mt-1 text-xs text-ej-muted">{t("learningStudio.connections.description")}</p>
             </div>
             <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))" }}>{session?.capabilities.map(capability => <div key={capability.provider} className="rounded-ej border border-ej-line bg-ej-surface2 p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[13px] font-semibold text-ej-ink">{providerName(capability.provider)}</h3>
-                <Pill tone={capability.text ? "ok" : "muted"}>{capability.image ? "Chữ và hình" : capability.text ? "Chữ" : "Chưa sẵn sàng"}</Pill>
+                <Pill tone={capability.text ? "ok" : "muted"}>{capability.image ? t("learningStudio.connections.textAndImage") : capability.text ? t("learningStudio.connections.textOnly") : t("learningStudio.connections.unavailable")}</Pill>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-ej-muted">{capability.text ? "Có thể tạo nội dung" : capabilityReason(capability.provider, capability.reason)}</p>
+              <p className="mt-2 text-xs leading-relaxed text-ej-muted">{capability.text ? t("learningStudio.connections.canGenerate") : capabilityReason(capability.provider, capability.reason)}</p>
             </div>)}</div>
-            {session?.healthError && <p role="alert" className="rounded-ej bg-ej-bad-soft px-3 py-2 text-xs text-ej-bad">Kiểm tra kết nối ACP chưa hoàn tất. Bạn có thể thử kiểm tra lại.</p>}
-            <p className="text-xs leading-relaxed text-ej-muted">Nếu CLI yêu cầu đăng nhập hoặc cập nhật phiên bản, hãy hoàn tất trong Terminal rồi bấm kiểm tra lại. Nội dung đã lưu vẫn có thể đọc và luyện khi AI chưa sẵn sàng.</p>
+            {session?.healthError && <p role="alert" className="rounded-ej bg-ej-bad-soft px-3 py-2 text-xs text-ej-bad">{t("learningStudio.connections.healthError")}</p>}
+            <p className="text-xs leading-relaxed text-ej-muted">{t("learningStudio.connections.help")}</p>
             <div className="flex flex-wrap gap-2.5">
-              <button disabled={probing} className={primaryButtonStyle} onClick={() => void refreshCapabilities()}><RefreshCwIcon className={`size-3.5 ${probing ? "animate-spin" : ""}`} /> {probing ? "Đang kiểm tra…" : "Kiểm tra lại kết nối"}</button>
-              <button className={buttonStyle} onClick={() => navigateMode("library")}>Về thư viện</button>
+              <button disabled={probing} className={primaryButtonStyle} onClick={() => void refreshCapabilities()}><RefreshCwIcon className={`size-3.5 ${probing ? "animate-spin" : ""}`} /> {probing ? t("learningStudio.connections.checking") : t("learningStudio.connections.recheck")}</button>
+              <button className={buttonStyle} onClick={() => navigateMode("library")}>{t("learningStudio.connections.backToLibrary")}</button>
             </div>
           </div>}
 
@@ -930,64 +933,64 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
             const created = await request("createLesson", { brief });
             if (!isCurrentView(epoch) || !await refreshLibrary(epoch) || !isCurrentView(epoch)) return;
             const opened = await open({ kind: "lesson", id: created.lesson.id });
-            if (opened && selectionRef.current?.kind === "lesson" && selectionRef.current.id === created.lesson.id) setNotice("Đã lưu bản nháp và tập từ bạn chọn.");
+            if (opened && selectionRef.current?.kind === "lesson" && selectionRef.current.id === created.lesson.id) setNotice(t("learningStudio.notices.lessonDraftSaved"));
           }} />}
 
-          {mode === "new-map" && <form aria-label="Tạo trang sơ đồ học" className="space-y-5 rounded-ej border border-ej-line bg-ej-surface p-5" onSubmit={createMap}>
+          {mode === "new-map" && <form aria-label={t("learningStudio.mapForm.ariaLabel")} className="space-y-5 rounded-ej border border-ej-line bg-ej-surface p-5" onSubmit={createMap}>
             <div>
-              <h2 className="text-base font-bold text-ej-ink">Trang sơ đồ minh họa</h2>
-              <p className="mt-1 text-xs leading-relaxed text-ej-muted">Nhập điều bạn muốn học. Enjoy sẽ chọn từ, phân nhóm và dàn thành một trang dễ đọc.</p>
+              <h2 className="text-base font-bold text-ej-ink">{t("learningStudio.mapForm.title")}</h2>
+              <p className="mt-1 text-xs leading-relaxed text-ej-muted">{t("learningStudio.mapForm.description")}</p>
             </div>
 
-            <label className="block"><span className="ej-label">Chủ đề hoặc từ khóa</span><input required maxLength={200} className={`${fieldStyle} mt-1.5`} value={mapTitle} onChange={event => setMapTitle(event.target.value)} placeholder="Ví dụ: coffee, travel, work" /></label>
-            <label className="block"><span className="ej-label">Trình độ</span><select aria-label="Trình độ" className={`${fieldStyle} mt-1.5 sm:max-w-xs`} value={mapLevel} onChange={event => setMapLevel(event.target.value as CefrLevel)}>{CEFR_LEVELS.map(level => <option key={level} value={level}>{level}</option>)}</select></label>
+            <label className="block"><span className="ej-label">{t("learningStudio.mapForm.topic")}</span><input required maxLength={200} className={`${fieldStyle} mt-1.5`} value={mapTitle} onChange={event => setMapTitle(event.target.value)} placeholder={t("learningStudio.mapForm.topicPlaceholder")} /></label>
+            <label className="block"><span className="ej-label">{t("learningStudio.mapForm.level")}</span><select aria-label={t("learningStudio.mapForm.level")} className={`${fieldStyle} mt-1.5 sm:max-w-xs`} value={mapLevel} onChange={event => setMapLevel(event.target.value as CefrLevel)}>{CEFR_LEVELS.map(level => <option key={level} value={level}>{level}</option>)}</select></label>
 
             <details className="rounded-ej border border-ej-line bg-ej-surface2 px-3.5 py-3">
-              <summary className="cursor-pointer text-xs font-semibold text-ej-ink">Tuỳ chọn nâng cao</summary>
+              <summary className="cursor-pointer text-xs font-semibold text-ej-ink">{t("learningStudio.mapForm.advanced")}</summary>
               <div className="mt-3.5 space-y-3.5">
-                <label className="block"><span className="ej-label">Dịch vụ AI</span><select aria-label="Dịch vụ AI" className={`${fieldStyle} mt-1.5 sm:max-w-sm`} value={mapProvider} onChange={event => { mapProviderTouched.current = true; setMapProvider(event.target.value as Provider); }}>{LEARNING_PROVIDERS.map(provider => { const capability = session?.capabilities.find(item => item.provider === provider); return <option key={provider} value={provider} disabled={!capability?.text}>{providerName(provider)}{capability?.text ? "" : " - chưa sẵn sàng"}</option>; })}</select></label>
+                <label className="block"><span className="ej-label">{t("learningStudio.mapForm.provider")}</span><select aria-label={t("learningStudio.mapForm.provider")} className={`${fieldStyle} mt-1.5 sm:max-w-sm`} value={mapProvider} onChange={event => { mapProviderTouched.current = true; setMapProvider(event.target.value as Provider); }}>{LEARNING_PROVIDERS.map(provider => { const capability = session?.capabilities.find(item => item.provider === provider); return <option key={provider} value={provider} disabled={!capability?.text}>{providerName(provider)}{capability?.text ? "" : t("learningStudio.mapForm.providerNotReadySuffix")}</option>; })}</select></label>
                 <div>
-                  <label className="flex items-center gap-2 text-xs text-ej-ink"><input type="checkbox" className="accent-ej-accent" checked={mapIllustrations} disabled={!codexImageAvailable} onChange={event => { mapIllustrationsTouched.current = true; setMapIllustrations(event.target.checked); }} /> Tạo hình minh họa</label>
-                  <p className="mt-1 text-xxs leading-relaxed text-ej-muted">{codexImageAvailable ? "Hình được tạo bằng Codex, kể cả khi bạn chọn dịch vụ khác để viết nội dung." : "Codex chưa sẵn sàng tạo hình. Trang học vẫn có thể được tạo bằng chữ."}</p>
+                  <label className="flex items-center gap-2 text-xs text-ej-ink"><input type="checkbox" className="accent-ej-accent" checked={mapIllustrations} disabled={!codexImageAvailable} onChange={event => { mapIllustrationsTouched.current = true; setMapIllustrations(event.target.checked); }} /> {t("learningStudio.mapForm.illustrations")}</label>
+                  <p className="mt-1 text-xxs leading-relaxed text-ej-muted">{codexImageAvailable ? t("learningStudio.mapForm.illustrationsByCodex") : t("learningStudio.mapForm.illustrationsUnavailable")}</p>
                 </div>
-                {lessonRevision?.status === "ready" && <label className="flex items-center gap-2 text-xs text-ej-ink"><input type="checkbox" className="accent-ej-accent" checked={linkMap} onChange={event => setLinkMap(event.target.checked)} /> Liên kết với phiên bản bài học đang xem</label>}
+                {lessonRevision?.status === "ready" && <label className="flex items-center gap-2 text-xs text-ej-ink"><input type="checkbox" className="accent-ej-accent" checked={linkMap} onChange={event => setLinkMap(event.target.checked)} /> {t("learningStudio.mapForm.linkLesson")}</label>}
               </div>
             </details>
 
             <div className="flex flex-wrap gap-2.5">
-              <button disabled={busy || generationStarting || !mapTitle.trim()} className={primaryButtonStyle}>{busy ? "Đang tạo bản nháp…" : "Tạo trang học"}</button>
-              <button type="button" className={buttonStyle} onClick={() => navigateMode("library")}>Quay lại</button>
+              <button disabled={busy || generationStarting || !mapTitle.trim()} className={primaryButtonStyle}>{busy ? t("learningStudio.mapForm.creatingDraft") : t("learningStudio.mapForm.submit")}</button>
+              <button type="button" className={buttonStyle} onClick={() => navigateMode("library")}>{t("learningStudio.mapForm.back")}</button>
             </div>
           </form>}
 
-          {mode === "library" && !selection && <EjEmptyState kicker="Bắt đầu từ điều bạn muốn nói" title="Biến những từ rời rạc thành một câu chuyện dễ nhớ." description="Tạo một bài học theo trình độ, hoặc mở mindmap để khám phá các từ liên quan. Bản nháp, các phiên bản và kết quả luyện tập được giữ trong thư viện của bạn." actions={<button className={primaryButtonStyle} onClick={() => navigateMode("new-lesson")}><PlusIcon className="size-3.5" /> Chọn tập từ đầu tiên</button>} />}
+          {mode === "library" && !selection && <EjEmptyState kicker={t("learningStudio.empty.kicker")} title={t("learningStudio.empty.title")} description={t("learningStudio.empty.description")} actions={<button className={primaryButtonStyle} onClick={() => navigateMode("new-lesson")}><PlusIcon className="size-3.5" /> {t("learningStudio.empty.action")}</button>} />}
 
           {mode === "library" && selection && <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex gap-1">{lesson && <>
-                <button aria-pressed={detailTab === "read"} className={detailTab === "read" ? segmentActiveStyle : segmentStyle} onClick={() => setDetailTab("read")}>Đọc & nghe</button>
-                <button aria-pressed={detailTab === "practice"} disabled={!lessonContent.success || lessonRevision?.status !== "ready"} className={detailTab === "practice" ? segmentActiveStyle : segmentStyle} onClick={() => setDetailTab("practice")}>Luyện tập</button>
+                <button aria-pressed={detailTab === "read"} className={detailTab === "read" ? segmentActiveStyle : segmentStyle} onClick={() => setDetailTab("read")}>{t("learningStudio.detail.readListen")}</button>
+                <button aria-pressed={detailTab === "practice"} disabled={!lessonContent.success || lessonRevision?.status !== "ready"} className={detailTab === "practice" ? segmentActiveStyle : segmentStyle} onClick={() => setDetailTab("practice")}>{t("learningStudio.detail.practice")}</button>
               </>}</div>
-              <button className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] text-xs font-medium text-ej-muted transition-colors duration-ej hover:bg-ej-bad-soft hover:text-ej-bad" onClick={() => setDeleteRequested(true)}><Trash2Icon className="size-3.5" /> Xoá {selection.kind === "lesson" ? "bài học" : "mindmap"}</button>
+              <button className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] text-xs font-medium text-ej-muted transition-colors duration-ej hover:bg-ej-bad-soft hover:text-ej-bad" onClick={() => setDeleteRequested(true)}><Trash2Icon className="size-3.5" /> {selection.kind === "lesson" ? t("learningStudio.detail.deleteLesson") : t("learningStudio.detail.deleteMap")}</button>
             </div>
 
-            {(lessonRevision || mapRevision) && <div className="space-y-3.5 rounded-ej border border-ej-line bg-ej-surface p-4" aria-label="Tạo nội dung bằng AI">
+            {(lessonRevision || mapRevision) && <div className="space-y-3.5 rounded-ej border border-ej-line bg-ej-surface p-4" aria-label={t("learningStudio.generation.title")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h3 className="text-[13px] font-semibold text-ej-ink">Tạo nội dung bằng AI</h3>
-                  <p className="mt-1 text-xs text-ej-muted">Chọn dịch vụ AI để tạo nội dung. Model được lấy từ cấu hình trong Dịch vụ AI.</p>
+                  <h3 className="text-[13px] font-semibold text-ej-ink">{t("learningStudio.generation.title")}</h3>
+                  <p className="mt-1 text-xs text-ej-muted">{t("learningStudio.generation.description")}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">{LEARNING_PROVIDERS.map(provider => {
                   const capability = session?.capabilities.find(item => item.provider === provider);
-                  return <button key={provider} type="button" className={buttonStyle} disabled={!displayedIsActiveRevision || displayedRevisionStatus !== "draft" || !capability?.text || generationStarting || Boolean(generationRun.current)} title={!displayedIsActiveRevision ? "Hãy mở bản hiện hành." : displayedRevisionStatus !== "draft" ? "Hãy tạo hoặc chỉnh sửa một bản nháp mới." : !capability?.text ? capabilityReason(provider, capability?.reason ?? null) : undefined} onClick={() => void startGeneration(provider)}><SparklesIcon className="size-3.5" /> Tạo bằng {providerName(provider)}</button>;
-                })}{generationJobId && (!generationSnapshot || hasActiveStages(generationSnapshot)) && <button type="button" className={dangerButtonStyle} disabled={generationCancelling} onClick={() => void cancelGeneration()}><SquareIcon className="size-3" /> {generationCancelling ? "Đang dừng…" : "Dừng tạo"}</button>}</div>
+                  return <button key={provider} type="button" className={buttonStyle} disabled={!displayedIsActiveRevision || displayedRevisionStatus !== "draft" || !capability?.text || generationStarting || Boolean(generationRun.current)} title={!displayedIsActiveRevision ? t("learningStudio.generation.openActiveRevision") : displayedRevisionStatus !== "draft" ? t("learningStudio.generation.createNewDraft") : !capability?.text ? capabilityReason(provider, capability?.reason ?? null) : undefined} onClick={() => void startGeneration(provider)}><SparklesIcon className="size-3.5" /> {t("learningStudio.generation.generateWith", { provider: providerName(provider) })}</button>;
+                })}{generationJobId && (!generationSnapshot || hasActiveStages(generationSnapshot)) && <button type="button" className={dangerButtonStyle} disabled={generationCancelling} onClick={() => void cancelGeneration()}><SquareIcon className="size-3" /> {generationCancelling ? t("learningStudio.generation.stopping") : t("learningStudio.generation.stop")}</button>}</div>
               </div>
 
               {generationSnapshot && <details role="status" open={hasActiveStages(generationSnapshot) || generationSnapshot.job.state !== "completed"}>
                 <summary className="cursor-pointer text-xs font-semibold text-ej-ink">{jobStatusText(generationSnapshot)}</summary>
                 <div className="mt-3 space-y-2.5">
-                  <p className="text-xs text-ej-muted ej-tabular">{generationSnapshot.stages.filter(stage => stage.state === "completed").length}/{generationSnapshot.stages.length} bước đã nhận</p>
-                  {generationSnapshot.job.revisionId !== displayedRevisionId && <p className="rounded-ej bg-ej-warn-soft px-3 py-2 text-xs text-ej-warn">Tác vụ này thuộc một phiên bản khác. Mở đúng phiên bản để thử lại.</p>}
+                  <p className="text-xs text-ej-muted ej-tabular">{t("learningStudio.generation.stagesReceived", { done: generationSnapshot.stages.filter(stage => stage.state === "completed").length, total: generationSnapshot.stages.length })}</p>
+                  {generationSnapshot.job.revisionId !== displayedRevisionId && <p className="rounded-ej bg-ej-warn-soft px-3 py-2 text-xs text-ej-warn">{t("learningStudio.generation.otherRevision")}</p>}
                   <ul className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))" }}>{generationSnapshot.stages.map(stage => {
                     const retryProvider = retryProviderFor(stage);
                     const capability = session?.capabilities.find(item => item.provider === retryProvider);
@@ -1000,8 +1003,8 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
                       </div>
                       {stageFailureText(stage) && <p className="mt-1.5 text-xxs leading-relaxed text-ej-muted">{stageFailureText(stage)}</p>}
                       {canRetry && <div className="mt-2.5 space-y-2">
-                        {stage.kind === "image" ? <p className="text-xxs text-ej-muted">Tạo hình bằng Codex</p> : stage.kind === "audio" ? <p className="text-xxs text-ej-muted">Dùng dịch vụ TTS đã cấu hình</p> : <label className="block"><span className="ej-label">Dịch vụ AI</span><select className={`${fieldStyle} mt-1 h-8`} value={retryProvider} onChange={event => setRetryProviders(current => ({ ...current, [stage.id]: event.target.value as Provider }))}>{LEARNING_PROVIDERS.map(provider => <option key={provider} value={provider}>{providerName(provider)}</option>)}</select></label>}
-                        <button type="button" className={`${buttonStyle} h-8 w-full`} disabled={!providerReady || Boolean(retryingStageId) || Boolean(generationRun.current)} onClick={() => void retryGeneration(stage.id, retryProvider)}><RefreshCwIcon className={`size-3.5 ${retryingStageId === stage.id ? "animate-spin" : ""}`} /> {retryingStageId === stage.id ? "Đang thử lại…" : "Thử lại"}</button>
+                        {stage.kind === "image" ? <p className="text-xxs text-ej-muted">{t("learningStudio.generation.imageByCodex")}</p> : stage.kind === "audio" ? <p className="text-xxs text-ej-muted">{t("learningStudio.generation.audioByTts")}</p> : <label className="block"><span className="ej-label">{t("learningStudio.mapForm.provider")}</span><select className={`${fieldStyle} mt-1 h-8`} value={retryProvider} onChange={event => setRetryProviders(current => ({ ...current, [stage.id]: event.target.value as Provider }))}>{LEARNING_PROVIDERS.map(provider => <option key={provider} value={provider}>{providerName(provider)}</option>)}</select></label>}
+                        <button type="button" className={`${buttonStyle} h-8 w-full`} disabled={!providerReady || Boolean(retryingStageId) || Boolean(generationRun.current)} onClick={() => void retryGeneration(stage.id, retryProvider)}><RefreshCwIcon className={`size-3.5 ${retryingStageId === stage.id ? "animate-spin" : ""}`} /> {retryingStageId === stage.id ? t("learningStudio.generation.retrying") : t("learningStudio.generation.retry")}</button>
                         {!providerReady && <p className="text-xxs leading-relaxed text-ej-muted">{capabilityReason(retryProvider, capability?.reason ?? null)}</p>}
                       </div>}
                     </li>;
@@ -1009,8 +1012,8 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
                 </div>
               </details>}
 
-              {!generationSnapshot && generationStarting && <p role="status" className="text-xs text-ej-muted">Đang bắt đầu tác vụ tạo nội dung…</p>}
-              {!displayedIsActiveRevision && !generationSnapshot ? <p className="text-xxs text-ej-muted">Đây không phải bản hiện hành. Hãy mở bản hiện hành để tạo hoặc thử lại.</p> : displayedRevisionStatus !== "draft" && !generationSnapshot ? <p className="text-xxs text-ej-muted">Phiên bản này đã hoàn tất. Hãy tạo hoặc chỉnh sửa một bản nháp mới để tạo lại nội dung.</p> : null}
+              {!generationSnapshot && generationStarting && <p role="status" className="text-xs text-ej-muted">{t("learningStudio.generation.starting")}</p>}
+              {!displayedIsActiveRevision && !generationSnapshot ? <p className="text-xxs text-ej-muted">{t("learningStudio.generation.notActiveRevision")}</p> : displayedRevisionStatus !== "draft" && !generationSnapshot ? <p className="text-xxs text-ej-muted">{t("learningStudio.generation.revisionFinished")}</p> : null}
               {!generationStarting && !generationSnapshot && <div className="space-y-1 text-xxs leading-relaxed text-ej-muted">{LEARNING_PROVIDERS.map(provider => {
                 const capability = session?.capabilities.find(item => item.provider === provider);
                 return !capability?.text ? <p key={provider}>{capabilityReason(provider, capability?.reason ?? null)}</p> : null;
@@ -1018,7 +1021,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
             </div>}
 
             {deleteRequested && <div role="alert" className="space-y-3 rounded-ej border border-ej-line2 bg-ej-bad-soft p-4">
-              <p className="text-xs text-ej-ink">Xoá nội dung này cùng các phiên bản, ảnh, audio và kết quả luyện tập liên quan khỏi thư viện?</p>
+              <p className="text-xs text-ej-ink">{t("learningStudio.delete.confirm")}</p>
               <div className="flex gap-2.5">
                 <button disabled={busy} className={`${buttonStyle} border-ej-bad bg-ej-bad text-white hover:bg-ej-bad hover:opacity-90`} onClick={() => {
                   const target = selection;
@@ -1039,9 +1042,9 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
                     }
                     await refreshLibrary();
                     if (cleanupFailure) throw cleanupFailure;
-                  }, "Đã xoá khỏi thư viện.");
-                }}>Xoá khỏi thư viện</button>
-                <button className={buttonStyle} onClick={() => setDeleteRequested(false)}>Giữ lại</button>
+                  }, t("learningStudio.delete.success"));
+                }}>{t("learningStudio.delete.confirmButton")}</button>
+                <button className={buttonStyle} onClick={() => setDeleteRequested(false)}>{t("learningStudio.delete.keep")}</button>
               </div>
             </div>}
 
@@ -1067,25 +1070,25 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
 
             {lesson && detailTab === "practice" && lessonContent.success && lessonBrief.success && lessonRevision && <PracticePanel key={lessonRevision.id} exercises={lessonContent.data.exercises} targets={lessonBrief.data.targets} attempts={lesson.practiceAttempts.filter(attempt => attempt.lessonRevisionId === lessonRevision.id)} onSubmit={async (questionId, answer, recording) => { const result = await request("practice", { lessonRevisionId: lessonRevision.id, questionId, answer, ...(recording ? { recording } : {}) }); await refreshSelection(); return { ...result.grade, recordingAssetId: result.attempt.recordingAssetId }; }} onPlayRecording={setListeningAsset} />}
 
-            {selectedRecording && <audio key={selectedRecording.id} aria-label="Nghe lại bản ghi âm của bạn" controls autoPlay src={assetUrl(selectedRecording.relativePath)} className="w-full" />}
-            {selectedMapRecording && listeningMapNode && <audio key={selectedMapRecording.id} aria-label={`Nghe phát âm từ ${listeningMapNode.nodeTerm}`} controls autoPlay src={assetUrl(selectedMapRecording.relativePath)} className="w-full" />}
+            {selectedRecording && <audio key={selectedRecording.id} aria-label={t("learningStudio.audio.recordingAriaLabel")} controls autoPlay src={assetUrl(selectedRecording.relativePath)} className="w-full" />}
+            {selectedMapRecording && listeningMapNode && <audio key={selectedMapRecording.id} aria-label={t("learningStudio.audio.nodePronunciationAriaLabel", { term: listeningMapNode.nodeTerm })} controls autoPlay src={assetUrl(selectedMapRecording.relativePath)} className="w-full" />}
 
             {map && <div className="space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-xl font-bold tracking-[-0.02em] text-ej-ink truncate">{map.map.title}</h2>
-                  {layoutBusy && <p className="mt-1 text-xxs text-ej-muted" role="status">Đang lưu bố cục mới nhất…</p>}
+                  {layoutBusy && <p className="mt-1 text-xxs text-ej-muted" role="status">{t("learningStudio.map.savingLayout")}</p>}
                 </div>
-                <label className="flex items-center gap-2 text-xs text-ej-muted">Phiên bản <select className={`${fieldStyle} h-8 w-auto`} value={mapRevision?.id ?? ""} onChange={event => selectRevision(event.target.value)}>{map.revisions.map(revision => <option key={revision.id} value={revision.id}>{revision.number}</option>)}</select></label>
+                <label className="flex items-center gap-2 text-xs text-ej-muted">{t("learningStudio.map.revision")} <select className={`${fieldStyle} h-8 w-auto`} value={mapRevision?.id ?? ""} onChange={event => selectRevision(event.target.value)}>{map.revisions.map(revision => <option key={revision.id} value={revision.id}>{revision.number}</option>)}</select></label>
               </div>
               {graph.success && mapRevision ? <MindmapView key={mapRevision.id} graph={graph.data} positions={Array.isArray(mapLayout) ? mapLayout as { id: string; x: number; y: number }[] : undefined} onPositionsChange={positions => queueMapLayout(map.map.id, mapRevision.id, positions)} onSpeakNode={node => void narrateMapNode(node.id, node.term)} groupImages={groupImages} illustrationsRequested={mapIllustrationsRequested} onGenerateGroupImage={mapGroupImageGenerationAvailable ? groupId => { const slot = map.slots.find(candidate => candidate.mapRevisionId === mapRevision.id && candidate.sourceType === "group" && candidate.sourceId === groupId && candidate.kind === "image"); if (slot) void startAssetGeneration("image", slot.id); } : undefined} /> : <div className="rounded-ej border border-ej-line bg-ej-surface2 p-5">
-                <h3 className="text-[13px] font-semibold text-ej-ink">Đã lưu chủ đề cho mindmap</h3>
-                <p className="mt-1.5 text-xs text-ej-muted">Enjoy đang chuẩn bị các từ và mối liên hệ cho trang học này.</p>
-                {!session?.capabilities.some(capability => capability.text) && <button className={`${buttonStyle} mt-3.5`} onClick={() => navigateMode("connections")}><PlugZapIcon className="size-3.5" /> Kiểm tra kết nối AI</button>}
+                <h3 className="text-[13px] font-semibold text-ej-ink">{t("learningStudio.map.topicSaved")}</h3>
+                <p className="mt-1.5 text-xs text-ej-muted">{t("learningStudio.map.preparing")}</p>
+                {!session?.capabilities.some(capability => capability.text) && <button className={`${buttonStyle} mt-3.5`} onClick={() => navigateMode("connections")}><PlugZapIcon className="size-3.5" /> {t("learningStudio.map.checkConnections")}</button>}
               </div>}
             </div>}
 
-            {!lesson && !map && <p role="status" className="py-16 text-center text-xs text-ej-muted">Đang mở nội dung…</p>}
+            {!lesson && !map && <p role="status" className="py-16 text-center text-xs text-ej-muted">{t("learningStudio.detail.loading")}</p>}
           </>}
         </section>
       </div>}

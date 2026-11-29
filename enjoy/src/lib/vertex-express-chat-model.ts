@@ -14,6 +14,7 @@ import {
   type ChatResult,
 } from "@langchain/core/outputs";
 import type { CallbackManagerForLLMRun } from "@langchain/core/callbacks/manager";
+import { t } from "i18next";
 import { createGuardedFetch } from "./network-policy";
 
 const VERTEX_EXPRESS_ORIGIN = "https://aiplatform.googleapis.com";
@@ -109,7 +110,7 @@ export const resolveVertexExpressBaseUrl = (baseUrl?: string): string => {
   } catch {
     throw vertexError(
       "vertex_express_invalid_base_url",
-      "Vertex Express Base URL không hợp lệ"
+      t("aiErrors.vertexExpress.invalidBaseUrl")
     );
   }
   if (
@@ -124,7 +125,7 @@ export const resolveVertexExpressBaseUrl = (baseUrl?: string): string => {
   ) {
     throw vertexError(
       "vertex_express_invalid_base_url",
-      "Vertex Express chỉ cho phép endpoint aiplatform.googleapis.com chính thức"
+      t("aiErrors.vertexExpress.officialEndpointOnly")
     );
   }
   return VERTEX_EXPRESS_ORIGIN;
@@ -135,7 +136,7 @@ export const validateVertexExpressModelId = (model: string): string => {
   if (model !== value || !MODEL_ID_PATTERN.test(value)) {
     throw vertexError(
       "vertex_express_invalid_model",
-      "Vertex Express model ID không hợp lệ"
+      t("aiErrors.vertexExpress.invalidModelId")
     );
   }
   return value;
@@ -151,7 +152,7 @@ const contentToParts = (content: MessageContent): VertexPart[] => {
     }
     throw vertexError(
       "vertex_express_unsupported_content",
-      "Vertex Express text transport không hỗ trợ nội dung message không phải text"
+      t("aiErrors.vertexExpress.nonTextContentUnsupported")
     );
   });
 };
@@ -170,7 +171,7 @@ const rejectToolMessageData = (message: BaseMessage) => {
   ) {
     throw vertexError(
       "vertex_express_unsupported_tools",
-      "Vertex Express text transport không hỗ trợ tool calls"
+      t("aiErrors.vertexExpress.toolCallsUnsupported")
     );
   }
 };
@@ -195,14 +196,14 @@ const serializeMessages = (messages: BaseMessage[]) => {
       default:
         throw vertexError(
           "vertex_express_unsupported_message_role",
-          `Vertex Express text transport không hỗ trợ role ${message.getType()}`
+          t("aiErrors.vertexExpress.roleUnsupported", { role: message.getType() })
         );
     }
   }
   if (contents.length === 0) {
     throw vertexError(
       "vertex_express_missing_content",
-      "Vertex Express cần ít nhất một user hoặc model message"
+      t("aiErrors.vertexExpress.messageRequired")
     );
   }
   return { contents, systemParts };
@@ -255,7 +256,7 @@ const readResponseText = async (
   if (!response.body) {
     const text = await awaitWithAbort(response.text(), signal);
     if (new TextEncoder().encode(text).byteLength > limit) {
-      throw vertexError("vertex_express_response_too_large", "Vertex Express response vượt giới hạn kích thước");
+      throw vertexError("vertex_express_response_too_large", t("aiErrors.vertexExpress.responseTooLarge"));
     }
     return text;
   }
@@ -270,7 +271,7 @@ const readResponseText = async (
       if (next.done) break;
       bytes += next.value.byteLength;
       if (bytes > limit) {
-        throw vertexError("vertex_express_response_too_large", "Vertex Express response vượt giới hạn kích thước");
+        throw vertexError("vertex_express_response_too_large", t("aiErrors.vertexExpress.responseTooLarge"));
       }
       result += decoder.decode(next.value, { stream: true });
     }
@@ -297,7 +298,7 @@ const normalizeUsage = (value: unknown): VertexUsage | undefined => {
 const normalizeResponse = (value: unknown): NormalizedResponse => {
   const response = asObject(value) as VertexResponse | undefined;
   if (!response) {
-    throw vertexError("vertex_express_invalid_response", "Vertex Express trả về response không hợp lệ");
+    throw vertexError("vertex_express_invalid_response", t("aiErrors.vertexExpress.invalidResponse"));
   }
   const candidates = Array.isArray(response.candidates) ? response.candidates : [];
   const candidate = asObject(candidates[0]) as VertexCandidate | undefined;
@@ -305,14 +306,14 @@ const normalizeResponse = (value: unknown): NormalizedResponse => {
   let text = "";
   if (parts !== undefined) {
     if (!Array.isArray(parts)) {
-      throw vertexError("vertex_express_invalid_response", "Vertex Express trả về content không hợp lệ");
+      throw vertexError("vertex_express_invalid_response", t("aiErrors.vertexExpress.invalidContent"));
     }
     text = parts.map((part) => {
       const record = asObject(part);
       if (!record || typeof record.text !== "string") {
         throw vertexError(
           "vertex_express_unsupported_output",
-          "Vertex Express text transport nhận output không phải text"
+          t("aiErrors.vertexExpress.nonTextOutput")
         );
       }
       return record.text;
@@ -370,11 +371,11 @@ export class VertexExpressChatModel extends BaseChatModel<VertexExpressChatModel
     this.model = validateVertexExpressModelId(fields.model);
     this.apiKey = fields.apiKey.trim();
     if (!this.apiKey) {
-      throw vertexError("vertex_express_missing_api_key", "Chưa cấu hình API key cho vertex-express");
+      throw vertexError("vertex_express_missing_api_key", t("aiErrors.vertexExpress.missingApiKey"));
     }
     const fetchImplementation = fields.fetch ?? globalThis.fetch?.bind(globalThis);
     if (typeof fetchImplementation !== "function") {
-      throw vertexError("vertex_express_fetch_unavailable", "Fetch runtime không khả dụng");
+      throw vertexError("vertex_express_fetch_unavailable", t("aiErrors.vertexExpress.fetchUnavailable"));
     }
     this.fetchImpl = createGuardedFetch(fetchImplementation, {
       transport: "vertex-express",
@@ -399,7 +400,7 @@ export class VertexExpressChatModel extends BaseChatModel<VertexExpressChatModel
     if (options.tool_choice !== undefined || options.tools !== undefined) {
       throw vertexError(
         "vertex_express_unsupported_tools",
-        "Vertex Express text transport không hỗ trợ tool binding"
+        t("aiErrors.vertexExpress.toolBindingUnsupported")
       );
     }
     const responseMimeType: unknown = options.responseMimeType;
@@ -410,13 +411,13 @@ export class VertexExpressChatModel extends BaseChatModel<VertexExpressChatModel
     ) {
       throw vertexError(
         "vertex_express_unsupported_response_mime_type",
-        "Vertex Express text transport chỉ hỗ trợ text/plain hoặc application/json"
+        t("aiErrors.vertexExpress.unsupportedMimeType")
       );
     }
     if (options.responseJsonSchema !== undefined && responseMimeType !== "application/json") {
       throw vertexError(
         "vertex_express_invalid_json_config",
-        "responseJsonSchema yêu cầu responseMimeType application/json"
+        t("aiErrors.vertexExpress.jsonSchemaRequiresJsonMime")
       );
     }
     const { contents, systemParts } = serializeMessages(messages);
@@ -492,7 +493,7 @@ export class VertexExpressChatModel extends BaseChatModel<VertexExpressChatModel
       } catch (error) {
         if (options.signal?.aborted || (error instanceof Error && error.name === "AbortError")) throw abortError();
         if (error instanceof Error && "code" in error) throw error;
-        throw vertexError("vertex_express_invalid_response", "Vertex Express trả về JSON không hợp lệ");
+        throw vertexError("vertex_express_invalid_response", t("aiErrors.vertexExpress.invalidJson"));
       }
       const normalized = normalizeResponse(payload);
       const message = new AIMessage({
@@ -520,13 +521,13 @@ export class VertexExpressChatModel extends BaseChatModel<VertexExpressChatModel
     if (!response.body) {
       request.requestController.abort();
       request.cleanup();
-      throw vertexError("vertex_express_invalid_response", "Vertex Express stream không có response body");
+      throw vertexError("vertex_express_invalid_response", t("aiErrors.vertexExpress.streamMissingBody"));
     }
     if (!response.headers.get("content-type")?.toLowerCase().includes("text/event-stream")) {
       await response.body.cancel().catch((): void => undefined);
       request.requestController.abort();
       request.cleanup();
-      throw vertexError("vertex_express_invalid_response", "Vertex Express stream không dùng SSE content type");
+      throw vertexError("vertex_express_invalid_response", t("aiErrors.vertexExpress.streamNotSse"));
     }
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
@@ -545,13 +546,13 @@ export class VertexExpressChatModel extends BaseChatModel<VertexExpressChatModel
         .trim();
       if (!data || data === "[DONE]") return undefined;
       if (new TextEncoder().encode(data).byteLength > MAX_SSE_EVENT_BYTES) {
-        throw vertexError("vertex_express_response_too_large", "Vertex Express SSE event vượt giới hạn kích thước");
+        throw vertexError("vertex_express_response_too_large", t("aiErrors.vertexExpress.sseEventTooLarge"));
       }
       try {
         return normalizeResponse(JSON.parse(data));
       } catch (error) {
         if (error instanceof Error && "code" in error) throw error;
-        throw vertexError("vertex_express_invalid_response", "Vertex Express SSE event không hợp lệ");
+        throw vertexError("vertex_express_invalid_response", t("aiErrors.vertexExpress.invalidSseEvent"));
       }
     };
 
@@ -583,7 +584,7 @@ export class VertexExpressChatModel extends BaseChatModel<VertexExpressChatModel
         }
         totalBytes += next.value.byteLength;
         if (totalBytes > MAX_RESPONSE_BYTES) {
-          throw vertexError("vertex_express_response_too_large", "Vertex Express stream vượt giới hạn kích thước");
+          throw vertexError("vertex_express_response_too_large", t("aiErrors.vertexExpress.streamTooLarge"));
         }
         buffer += decoder.decode(next.value, { stream: true });
         let match = buffer.match(/\r?\n\r?\n/u);
@@ -595,7 +596,7 @@ export class VertexExpressChatModel extends BaseChatModel<VertexExpressChatModel
           match = buffer.match(/\r?\n\r?\n/u);
         }
         if (new TextEncoder().encode(buffer).byteLength > MAX_SSE_EVENT_BYTES) {
-          throw vertexError("vertex_express_response_too_large", "Vertex Express SSE event vượt giới hạn kích thước");
+          throw vertexError("vertex_express_response_too_large", t("aiErrors.vertexExpress.sseEventTooLarge"));
         }
       }
       buffer += decoder.decode();

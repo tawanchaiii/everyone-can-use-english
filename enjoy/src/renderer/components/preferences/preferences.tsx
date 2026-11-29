@@ -254,7 +254,7 @@ const searchIndex = (): SettingIndexEntry[] => [
     name: t("settings.layout.label"),
     keywords: t("settings.index.layoutKeywords"),
   },
-  { tab: "advanced", name: "Azure Speech", keywords: "region key phát âm pronunciation TTS" },
+  { tab: "advanced", name: "Azure Speech", keywords: t("settings.index.azureSpeechKeywords") },
   { tab: "appearance", name: t("settings.uiLanguage") },
   {
     tab: "about",

@@ -67,14 +67,14 @@ export const TitleBar = () => {
   );
 
   const layoutLabel = fluidPending
-    ? "Fluid (chờ)"
+    ? t("layoutMode.fluidPending")
     : layoutPref === "fixed"
-      ? "Cố định"
+      ? t("layoutMode.fixed")
       : layoutPref === "fluid"
-        ? "Fluid"
+        ? t("layoutMode.fluid")
         : fluid
-          ? "Fluid · auto"
-          : "Tự động";
+          ? t("layoutMode.fluidAuto")
+          : t("layoutMode.auto");
 
   const checkUpdate = () => {
     if (!distribution.updateFeedUrl || platform === "linux") {
@@ -270,7 +270,7 @@ export const TitleBar = () => {
         >
           <SearchIcon className="size-3.5 text-ej-muted shrink-0" />
           <span className="text-xs text-ej-muted truncate">
-            Tìm kiếm hoặc nhảy tới…
+            {t("titleBar.search")}
           </span>
           <span className="flex-1" />
           <kbd className="text-xxs text-ej-muted border border-ej-line rounded px-1 shrink-0">
@@ -284,7 +284,7 @@ export const TitleBar = () => {
           <>
             <EjIconButton
               className="non-draggable-region"
-              title={colorScheme === "dark" ? "Chế độ sáng" : "Chế độ tối"}
+              title={colorScheme === "dark" ? t("titleBar.lightMode") : t("titleBar.darkMode")}
               onClick={() =>
                 setTheme(
                   theme === "dark"
@@ -306,7 +306,7 @@ export const TitleBar = () => {
 
             <button
               type="button"
-              title="Bố cục"
+              title={t("layoutMode.label")}
               onClick={() =>
                 setLayoutPref(
                   LAYOUT_CYCLE[
@@ -330,7 +330,7 @@ export const TitleBar = () => {
 
             <EjIconButton
               className="non-draggable-region"
-              title="Trợ lý bên cạnh (⌘J)"
+              title={`${t("titleBar.copilotToggle")} (⌘J)`}
               active={active}
               onClick={() => setActive(!active)}
             >

@@ -47,7 +47,7 @@ const vertexPayload = ({
 });
 
 try {
-  await build({
+  await build({ inject: [path.join(import.meta.dirname, "helpers/i18n-vi.mjs")],
     stdin: {
       contents: `
         export {

@@ -8,6 +8,8 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 
 import type { LessonBundle } from "../../../main/learning/storage";
 import type {
@@ -41,20 +43,20 @@ type EditableDraft = LessonDraft;
 
 const TAB_ORDER: readonly LessonReaderTab[] = ["story", "glossary", "assets"];
 const TAB_LABELS: Readonly<Record<LessonReaderTab, string>> = {
-  story: "Câu chuyện",
-  glossary: "Từ vựng",
-  assets: "Ảnh & âm thanh",
+  story: "lessonReader.tabStory",
+  glossary: "lessonReader.tabGlossary",
+  assets: "lessonReader.tabAssets",
 };
 
 const STATUS_LABELS: Readonly<Record<BundleRevision["status"], string>> = {
-  ready: "Đã lưu",
-  draft: "Bản nháp",
+  ready: "lessonReader.statusReady",
+  draft: "lessonReader.statusDraft",
 };
 
 const EVIDENCE_LABELS: Readonly<Record<string, string>> = {
-  dictionary: "Đã đối chiếu từ điển",
-  user: "Từ người học cung cấp",
-  unverified: "Chưa xác minh độc lập",
+  dictionary: "lessonReader.evidenceDictionary",
+  user: "lessonReader.evidenceUser",
+  unverified: "lessonReader.evidenceUnverified",
 };
 
 const EMPTY_TARGETS: readonly LearningTarget[] = [];
@@ -122,12 +124,12 @@ function getRevision(
 }
 
 function revisionStatusLabel(revision: BundleRevision): string {
-  return STATUS_LABELS[revision.status] ?? revision.status;
+  return STATUS_LABELS[revision.status] ? t(STATUS_LABELS[revision.status]) : revision.status;
 }
 
 function evidenceLabel(value: unknown): string {
-  if (typeof value !== "string") return EVIDENCE_LABELS.unverified;
-  return EVIDENCE_LABELS[value] ?? EVIDENCE_LABELS.unverified;
+  if (typeof value !== "string") return t(EVIDENCE_LABELS.unverified);
+  return t(EVIDENCE_LABELS[value] ?? EVIDENCE_LABELS.unverified);
 }
 
 function targetEvidence(target: LearningTarget | undefined): string {
@@ -173,10 +175,10 @@ function validationMessages(value: unknown): string[] {
     }
     if (!isRecord(candidate)) return;
     const labels: Record<string, string> = {
-      story_language_uncertain: "Chưa xác định chắc ngôn ngữ của bài. Bạn nên đọc lại nội dung.",
-      cefr_length_outside_rubric: "Độ dài bài nằm ngoài khoảng gợi ý cho trình độ đã chọn.",
-      cefr_sentence_length_above_rubric: "Bài có câu dài hơn mức gợi ý cho trình độ đã chọn.",
-      target_above_requested_level: "Một số từ bạn chọn thuộc trình độ cao hơn mức của bài.",
+      story_language_uncertain: t("lessonReader.validationStoryLanguageUncertain"),
+      cefr_length_outside_rubric: t("lessonReader.validationCefrLengthOutsideRubric"),
+      cefr_sentence_length_above_rubric: t("lessonReader.validationCefrSentenceLengthAboveRubric"),
+      target_above_requested_level: t("lessonReader.validationTargetAboveRequestedLevel"),
     };
     const label = typeof candidate.code === "string" ? labels[candidate.code] : undefined;
     if (label) visit(label, depth + 1);
@@ -204,7 +206,7 @@ function tabButtonId(tab: LessonReaderTab): string {
 }
 
 function sectionLabel(_section: LessonSection, index: number): string {
-  return `Đoạn ${index + 1}`;
+  return t("lessonReader.sectionLabel", { number: index + 1 });
 }
 
 function safeAssetUrl(assetUrl: (relativePath: string) => string, asset: BundleAsset): string | null {
@@ -274,6 +276,7 @@ function LessonAudioPlayer({
   scopeKey: string;
   resetToken: number;
 }) {
+  const { t } = useTranslation();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [trackIndex, setTrackIndex] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
@@ -291,8 +294,8 @@ function LessonAudioPlayer({
   const currentTrackKey = currentTrack ? `${currentTrack.sectionId}:${currentTrack.assetId}:${currentTrack.url}` : "";
   const currentTrackUrl = currentTrack?.url ?? "";
   const coverageLabel = tracks.length === sections.length && sections.length > 0
-    ? "Nghe toàn bài"
-    : `Nghe các đoạn đã có giọng đọc (${tracks.length}/${sections.length})`;
+    ? t("lessonReader.listenWholeLesson")
+    : t("lessonReader.listenCoverage", { ready: tracks.length, total: sections.length });
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -337,9 +340,9 @@ function LessonAudioPlayer({
     <section className="rounded-ej-lg border border-ej-line bg-ej-surface2 p-4" data-testid="lesson-full-audio-player">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="ej-label">Nghe bài học</p>
+          <p className="ej-label">{t("lessonReader.listenLesson")}</p>
           <p className="mt-1 text-xs font-semibold text-ej-ink" data-testid="lesson-audio-coverage">{coverageLabel}</p>
-          {currentTrack && <p className="mt-1 text-xs text-ej-muted">Đoạn {currentTrack.sectionNumber} / {sections.length}</p>}
+          {currentTrack && <p className="mt-1 text-xs text-ej-muted">{t("lessonReader.currentSection", { current: currentTrack.sectionNumber, total: sections.length })}</p>}
         </div>
         <button
           type="button"
@@ -348,7 +351,7 @@ function LessonAudioPlayer({
           onClick={startFromBeginning}
           data-testid="lesson-audio-start"
         >
-          Bắt đầu từ đầu
+          {t("lessonReader.startFromBeginning")}
         </button>
       </div>
       {currentTrack ? (
@@ -362,13 +365,13 @@ function LessonAudioPlayer({
           onEnded={handleEnded}
           data-testid="lesson-full-audio"
         >
-          Trình duyệt không hỗ trợ phát audio.
+          {t("lessonReader.audioUnsupported")}
         </audio>
       ) : (
-        <p className="mt-3 text-xs leading-5 text-ej-muted">Chưa có đoạn audio nào được chọn cho phiên bản này.</p>
+        <p className="mt-3 text-xs leading-5 text-ej-muted">{t("lessonReader.noLessonAudio")}</p>
       )}
       <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-ej-muted" htmlFor="lesson-audio-playback-rate">
-        Tốc độ phát
+        {t("lessonReader.playbackRate")}
         <select
           id="lesson-audio-playback-rate"
           value={playbackRate}
@@ -407,9 +410,10 @@ function EvidenceBadge({ status }: { status: string }) {
 }
 
 function EmptyState({ children }: { children: string }) {
+  const { t } = useTranslation();
   return (
     <div data-testid="lesson-reader-empty">
-      <EjEmptyState kicker="Xưởng bài học" title="Chưa có nội dung" description={children} />
+      <EjEmptyState kicker={t("lessonReader.emptyKicker")} title={t("lessonReader.emptyTitle")} description={children} />
     </div>
   );
 }
@@ -427,14 +431,15 @@ function AssetVariants({
   selectingAssetId: string | null;
   onError: (message: string) => void;
 }) {
+  const { t } = useTranslation();
   const variants = assetsForSlot(slot, assets);
   if (variants.length === 0) {
-    return <p className="text-xs leading-5 text-ej-muted">Chưa có biến thể được lưu cho phiên bản này.</p>;
+    return <p className="text-xs leading-5 text-ej-muted">{t("lessonReader.noVariants")}</p>;
   }
   return (
     <div className="mt-3" data-testid={`lesson-asset-variants-${slot.id}`}>
-      <p className="ej-label">Biến thể đã lưu</p>
-      <div className="flex flex-wrap gap-2" role="list" aria-label="Các biến thể đã lưu">
+      <p className="ej-label">{t("lessonReader.savedVariants")}</p>
+      <div className="flex flex-wrap gap-2" role="list" aria-label={t("lessonReader.savedVariantsAria")}>
         {variants.map((asset, index) => {
           const selected = slot.selectedAssetId === asset.id;
           const busy = selectingAssetId === asset.id;
@@ -449,12 +454,12 @@ function AssetVariants({
                 onClick={() => {
                   if (busy) return;
                   void onSelectAsset(slot.id, asset.id).catch(() => {
-                    onError("Không thể chọn biến thể này. Bạn có thể thử lại.");
+                    onError(t("lessonReader.selectVariantFailed"));
                   });
                 }}
               >
-                <span className="block font-semibold">{selected ? "Đang chọn" : `Biến thể ${index + 1}`}</span>
-                <span className="mt-0.5 block opacity-80">{busy ? "Đang lưu..." : `${Math.round(asset.sizeBytes / 1024)} KB`}</span>
+                <span className="block font-semibold">{selected ? t("lessonReader.variantSelected") : t("lessonReader.variantNumber", { number: index + 1 })}</span>
+                <span className="mt-0.5 block opacity-80">{busy ? t("lessonReader.saving") : `${Math.round(asset.sizeBytes / 1024)} KB`}</span>
               </button>
             </div>
           );
@@ -483,6 +488,7 @@ function SceneAsset({
   onError: (message: string) => void;
   onGenerateImage?: (slotId: string) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const [isGenerating, setIsGenerating] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const selectedAsset = slot ? assetForSlot(slot, assets) : null;
@@ -501,17 +507,17 @@ function SceneAsset({
           data-testid={`lesson-scene-image-${scene.id}`}
           onError={() => {
             setImageFailed(true);
-            onError("Không thể mở ảnh đã chọn cho cảnh này.");
+            onError(t("lessonReader.sceneImageOpenFailed"));
           }}
         />
       ) : (
         <div className="flex aspect-[16/9] items-center justify-center bg-ej-surface2 px-5 text-center text-xs leading-5 text-ej-muted" data-testid={`lesson-scene-placeholder-${scene.id}`}>
-          {selectedAsset ? "Ảnh đã chọn không thể mở trong phiên này." : "Chưa có ảnh được chọn cho cảnh này."}
+          {selectedAsset ? t("lessonReader.selectedImageUnavailable") : t("lessonReader.noSceneImage")}
         </div>
       )}
       <figcaption className="space-y-2 p-4">
         <p className="text-xs leading-5 text-ej-ink2">{scene.description}</p>
-        {selectedAsset && <p className="text-xs text-ej-muted">Ảnh thuộc phiên bản hiện tại.</p>}
+        {selectedAsset && <p className="text-xs text-ej-muted">{t("lessonReader.imageFromCurrentRevision")}</p>}
         <AssetVariants
           slot={slot}
           assets={assets}
@@ -528,15 +534,15 @@ function SceneAsset({
             onClick={() => {
               setIsGenerating(true);
               void onGenerateImage(slot.id)
-                .catch(() => onError("Không thể tạo lại ảnh cho cảnh này."))
+                .catch(() => onError(t("lessonReader.regenerateImageFailed")))
                 .finally(() => setIsGenerating(false));
             }}
           >
-            {isGenerating ? "Đang tạo ảnh..." : "Tạo lại ảnh cảnh"}
+            {isGenerating ? t("lessonReader.generatingImage") : t("lessonReader.regenerateImage")}
           </button>
         )}
         {!onGenerateImage && !selectedAsset && (
-          <p className="mt-3 text-xs leading-5 text-ej-muted">Ảnh sẽ xuất hiện khi engine ảnh đã được kết nối.</p>
+          <p className="mt-3 text-xs leading-5 text-ej-muted">{t("lessonReader.imageEngineHint")}</p>
         )}
       </figcaption>
     </figure>
@@ -562,6 +568,7 @@ function SectionAudio({
   onError: (message: string) => void;
   onGenerateAudio?: (slotId: string) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const [isGenerating, setIsGenerating] = useState(false);
   if (!slot) return null;
   const selectedAsset = assetForSlot(slot, assets);
@@ -569,15 +576,15 @@ function SectionAudio({
   return (
     <div className="mt-4 rounded-ej border border-ej-line bg-ej-surface p-3" data-testid={`lesson-section-audio-${section.id}`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="ej-label">Nghe đoạn này</p>
-        {selectedAsset && <span className="text-[11px] text-ej-muted">Audio của phiên bản hiện tại</span>}
+        <p className="ej-label">{t("lessonReader.listenSection")}</p>
+        {selectedAsset && <span className="text-[11px] text-ej-muted">{t("lessonReader.sectionAudioCurrent")}</span>}
       </div>
       {selectedUrl ? (
         <audio className="mt-2 w-full" controls preload="metadata" src={selectedUrl} data-testid={`lesson-section-audio-player-${section.id}`}>
-          Trình duyệt không hỗ trợ phát audio.
+          {t("lessonReader.audioUnsupported")}
         </audio>
       ) : (
-        <p className="mt-2 text-xs leading-5 text-ej-muted">Chưa có audio được chọn cho đoạn này.</p>
+        <p className="mt-2 text-xs leading-5 text-ej-muted">{t("lessonReader.noSectionAudio")}</p>
       )}
       <AssetVariants
         slot={slot}
@@ -595,15 +602,15 @@ function SectionAudio({
           onClick={() => {
             setIsGenerating(true);
             void onGenerateAudio(slot.id)
-              .catch(() => onError("Không thể tạo lại audio cho đoạn này."))
+              .catch(() => onError(t("lessonReader.regenerateAudioFailed")))
               .finally(() => setIsGenerating(false));
           }}
         >
-          {isGenerating ? "Đang tạo audio..." : "Tạo lại audio đoạn"}
+          {isGenerating ? t("lessonReader.generatingAudio") : t("lessonReader.regenerateAudio")}
         </button>
       )}
       {!onGenerateAudio && !selectedAsset && (
-        <p className="mt-3 text-xs leading-5 text-ej-muted">Audio là lựa chọn riêng và chưa được tạo cho phiên bản này.</p>
+        <p className="mt-3 text-xs leading-5 text-ej-muted">{t("lessonReader.audioOptionalHint")}</p>
       )}
     </div>
   );
@@ -618,20 +625,21 @@ function RevisionSelector({
   selectedRevisionId: string | undefined;
   onSelect: (revisionId: string) => void;
 }) {
+  const { t } = useTranslation();
   if (revisions.length <= 1) return null;
   return (
     <label className="flex min-w-[13rem] flex-col gap-1 ej-label">
-      Lịch sử phiên bản
+      {t("lessonReader.revisionHistory")}
       <select
         value={selectedRevisionId ?? ""}
         onChange={(event) => onSelect(event.currentTarget.value)}
         className="h-9 rounded-[10px] border border-ej-line bg-ej-surface px-3 text-xs font-medium normal-case tracking-normal text-ej-ink outline-none transition focus:border-ej-accent focus:ring-1 focus:ring-ej-accent"
-        aria-label="Chọn phiên bản bài học"
+        aria-label={t("lessonReader.selectRevisionAria")}
         data-testid="lesson-revision-select"
       >
         {revisions.map((revision) => (
           <option key={revision.id} value={revision.id}>
-            Bản {revision.number} · {revisionStatusLabel(revision)}
+            {t("lessonReader.revisionOption", { number: revision.number, status: revisionStatusLabel(revision) })}
           </option>
         ))}
       </select>
@@ -640,11 +648,12 @@ function RevisionSelector({
 }
 
 function RevisionWarnings({ revision }: { revision: BundleRevision }) {
+  const { t } = useTranslation();
   const messages = validationMessages(revision.validation);
   if (messages.length === 0) return null;
   return (
     <aside className="rounded-ej border border-ej-line2 bg-ej-warn-soft px-4 py-3 text-xs text-ej-warn" role="status" data-testid="lesson-validation-warnings">
-      <p className="font-semibold">Lưu ý kiểm tra nội dung</p>
+      <p className="font-semibold">{t("lessonReader.validationWarningsTitle")}</p>
       <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs leading-5">
         {messages.map((message) => <li key={message}>{message}</li>)}
       </ul>
@@ -669,6 +678,7 @@ function LessonEditor({
   saveError: string | null;
   saveSuccess: boolean;
 }) {
+  const { t } = useTranslation();
   const changeTitle = (event: ChangeEvent<HTMLInputElement>) => {
     onChange({ ...draft, title: event.currentTarget.value });
   };
@@ -690,7 +700,7 @@ function LessonEditor({
       }}
     >
       <div>
-        <label htmlFor="lesson-editor-title" className="mb-1 block ej-label">Tiêu đề</label>
+        <label htmlFor="lesson-editor-title" className="mb-1 block ej-label">{t("lessonReader.editorTitle")}</label>
         <input
           id="lesson-editor-title"
           value={draft.title}
@@ -718,10 +728,10 @@ function LessonEditor({
         })}
       </div>
       <div className="rounded-ej border border-ej-line2 bg-ej-warn-soft px-3 py-2 text-xs leading-5 text-ej-warn" data-testid="lesson-editor-asset-note">
-        Lưu thành bản mới sẽ giữ lịch sử hiện tại. Ảnh và audio của bản mới cần được tạo lại nếu bạn sửa nội dung nguồn.
+        {t("lessonReader.editorAssetNote")}
       </div>
       {saveError && <p className="text-xs font-medium text-ej-bad" role="alert" data-testid="lesson-save-error">{saveError}</p>}
-      {saveSuccess && <p className="text-xs font-medium text-ej-accent-ink" role="status" data-testid="lesson-save-success">Đã lưu thành bản mới. Tài nguyên của bản mới vẫn cần được tạo riêng.</p>}
+      {saveSuccess && <p className="text-xs font-medium text-ej-accent-ink" role="status" data-testid="lesson-save-success">{t("lessonReader.editorSaveSuccess")}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="submit"
@@ -729,7 +739,7 @@ function LessonEditor({
           disabled={isSaving}
           data-testid="lesson-save-revision"
         >
-          {isSaving ? "Đang lưu..." : "Lưu thành bản mới"}
+          {isSaving ? t("lessonReader.saving") : t("lessonReader.saveAsNewRevision")}
         </button>
         <button
           type="button"
@@ -738,7 +748,7 @@ function LessonEditor({
           onClick={onCancel}
           data-testid="lesson-cancel-edit"
         >
-          Hủy
+          {t("lessonReader.cancel")}
         </button>
       </div>
     </form>
@@ -787,10 +797,11 @@ function StoryPanel({
   onGenerateImage?: (slotId: string) => Promise<void>;
   onGenerateAudio?: (slotId: string) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   return (
     <EjReader className="space-y-4">
       <div className="flex items-center justify-end gap-1.5">
-        <span className="ej-label mr-1">Cỡ chữ</span>
+        <span className="ej-label mr-1">{t("lessonReader.fontSize")}</span>
         <EjReaderFontSize />
       </div>
       <div className="space-y-4" data-testid="lesson-story-panel">
@@ -806,7 +817,7 @@ function StoryPanel({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="ej-label">{sectionLabel(section, index)}</p>
               <div className="flex flex-wrap gap-1.5">
-                {section.targetIds.map((targetId) => <Pill key={targetId} tone="accent">{targets.find(target => target.id === targetId)?.term ?? "Từ cần học"}</Pill>)}
+                {section.targetIds.map((targetId) => <Pill key={targetId} tone="accent">{targets.find(target => target.id === targetId)?.term ?? t("lessonReader.targetFallback")}</Pill>)}
               </div>
             </div>
             <p className="ej-prose mt-3.5 whitespace-pre-wrap">{highlightTargets(section.text, sectionTerms)}</p>
@@ -851,17 +862,18 @@ function GlossaryPanel({
   targets: readonly LearningTarget[];
   glossary: readonly LessonGlossaryEntry[];
 }) {
+  const { t } = useTranslation();
   const glossaryByTarget = new Map(glossary.map((entry) => [entry.targetId, entry]));
   const rows: Array<{ target: LearningTarget | undefined; entry: LessonGlossaryEntry | undefined }> = targets.length > 0
     ? targets.map((target) => ({ target, entry: glossaryByTarget.get(target.id) }))
     : glossary.map((entry): { target: LearningTarget | undefined; entry: LessonGlossaryEntry } => ({ target: undefined, entry }));
-  if (rows.length === 0) return <EmptyState>Chưa có glossary cho phiên bản này.</EmptyState>;
+  if (rows.length === 0) return <EmptyState>{t("lessonReader.noGlossary")}</EmptyState>;
   return (
     <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]" data-testid="lesson-glossary-panel">
       {rows.map(({ target, entry }, index) => {
-        const term = target?.term ?? entry?.targetId ?? `Mục ${index + 1}`;
-        const definition = entry?.definition ?? target?.definition ?? "Chưa có giải thích.";
-        const translation = entry?.translationVi ?? target?.translationVi ?? "Chưa có bản dịch.";
+        const term = target?.term ?? entry?.targetId ?? t("lessonReader.glossaryItem", { number: index + 1 });
+        const definition = entry?.definition ?? target?.definition ?? t("lessonReader.noDefinition");
+        const translation = entry?.translationVi ?? target?.translationVi ?? t("lessonReader.noTranslation");
         const example = entry?.example ?? target?.example ?? "";
         return (
           <article key={target?.id ?? entry?.targetId ?? index} className="rounded-ej-lg border border-ej-line bg-ej-surface p-4 shadow-ej" data-testid={`lesson-glossary-${target?.id ?? entry?.targetId ?? index}`}>
@@ -874,8 +886,8 @@ function GlossaryPanel({
             </div>
             <dl className="mt-3 space-y-3 text-xs leading-5 text-ej-ink2">
               <div><dt className="ej-label">English</dt><dd className="font-literata text-[15px] leading-6 text-ej-ink">{definition}</dd></div>
-              <div><dt className="ej-label">Tiếng Việt</dt><dd className="text-ej-accent">{translation}</dd></div>
-              {example && <div><dt className="ej-label">Ví dụ</dt><dd className="font-literata text-[15px] italic leading-6 text-ej-ink2">{example}</dd></div>}
+              <div><dt className="ej-label">{t("lessonReader.vietnameseLabel")}</dt><dd className="text-ej-accent">{translation}</dd></div>
+              {example && <div><dt className="ej-label">{t("lessonReader.exampleLabel")}</dt><dd className="font-literata text-[15px] italic leading-6 text-ej-ink2">{example}</dd></div>}
             </dl>
           </article>
         );
@@ -905,16 +917,17 @@ function AssetsPanel({
   onGenerateImage?: (slotId: string) => Promise<void>;
   onGenerateAudio?: (slotId: string) => Promise<void>;
 }) {
+  const { t } = useTranslation();
   const sceneById = new Map(draft.scenes.map((scene) => [scene.id, scene]));
   const sectionById = new Map(draft.sections.map((section) => [section.id, section]));
   const imageSlots = slots.filter((slot) => slot.kind === "image" && slot.sourceType === "scene");
   const audioSlots = slots.filter((slot) => slot.kind === "audio" && slot.sourceType === "section");
-  if (imageSlots.length === 0 && audioSlots.length === 0) return <EmptyState>Phiên bản này chưa có slot ảnh hoặc audio.</EmptyState>;
+  if (imageSlots.length === 0 && audioSlots.length === 0) return <EmptyState>{t("lessonReader.noAssetSlots")}</EmptyState>;
   return (
     <div className="space-y-5" data-testid="lesson-assets-panel">
       {imageSlots.length > 0 && (
         <section>
-          <h3 className="font-literata text-lg font-bold text-ej-ink">Ảnh minh họa</h3>
+          <h3 className="font-literata text-lg font-bold text-ej-ink">{t("lessonReader.illustrations")}</h3>
           <div className="mt-3 space-y-4">
             {imageSlots.map((slot) => {
               const scene = sceneById.get(slot.sourceId);
@@ -938,7 +951,7 @@ function AssetsPanel({
       )}
       {audioSlots.length > 0 && (
         <section>
-          <h3 className="font-literata text-lg font-bold text-ej-ink">Audio từng đoạn</h3>
+          <h3 className="font-literata text-lg font-bold text-ej-ink">{t("lessonReader.sectionAudioHeading")}</h3>
           <div className="mt-3 space-y-3">
             {audioSlots.map((slot) => {
               const section = sectionById.get(slot.sourceId);
@@ -975,6 +988,7 @@ export function LessonReader({
   onGenerateAudio,
   className,
 }: LessonReaderProps) {
+  const { t } = useTranslation();
   const revision = getRevision(bundle, revisionId);
   const [selectedTab, setSelectedTab] = useState<LessonReaderTab>("story");
   const [editing, setEditing] = useState(false);
@@ -1015,7 +1029,7 @@ export function LessonReader({
         setEditing(false);
       })
       .catch((error: unknown) => {
-        setSaveError(error instanceof Error && error.message ? error.message : "Không thể lưu bản mới.");
+        setSaveError(error instanceof Error && error.message ? error.message : t("lessonReader.saveRevisionFailed"));
       })
       .finally(() => setIsSaving(false));
   }, [draft, isSaving, onSaveRevision]);
@@ -1027,7 +1041,7 @@ export function LessonReader({
     try {
       await onSelectAsset(slotId, assetId);
     } catch (error: unknown) {
-      setInteractionError(error instanceof Error && error.message ? error.message : "Không thể chọn biến thể.");
+      setInteractionError(error instanceof Error && error.message ? error.message : t("lessonReader.selectVariantFallbackError"));
       throw error;
     } finally {
       setSelectingAssetId(null);
@@ -1049,12 +1063,12 @@ export function LessonReader({
   };
 
   if (!bundle) {
-    return <div className={className}><EmptyState>Chưa có dữ liệu bài học để mở. Hãy tạo hoặc chọn một bài học local.</EmptyState></div>;
+    return <div className={className}><EmptyState>{t("lessonReader.noBundle")}</EmptyState></div>;
   }
   if (!revision) {
     return (
       <div className={className} data-testid="lesson-reader">
-        <EmptyState>Bài học này chưa có phiên bản. Nội dung sẽ xuất hiện sau khi quá trình tạo hoàn tất.</EmptyState>
+        <EmptyState>{t("lessonReader.noRevision")}</EmptyState>
       </div>
     );
   }
@@ -1062,7 +1076,7 @@ export function LessonReader({
   const content = asLessonDraft(revision.content);
   const targets = asTargets(revision.brief);
   const glossary = asGlossary(content?.glossary);
-  const title = content?.title ?? bundle.lesson.title ?? "Bài học chưa có tiêu đề";
+  const title = content?.title ?? bundle.lesson.title ?? t("lessonReader.untitledLesson");
   const isDraftWithoutContent = revision.status === "draft" && !content;
   const active = bundle.lesson.activeRevisionId === revision.id;
 
@@ -1071,11 +1085,11 @@ export function LessonReader({
       <header className="space-y-4 rounded-ej-lg border border-ej-line bg-ej-surface p-5 shadow-ej">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <p className="ej-label text-ej-accent">Xưởng bài học · Bản {revision.number}</p>
+            <p className="ej-label text-ej-accent">{t("lessonReader.headerKicker", { number: revision.number })}</p>
             <h1 className="mt-1.5 break-words font-literata text-2xl font-bold tracking-[-0.02em] text-ej-ink" tabIndex={-1} data-testid="lesson-reader-heading">{title}</h1>
             <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-ej-muted">
               <Pill tone={revision.status === "ready" ? "ok" : "muted"}>{revisionStatusLabel(revision)}</Pill>
-              {active && <Pill tone="accent">Đang học</Pill>}
+              {active && <Pill tone="accent">{t("lessonReader.activeLesson")}</Pill>}
               {dateLabel(revision.createdAt) && <span className="ej-tabular">{dateLabel(revision.createdAt)}</span>}
             </div>
           </div>
@@ -1087,15 +1101,15 @@ export function LessonReader({
         </div>
         <RevisionWarnings revision={revision} />
         {interactionError && <p className="text-xs text-ej-bad" role="alert" data-testid="lesson-interaction-error">{interactionError}</p>}
-        {saveSuccess && <p className="rounded-ej border border-ej-line2 bg-ej-warn-soft px-4 py-3 text-xs leading-5 text-ej-warn" role="status" data-testid="lesson-revision-asset-note">Đã lưu thành bản mới. Ảnh và audio của bản mới cần được tạo riêng.</p>}
+        {saveSuccess && <p className="rounded-ej border border-ej-line2 bg-ej-warn-soft px-4 py-3 text-xs leading-5 text-ej-warn" role="status" data-testid="lesson-revision-asset-note">{t("lessonReader.revisionAssetNote")}</p>}
         {isDraftWithoutContent ? (
           <div className="rounded-ej border border-dashed border-ej-line bg-ej-surface2 px-4 py-5 text-xs leading-5 text-ej-muted" data-testid="lesson-draft-status">
-            <p className="font-semibold text-ej-ink2">Bản nháp đang chờ nội dung</p>
-            <p className="mt-1">Nội dung có thể chưa được commit hoặc đang được tạo. Các bản đã lưu trước đó vẫn giữ nguyên.</p>
+            <p className="font-semibold text-ej-ink2">{t("lessonReader.draftPendingTitle")}</p>
+            <p className="mt-1">{t("lessonReader.draftPendingDescription")}</p>
           </div>
         ) : content ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="max-w-xl text-xs leading-5 text-ej-muted">Đọc câu chuyện, khám phá từ vựng rồi thử kể lại bằng lời của bạn.</p>
+            <p className="max-w-xl text-xs leading-5 text-ej-muted">{t("lessonReader.readingIntro")}</p>
             <button
               type="button"
               className="inline-flex h-9 items-center justify-center rounded-[10px] border border-ej-line bg-ej-surface px-3.5 text-xs font-semibold text-ej-ink transition-colors duration-ej hover:bg-ej-surface2"
@@ -1103,12 +1117,12 @@ export function LessonReader({
               aria-expanded={editing}
               data-testid="lesson-toggle-editor"
             >
-              {editing ? "Đóng chỉnh sửa" : "Sửa bài"}
+              {editing ? t("lessonReader.closeEditor") : t("lessonReader.editLesson")}
             </button>
           </div>
         ) : (
           <div className="rounded-ej border border-dashed border-ej-line bg-ej-surface2 px-4 py-5 text-xs leading-5 text-ej-muted" data-testid="lesson-content-unavailable">
-            Nội dung của phiên bản này chưa có định dạng đọc được. Hãy chọn một phiên bản khác hoặc tạo lại phần nội dung.
+            {t("lessonReader.contentUnreadable")}
           </div>
         )}
       </header>
@@ -1131,7 +1145,7 @@ export function LessonReader({
       )}
 
       {content && (
-        <section className="space-y-4" aria-label="Nội dung bài học">
+        <section className="space-y-4" aria-label={t("lessonReader.lessonContentAria")}>
           <LessonAudioPlayer
             sections={content.sections}
             revisionId={revision.id}
@@ -1141,7 +1155,7 @@ export function LessonReader({
             scopeKey={`${bundle.lesson.profileId}:${bundle.lesson.id}:${revision.id}`}
             resetToken={audioResetToken}
           />
-          <div role="tablist" aria-label="Các phần của bài học" className="inline-flex gap-1 overflow-x-auto rounded-[10px] border border-ej-line bg-ej-surface2 p-1">
+          <div role="tablist" aria-label={t("lessonReader.lessonPartsAria")} className="inline-flex gap-1 overflow-x-auto rounded-[10px] border border-ej-line bg-ej-surface2 p-1">
             {TAB_ORDER.map((tab) => (
               <button
                 key={tab}
@@ -1156,7 +1170,7 @@ export function LessonReader({
                 onKeyDown={handleTabKeyDown}
                 data-testid={`lesson-tab-${tab}`}
               >
-                {TAB_LABELS[tab]}
+                {t(TAB_LABELS[tab])}
               </button>
             ))}
           </div>

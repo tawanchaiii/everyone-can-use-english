@@ -70,7 +70,7 @@ const attempts = [
 
 try {
   const output = path.join(temp, "practice-panel.mjs");
-  await build({
+  await build({ inject: [path.join(import.meta.dirname, "helpers/i18n-vi-react.mjs")],
     entryPoints: [path.join(root, "src/renderer/components/learning/practice-panel.tsx")],
     bundle: true,
     format: "esm",

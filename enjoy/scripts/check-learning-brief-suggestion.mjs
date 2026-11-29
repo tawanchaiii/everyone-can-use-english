@@ -9,7 +9,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const temp = await mkdtemp(path.join(os.tmpdir(), "enjoy-brief-check-"));
 try {
   const output = path.join(temp, "brief.mjs");
-  await build({ entryPoints: [path.join(root, "src/lib/learning-brief-suggestion.ts")], bundle: true, platform: "node", format: "esm", outfile: output, logLevel: "silent" });
+  await build({ inject: [path.join(import.meta.dirname, "helpers/i18n-vi.mjs")], entryPoints: [path.join(root, "src/lib/learning-brief-suggestion.ts")], bundle: true, platform: "node", format: "esm", outfile: output, logLevel: "silent" });
   const { parseBriefSuggestion, briefSuggestionPrompt, suggestLessonBrief } = await import(pathToFileURL(output).href);
   const topic = { topic: "At a cafe", keywords: [], level: "A2", length: "short", imageCount: 0, audio: false };
   const keywords = { ...topic, topic: "", keywords: ["order coffee"] };

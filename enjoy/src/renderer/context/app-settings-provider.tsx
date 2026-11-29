@@ -1,5 +1,6 @@
 import { resolveUiLanguage, type UiLanguage } from "@/constants/ui-language";
 import { createContext, useContext, useEffect, useState } from "react";
+import { t } from "i18next";
 import {
   DISTRIBUTION_CONFIG,
   LANGUAGES,
@@ -58,7 +59,7 @@ const initialState: AppSettingsProviderState = {
 const errorMessage = (error: unknown): string => {
   if (error instanceof Error && error.message) return error.message;
   if (typeof error === "string" && error.trim()) return error;
-  return "Không thể cập nhật phiên làm việc";
+  return t("appSettings.sessionUpdateFailed");
 };
 
 const canonicalLibraryPath = (value: string | null | undefined): string => {
@@ -190,7 +191,7 @@ export const AppSettingsProvider = ({
         nameSource: "explicit",
       });
     } catch (error) {
-      toast.error(`Không thể đăng nhập: ${errorMessage(error)}`);
+      toast.error(t("appSettings.loginFailed", { error: errorMessage(error) }));
       if (switchingProfile && previousUser?.id) {
         try {
           await db.connect?.();
@@ -217,7 +218,7 @@ export const AppSettingsProvider = ({
       setLibraryPath(persistedPath || dir);
       if (shouldReconnect) await db.connect?.();
     } catch (error) {
-      toast.error(`Không thể đổi thư viện: ${errorMessage(error)}`);
+      toast.error(t("appSettings.libraryChangeFailed", { error: errorMessage(error) }));
       if (shouldReconnect) {
         try {
           await db.connect?.();

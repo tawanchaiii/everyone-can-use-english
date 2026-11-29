@@ -179,7 +179,7 @@ const makeOllamaPayload = (body, mode) => {
 
 try {
   const output = path.join(temp, "ai-runtime.mjs");
-  await build({
+  await build({ inject: [path.join(import.meta.dirname, "helpers/i18n-vi.mjs")],
     stdin: {
       contents: `export {
   assertChatModelResponseComplete,

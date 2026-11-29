@@ -48,29 +48,29 @@ const UNAVAILABLE_ACP_STATUSES: AcpConnectionStatus[] = [
   {
     provider: "codex",
     available: false,
-    reason: "ACP runtime chưa sẵn sàng.",
+    get reason() { return t("aiSettings.acpNotReady"); },
     models: [],
     currentModel: null,
   },
   {
     provider: "claude",
     available: false,
-    reason: "ACP runtime chưa sẵn sàng.",
+    get reason() { return t("aiSettings.acpNotReady"); },
     models: [],
     currentModel: null,
   },
 ];
 
-const ACP_REASON_TEXT: Record<string, string> = {
-  native_binary_missing: "Không tìm thấy CLI tương ứng trên máy.",
-  native_auth_unconfirmed: "CLI chưa xác nhận được phiên đăng nhập hiện có.",
-  native_version_unsupported: "Phiên bản CLI hiện tại chưa hỗ trợ ACP.",
-  native_probe_failed: "Không thể kiểm tra ACP runtime.",
-  acp_probe_failed: "ACP runtime không trả về trạng thái hợp lệ.",
+const ACP_REASON_KEYS: Record<string, string> = {
+  native_binary_missing: "aiSettings.acpReason.nativeBinaryMissing",
+  native_auth_unconfirmed: "aiSettings.acpReason.nativeAuthUnconfirmed",
+  native_version_unsupported: "aiSettings.acpReason.nativeVersionUnsupported",
+  native_probe_failed: "aiSettings.acpReason.probeFailed",
+  acp_probe_failed: "aiSettings.acpReason.invalidStatus",
 };
 
 const localizeAcpReason = (reason: string | null): string | null =>
-  reason ? ACP_REASON_TEXT[reason] || reason : null;
+  reason ? (ACP_REASON_KEYS[reason] ? t(ACP_REASON_KEYS[reason]) : reason) : null;
 
 const DEFAULT_GPT_ENGINE: GptEngineSettingType = {
   name: PROVIDER_SELECTION_REQUIRED,
@@ -406,7 +406,7 @@ export const AISettingsProvider = ({
       const reason =
         error instanceof Error && error.message.trim()
           ? error.message
-          : "Không thể kiểm tra ACP runtime.";
+          : t("aiSettings.acpReason.probeFailed");
       setAcpStatuses(
         UNAVAILABLE_ACP_STATUSES.map((status) => ({ ...status, reason }))
       );

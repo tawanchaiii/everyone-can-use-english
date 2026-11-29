@@ -82,7 +82,7 @@ export const DefaultEngineSettings = () => {
     const status = acpStatuses.find((item) => item.provider === acpProvider);
     return status?.available
       ? undefined
-      : status?.reason || "ACP runtime không khả dụng.";
+      : status?.reason || t("defaultEngineSettings.acpUnavailable");
   };
 
   const onSubmit = async (data: z.infer<typeof gptEngineSchema>) => {
@@ -185,7 +185,7 @@ export const DefaultEngineSettings = () => {
                           ? acpUnavailableReason(providerName) ||
                               (providerName === "codex-acp" ||
                               providerName === "claude-acp"
-                                ? "Dùng phiên đăng nhập CLI hiện có trên máy qua ACP."
+                                ? t("defaultEngineSettings.acpDescription")
                                 : t(
                                     AI_PROVIDER_CATALOG[providerName]
                                       .descriptionKey

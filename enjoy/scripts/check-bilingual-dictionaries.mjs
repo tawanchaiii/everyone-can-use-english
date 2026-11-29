@@ -46,11 +46,14 @@ try {
   const concurrent = await Promise.all(Array.from({ length: 30 }, (_, i) => store.lookup(i % 2 ? "en-vi" : "vi-en", i % 2 ? "hello" : "học")));
   assert.ok(concurrent.every(entries => entries.length));
   const options = ["en-vi", "vi-en", "ai", "ccalecd", "my-mdict"];
-  assert.equal(getDefaultDictionary("", options, "en-US"), "en-vi");
+  assert.equal(getDefaultDictionary("", options, "en-US", "vi-VN"), "en-vi");
   assert.equal(getDefaultDictionary("vi-en", options, "en-US"), "vi-en");
   assert.equal(getDefaultDictionary("ccalecd", options, "en-US"), "ccalecd");
   assert.equal(getDefaultDictionary("my-mdict", options, "en-US"), "my-mdict");
-  assert.equal(getDefaultDictionary("removed", options, "en-US"), "en-vi");
+  assert.equal(getDefaultDictionary("removed", options, "en-US", "vi-VN"), "en-vi");
   assert.equal(getDefaultDictionary("", options, "ja-JP"), "ai");
+  // Thai learners get AI lookup: the bundled dictionaries are English-Vietnamese only.
+  assert.equal(getDefaultDictionary("", ["ai", "ccalecd"], "en-US", "th-TH"), "ai");
+  assert.equal(getDefaultDictionary("", options, "en-US", "th-TH"), "ai");
   console.log("PASS: real bilingual data, phrases, NFC, accents, missing words, SQL parameters, invalid input, concurrency, default selection and legacy preferences.");
 } finally { await store.close(); }

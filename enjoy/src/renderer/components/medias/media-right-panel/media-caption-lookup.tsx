@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { t } from "i18next";
+import { hasBilingualDictionary } from "@/constants/bilingual-dictionaries";
 import {
   BookmarkIcon,
   BotIcon,
@@ -77,7 +78,7 @@ export const MediaCaptionLookup = (props: {
   onClose: () => void;
 }) => {
   const { anchor, word, ipa, isPhrase, score, onClose } = props;
-  const { EnjoyApp, learningLanguage } = useContext(AppSettingsProviderContext);
+  const { EnjoyApp, learningLanguage, nativeLanguage } = useContext(AppSettingsProviderContext);
   const { caption } = useContext(MediaShadowProviderContext);
   const { lookupWord } = useAiCommand();
 
@@ -91,6 +92,10 @@ export const MediaCaptionLookup = (props: {
     setSaved(false);
     setEntries(undefined);
     if (isPhrase || !word.trim()) return;
+    if (!hasBilingualDictionary(nativeLanguage)) {
+      setEntries([]);
+      return;
+    }
 
     let cancelled = false;
     EnjoyApp.bilingual.lookup("en-vi", word).then(
@@ -105,7 +110,7 @@ export const MediaCaptionLookup = (props: {
     return () => {
       cancelled = true;
     };
-  }, [word, isPhrase]);
+  }, [word, isPhrase, nativeLanguage]);
 
   const entry = entries?.[0];
   const meaning = entry?.senses

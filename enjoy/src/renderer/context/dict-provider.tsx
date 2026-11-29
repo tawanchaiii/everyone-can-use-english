@@ -5,7 +5,7 @@ import {
 } from "@renderer/context";
 import { t } from "i18next";
 import { useTranslation } from "react-i18next";
-import { BILINGUAL_DICTIONARIES, getDefaultDictionary } from "@/constants/bilingual-dictionaries";
+import { BILINGUAL_DICTIONARIES, getDefaultDictionary, hasBilingualDictionary } from "@/constants/bilingual-dictionaries";
 import { UserSettingKeyEnum } from "@/types/enums";
 
 type DictProviderState = {
@@ -44,7 +44,7 @@ export const DictProviderContext =
 
 export const DictProvider = ({ children }: { children: React.ReactNode }) => {
   const { i18n } = useTranslation();
-  const { EnjoyApp, learningLanguage } = useContext(AppSettingsProviderContext);
+  const { EnjoyApp, learningLanguage, nativeLanguage } = useContext(AppSettingsProviderContext);
   const [dicts, setDicts] = useState<Dict[]>([]);
   const [settings, setSettings] = useState<DictSettingType>({
     default: "",
@@ -78,16 +78,16 @@ export const DictProvider = ({ children }: { children: React.ReactNode }) => {
   }, [installedDicts, settings]);
 
   const dictSelectItems = useMemo<DictItem[]>(() => [
-    ...BILINGUAL_DICTIONARIES.map(({ value, key }) => ({ type: "preset" as DictType, value, text: t(key) })),
+    ...(hasBilingualDictionary(nativeLanguage) ? BILINGUAL_DICTIONARIES : []).map(({ value, key }) => ({ type: "preset" as DictType, value, text: t(key) })),
     { ...AIDict, text: t("aiLookup") },
     ...availableDicts,
-  ], [availableDicts, i18n.language]);
+  ], [availableDicts, i18n.language, nativeLanguage]);
 
   const currentDict = dictSelectItems.find(dict => dict.value === currentDictValue);
 
   useEffect(() => {
-    setCurrentDictValue(getDefaultDictionary(settings.default, dictSelectItems.map(dict => dict.value), learningLanguage));
-  }, [dictSelectItems, settings.default, learningLanguage]);
+    setCurrentDictValue(getDefaultDictionary(settings.default, dictSelectItems.map(dict => dict.value), learningLanguage, nativeLanguage));
+  }, [dictSelectItems, settings.default, learningLanguage, nativeLanguage]);
 
   useEffect(() => {
     if (dbState !== "connected") return;

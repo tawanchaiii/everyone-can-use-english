@@ -1,0 +1,21 @@
+{
+  "keep": [
+    "shadowing",
+    "flashcard",
+    "transcript",
+    "Whisper",
+    "API key",
+    "provider",
+    "model",
+    "prompt",
+    "Azure",
+    "YouTube",
+    "Netflix"
+  ],
+  "force": {
+    "Native Language": "ภาษาแม่",
+    "Learning Language": "ภาษาที่กำลังเรียน",
+    "recording": "อัดเสียง",
+    "transcription": "ถอดเสียง"
+  }
+}

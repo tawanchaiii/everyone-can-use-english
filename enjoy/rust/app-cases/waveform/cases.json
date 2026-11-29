@@ -1,0 +1,65 @@
+{
+  "oracle": "AudioWaveform v1.11.1",
+  "cases": [
+    {
+      "name": "jfk16-z256-b16",
+      "wav": "jfk-3s.wav",
+      "zoom": 256,
+      "bits": 16
+    },
+    {
+      "name": "jfk16-z64-b16",
+      "wav": "jfk-3s.wav",
+      "zoom": 64,
+      "bits": 16
+    },
+    {
+      "name": "jfk16-z100-b8",
+      "wav": "jfk-3s.wav",
+      "zoom": 100,
+      "bits": 8
+    },
+    {
+      "name": "jfk8-z16-b16",
+      "wav": "jfk-3s-8k.wav",
+      "zoom": 16,
+      "bits": 16
+    },
+    {
+      "name": "jfk8-z2-b8",
+      "wav": "jfk-3s-8k.wav",
+      "zoom": 2,
+      "bits": 8
+    },
+    {
+      "name": "edge-z256-b16",
+      "wav": "edge-8k.wav",
+      "zoom": 256,
+      "bits": 16
+    },
+    {
+      "name": "edge-z3-b8",
+      "wav": "edge-8k.wav",
+      "zoom": 3,
+      "bits": 8
+    },
+    {
+      "name": "edge-z7-b16",
+      "wav": "edge-8k.wav",
+      "zoom": 7,
+      "bits": 16
+    },
+    {
+      "name": "edge-z100-b8",
+      "wav": "edge-8k.wav",
+      "zoom": 100,
+      "bits": 8
+    },
+    {
+      "name": "edge-z100000-b16",
+      "wav": "edge-8k.wav",
+      "zoom": 100000,
+      "bits": 16
+    }
+  ]
+}

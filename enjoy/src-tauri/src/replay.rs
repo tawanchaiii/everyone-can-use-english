@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 /// Namespaces whose Rust port is complete enough to replay. Add a namespace when its domain lands.
-const REPLAYED: &[&str] = &["userSettings"];
+const REPLAYED: &[&str] = &["userSettings", "documents"];
 
 fn cases_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../rust/app-cases/ipc")
@@ -143,10 +143,15 @@ impl Normalizer {
     fn normalize(&mut self, value: &Value, key: Option<&str>) -> Value {
         match value {
             Value::String(text) => {
+                // The recorder's library folder is `$TMP/library`; Rust repairs it to `.../EnjoyLibrary` as Electron's settings do.
                 let text = if self.tmp.is_empty() {
                     text.clone()
                 } else {
-                    text.replace(&self.tmp, "$TMP")
+                    text.replace(
+                        &format!("{}/library/EnjoyLibrary", self.tmp),
+                        "$TMP/library",
+                    )
+                    .replace(&self.tmp, "$TMP")
                 };
                 if is_uuid(&text) {
                     let next = self.uuids.len() + 1;

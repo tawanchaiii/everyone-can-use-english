@@ -42,7 +42,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 | W2.3 media-records | audios, videos, transcriptions, segments, waveforms | open |
 | W2.4 practice-records | recordings, pronunciationAssessments, speeches, notes | open |
 | W2.5 conversations | conversations, messages, chats, chatAgents, chatMembers, chatMessages | open |
-| W2.6 documents-study | documents, localStudy | open |
+| W2.6 documents-study | documents, localStudy | partial (2026-11-29): documents ported (find-all, find-one, create, update, destroy, clean-up; replay 17/17). Left: http download in documents-create (not_ported), magic-byte file detection beyond zip/epub, localStudy |
 
 ### Wave 3: media tools
 

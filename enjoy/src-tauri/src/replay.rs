@@ -38,6 +38,9 @@ const REPLAYED: &[&str] = &[
     "localStudy",
     "audios",
     "videos",
+    "recordings",
+    "pronunciationAssessments",
+    "speeches",
 ];
 
 fn cases_dir() -> PathBuf {
@@ -241,8 +244,16 @@ fn is_uuid(text: &str) -> bool {
         })
 }
 
+/// A timestamp, or the bare `YYYY-MM-DD` that `DATE(created_at)` groups by.
 fn is_timestamp(text: &str) -> bool {
     let bytes = text.as_bytes();
+    if bytes.len() == 10 {
+        return bytes[..4].iter().all(u8::is_ascii_digit)
+            && bytes[4] == b'-'
+            && bytes[5..7].iter().all(u8::is_ascii_digit)
+            && bytes[7] == b'-'
+            && bytes[8..].iter().all(u8::is_ascii_digit);
+    }
     bytes.len() >= 19
         && bytes[..4].iter().all(u8::is_ascii_digit)
         && bytes[4] == b'-'

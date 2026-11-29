@@ -31,7 +31,14 @@ def modules(text: str) -> str:
     return "\n".join(head).rstrip() + "\n\n" + "\n".join(mods) + "\n"
 
 
-def dispatch(ours: str, _base: str, theirs: str) -> str:
+def dispatch(ours: str, base: str, theirs: str) -> str:
+    # dispatch_backend lists one module per line inside `route!(...)`: union the lines.
+    if "if let Some" not in ours + theirs:
+        return unique_lines(ours, theirs)
+    return legacy_dispatch(ours, base, theirs)
+
+
+def legacy_dispatch(ours: str, _base: str, theirs: str) -> str:
     block = lambda name: f"    if let Some(result) = commands::{name}::handle(backend, channel, args).await {{\n        return Some(result);\n    }}\n"
     # rustfmt wraps long if-let lines, so match the handler calls themselves.
     names = list(dict.fromkeys(re.findall(r"commands::(\w+)::handle\(\s*backend,", theirs)))

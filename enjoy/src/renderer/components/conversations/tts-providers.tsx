@@ -1,5 +1,7 @@
 import { t } from "i18next";
 import {
+  LOCAL_TTS_SERVER_DEFAULTS,
+  LOCAL_TTS_SERVER_VOICES,
   OPENAI_TTS_MODELS,
   OPENAI_TTS_VOICES,
 } from "@/lib/speech-models";
@@ -739,6 +741,16 @@ export const TTS_PROVIDERS: { [key: string]: any } = {
     description: t("youNeedToSetupApiKeyBeforeUsingOpenAI"),
     models: [...OPENAI_TTS_MODELS],
     voices: [...OPENAI_TTS_VOICES],
+    configurable: ["model", "language", "voice", "baseUrl"],
+  },
+  local_server: {
+    name: t("localTtsServerName"),
+    description: t("localTtsServerDescription"),
+    // Model and voice are free text; these are presets only.
+    freeText: true,
+    baseUrl: LOCAL_TTS_SERVER_DEFAULTS.baseUrl,
+    models: [LOCAL_TTS_SERVER_DEFAULTS.model],
+    voices: [...LOCAL_TTS_SERVER_VOICES],
     configurable: ["model", "language", "voice", "baseUrl"],
   },
 };

@@ -148,6 +148,14 @@ export const ConversationForm = (props: {
     }),
     ...(defaultConfig.configuration.tts || {}),
   };
+  if (
+    ttsConfig?.baseUrl &&
+    defaultConfig.configuration.tts.baseUrl === ttsConfig.baseUrl &&
+    defaultConfig.configuration.tts.engine !== ttsConfig.engine
+  ) {
+    // The global base URL belongs to the global engine only.
+    delete defaultConfig.configuration.tts.baseUrl;
+  }
   if (resolveSynthesisProviderSelection(defaultConfig.configuration.tts).status !== "configured") {
     defaultConfig.configuration.tts = {
       engine: PROVIDER_SELECTION_REQUIRED,
@@ -259,7 +267,7 @@ export const ConversationForm = (props: {
     if (!configuration?.tts?.baseUrl) {
       configuration.tts ||= {};
       configuration.tts.baseUrl =
-        ttsConfig?.baseUrl ||
+        (ttsConfig?.engine === configuration.tts.engine ? ttsConfig?.baseUrl : undefined) ||
         (configuration.tts.engine === "openai"
           ? providerConfigs.openai?.baseUrl
           : ttsProviders[configuration.tts.engine]?.baseUrl);

@@ -23,6 +23,20 @@ export const ConversationFormTTS = (props: {
   ttsProviders: any;
 }) => {
   const { form, ttsProviders } = props;
+  const freeText = ttsProviders[form.watch("configuration.tts.engine")]?.freeText;
+  // Free-text providers (local servers) accept any model/voice id; presets come from a datalist.
+  const presetInput = (field: any, id: string, presets: string[]) => (
+    <>
+      <FormControl>
+        <Input {...field} value={field.value || ""} list={id} className={FIELD} />
+      </FormControl>
+      <datalist id={id}>
+        {presets.map((value) => (
+          <option key={value} value={value} />
+        ))}
+      </datalist>
+    </>
+  );
 
   return (
     <div className="space-y-5 border-t border-ej-line pt-5">
@@ -36,8 +50,15 @@ export const ConversationFormTTS = (props: {
             <FormLabel className="ej-label">{t("models.conversation.ttsEngine")}</FormLabel>
             <Select
               onValueChange={(engine) => {
+                const previous = ttsProviders[field.value];
                 field.onChange(engine);
                 const provider = ttsProviders[engine];
+                // Never carry a local server URL into another engine (or vice versa).
+                if (provider?.freeText || previous?.freeText) {
+                  form.setValue("configuration.tts.baseUrl", provider?.baseUrl || "", {
+                    shouldDirty: true,
+                  });
+                }
                 const model = provider?.models?.[0] || "";
                 const language = form.getValues("configuration.tts.language");
                 const voices = provider?.voices || [];
@@ -85,6 +106,13 @@ export const ConversationFormTTS = (props: {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="ej-label">{t("models.conversation.ttsModel")}</FormLabel>
+              {freeText ? (
+                presetInput(
+                  field,
+                  "conversation-tts-model-presets",
+                  ttsProviders[form.watch("configuration.tts.engine")]?.models || []
+                )
+              ) : (
               <Select
                 onValueChange={field.onChange}
                 defaultValue={field.value}
@@ -106,6 +134,7 @@ export const ConversationFormTTS = (props: {
                   ))}
                 </SelectContent>
               </Select>
+              )}
               <FormMessage />
             </FormItem>
           )}
@@ -154,6 +183,13 @@ export const ConversationFormTTS = (props: {
           render={({ field }) => (
             <FormItem>
               <FormLabel className="ej-label">{t("models.conversation.ttsVoice")}</FormLabel>
+              {freeText ? (
+                presetInput(
+                  field,
+                  "conversation-tts-voice-presets",
+                  ttsProviders[form.watch("configuration.tts.engine")]?.voices || []
+                )
+              ) : (
               <Select
                 onValueChange={field.onChange}
                 defaultValue={field.value}
@@ -188,6 +224,7 @@ export const ConversationFormTTS = (props: {
                   })}
                 </SelectContent>
               </Select>
+              )}
               <FormMessage />
             </FormItem>
           )}

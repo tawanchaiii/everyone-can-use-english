@@ -74,6 +74,7 @@ export const ChatAgentForm = (props: {
           model: z.string().optional(),
           language: z.string().optional(),
           voice: z.string().optional(),
+          baseUrl: z.string().optional(),
         })
         .optional(),
     }),
@@ -103,6 +104,7 @@ export const ChatAgentForm = (props: {
         model: config.tts?.model || ttsConfig.model,
         language: config.tts?.language || ttsConfig.language,
         voice: config.tts?.voice || ttsConfig.voice,
+        baseUrl: config.tts?.baseUrl || undefined,
       };
     }
 

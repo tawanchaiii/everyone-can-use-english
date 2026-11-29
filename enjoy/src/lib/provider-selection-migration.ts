@@ -168,7 +168,7 @@ export function resolveSynthesisProviderSelection(
   if (engine === "enjoyai") {
     return { status: "needs-selection", reason: "legacy-provider" };
   }
-  if (engine !== "openai" && engine !== "azure") {
+  if (engine !== "openai" && engine !== "azure" && engine !== "local_server") {
     return { status: "needs-selection", reason: "unsupported-provider" };
   }
   try {

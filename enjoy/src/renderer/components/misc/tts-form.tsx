@@ -5,6 +5,7 @@ import {
   FormLabel,
   FormControl,
   FormMessage,
+  Input,
   Select,
   SelectTrigger,
   SelectValue,
@@ -19,6 +20,20 @@ import { AISettingsProviderContext } from "@renderer/context";
 export const TTSForm = (props: { form: ReturnType<typeof useForm> }) => {
   const { form } = props;
   const { ttsProviders } = useContext(AISettingsProviderContext);
+  const provider = ttsProviders[form.watch("config.tts.engine") as string];
+  // Free-text providers (local servers) accept any model/voice id; presets come from a datalist.
+  const presetInput = (field: any, id: string, presets: string[]) => (
+    <>
+      <FormControl>
+        <Input {...field} value={(field.value as string) || ""} list={id} />
+      </FormControl>
+      <datalist id={id}>
+        {presets.map((value) => (
+          <option key={value} value={value} />
+        ))}
+      </datalist>
+    </>
+  );
 
   return (
     <>
@@ -30,7 +45,21 @@ export const TTSForm = (props: { form: ReturnType<typeof useForm> }) => {
             <FormLabel>{t("tts.engine")}</FormLabel>
             <Select
               required
-              onValueChange={field.onChange}
+              onValueChange={(engine) => {
+                const previous = ttsProviders[field.value as string];
+                field.onChange(engine);
+                const next = ttsProviders[engine];
+                // Never carry a local server URL, model or voice into another engine (or vice versa).
+                if (next?.freeText || previous?.freeText) {
+                  const voice = next?.voices?.[0];
+                  form.setValue("config.tts.model", next?.models?.[0] || "");
+                  form.setValue(
+                    "config.tts.voice",
+                    typeof voice === "string" ? voice : ""
+                  );
+                  form.setValue("config.tts.baseUrl", next?.baseUrl || "");
+                }
+              }}
               value={field.value as string}
             >
               <FormControl>
@@ -56,6 +85,9 @@ export const TTSForm = (props: { form: ReturnType<typeof useForm> }) => {
         render={({ field }) => (
           <FormItem>
             <FormLabel>{t("tts.model")}</FormLabel>
+            {provider?.freeText ? (
+              presetInput(field, "tts-model-presets", provider.models || [])
+            ) : (
             <Select
               required
               onValueChange={field.onChange}
@@ -77,6 +109,7 @@ export const TTSForm = (props: { form: ReturnType<typeof useForm> }) => {
                 ))}
               </SelectContent>
             </Select>
+            )}
             <FormMessage />
           </FormItem>
         )}
@@ -119,6 +152,9 @@ export const TTSForm = (props: { form: ReturnType<typeof useForm> }) => {
         render={({ field }) => (
           <FormItem>
             <FormLabel>{t("tts.voice")}</FormLabel>
+            {provider?.freeText ? (
+              presetInput(field, "tts-voice-presets", provider.voices || [])
+            ) : (
             <Select
               required
               onValueChange={field.onChange}
@@ -152,10 +188,31 @@ export const TTSForm = (props: { form: ReturnType<typeof useForm> }) => {
                 })}
               </SelectContent>
             </Select>
+            )}
             <FormMessage />
           </FormItem>
         )}
       />
+
+      {provider?.freeText && (
+        <FormField
+          control={form.control}
+          name="config.tts.baseUrl"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("localAsrServerBaseUrl")}</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  value={(field.value as string) || ""}
+                  placeholder={provider.baseUrl}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      )}
     </>
   );
 };

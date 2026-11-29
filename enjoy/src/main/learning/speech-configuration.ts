@@ -2,6 +2,7 @@ import type { ClientOptions } from "openai";
 
 import {
   buildOpenAiSpeechRequest,
+  LOCAL_TTS_SERVER_DEFAULTS,
   resolveTtsModel,
   selectCanonicalOpenAiConfig,
 } from "@/lib/speech-models";
@@ -76,6 +77,22 @@ export async function createConfiguredLearningSpeechProvider(): Promise<SpeechPr
           voice,
         }),
         credentials: await getAzureSpeechCredentials(),
+      });
+    } catch {
+      return notConfigured();
+    }
+  }
+
+  if (resolved.provider === "local_server") {
+    try {
+      const providerModule = await import("@main/speech/provider");
+      return providerModule.createLocalServerSpeechProvider({
+        configuration: Object.freeze({
+          engine: "local_server",
+          model: resolved.model,
+          voice,
+        }),
+        baseUrl: trimmedString(configuration.baseUrl) || LOCAL_TTS_SERVER_DEFAULTS.baseUrl,
       });
     } catch {
       return notConfigured();

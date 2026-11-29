@@ -1,6 +1,7 @@
 import OpenAI, { type ClientOptions } from "openai";
 import * as azureSdk from "microsoft-cognitiveservices-speech-sdk";
 import {
+  buildLocalServerSpeechRequest,
   buildOpenAiSpeechRequest,
   ensureAudioArrayBuffer,
   validateAzureTtsInput,
@@ -23,6 +24,7 @@ export type SpeechProviderErrorCode =
   | "speech_quota"
   | "speech_auth"
   | "speech_network"
+  | "speech_local_server_unavailable"
   | "speech_failed";
 
 export class SpeechProviderError extends Error {
@@ -36,7 +38,7 @@ export class SpeechProviderError extends Error {
 }
 
 export type SpeechProviderConfiguration = Readonly<{
-  engine: "openai" | "azure";
+  engine: "openai" | "azure" | "local_server";
   model: string;
   voice: string;
 }>;
@@ -322,7 +324,10 @@ function isMp3(bytes: Buffer): boolean {
 }
 
 function validateConfiguration(configuration: SpeechProviderConfiguration): SpeechProviderConfiguration {
-  if (!configuration || (configuration.engine !== "openai" && configuration.engine !== "azure")) {
+  if (
+    !configuration ||
+    !["openai", "azure", "local_server"].includes(configuration.engine)
+  ) {
     return fail("speech_failed", "Speech provider engine is invalid");
   }
   if (typeof configuration.model !== "string" || !configuration.model.trim()) {
@@ -447,6 +452,136 @@ export function createOpenAiSpeechProvider(params: {
         if (error instanceof SpeechProviderError) throw error;
         if (timeoutReached) {
           throw new SpeechProviderError("speech_timeout", "Speech synthesis timed out");
+        }
+        throw providerErrorFor(error, signal);
+      } finally {
+        clearTimeout(timer);
+        signal?.removeEventListener("abort", forwardAbort);
+      }
+    },
+  };
+  return Object.freeze(provider);
+}
+
+function normalizeLocalServerBaseUrl(value: unknown): string {
+  let url: URL;
+  try {
+    url = new URL(typeof value === "string" ? value.trim() : "");
+  } catch {
+    return fail("speech_failed", "Local speech server URL is invalid");
+  }
+  if (
+    (url.protocol !== "http:" && url.protocol !== "https:") ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash
+  ) {
+    return fail(
+      "speech_failed",
+      "Local speech server URL must be an http(s) URL without credentials or query",
+    );
+  }
+  return `${url.origin}${url.pathname.replace(/\/+$/u, "")}`;
+}
+
+function isConnectionRefused(error: unknown): boolean {
+  // undici wraps the socket error; localhost may resolve to ::1 and 127.0.0.1 and yield an AggregateError.
+  const cause = errorProperty(error, "cause");
+  const errors = errorProperty(cause, "errors");
+  return errorProperty(cause, "code") === "ECONNREFUSED" ||
+    (Array.isArray(errors) && errors.some((item) => errorProperty(item, "code") === "ECONNREFUSED"));
+}
+
+/** Any local OpenAI-compatible `POST {baseUrl}/audio/speech`; no API key, any model and voice id. */
+export function createLocalServerSpeechProvider(params: {
+  configuration: SpeechProviderConfiguration;
+  baseUrl: string;
+  timeoutMs?: number;
+  /** Test seam; production uses the global fetch (no proxy for a local server). */
+  fetch?: typeof fetch;
+}): SpeechProvider {
+  const configuration = validateConfiguration(params.configuration);
+  if (configuration.engine !== "local_server") {
+    return fail("speech_failed", "Local speech server requires the local_server engine");
+  }
+  const endpoint = `${normalizeLocalServerBaseUrl(params.baseUrl)}/audio/speech`;
+  const providerFetch = createGuardedFetch(
+    (params.fetch ?? globalThis.fetch.bind(globalThis)) as unknown as (
+      input: GuardedFetchInput,
+      init?: RequestInit,
+    ) => Promise<Response>,
+    { transport: "main-fetch", operation: "speech.local-server" },
+  );
+  let providerRequest;
+  try {
+    providerRequest = buildLocalServerSpeechRequest({
+      model: configuration.model,
+      voice: configuration.voice,
+      text: "provider configuration validation",
+    });
+  } catch {
+    return fail("speech_failed", "Local speech server configuration is invalid");
+  }
+  const timeoutMs = boundedTimeout(params.timeoutMs);
+
+  const provider: SpeechProvider = {
+    id: "local_server",
+    model: providerRequest.model,
+    voice: providerRequest.voice,
+    async synthesize(text, options = {}) {
+      const signal = options.signal;
+      assertNotAborted(signal);
+      const controller = new AbortController();
+      let timeoutReached = false;
+      const forwardAbort = () => controller.abort();
+      signal?.addEventListener("abort", forwardAbort, { once: true });
+      const timer = setTimeout(() => {
+        timeoutReached = true;
+        controller.abort();
+      }, timeoutMs);
+      try {
+        const request = buildLocalServerSpeechRequest({
+          model: configuration.model,
+          voice: configuration.voice,
+          text,
+        });
+        const response = await providerFetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "audio/mpeg" },
+          body: JSON.stringify(request),
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          await response.body?.cancel().catch((): void => undefined);
+          throw providerErrorFor({ status: response.status }, signal);
+        }
+        const bytes = assertAudioBytes(
+          await readBoundedAudioResponse(response, controller.signal, () => controller.abort()),
+          "audio/mpeg",
+        );
+        if (timeoutReached) return fail("speech_timeout", "Speech synthesis timed out");
+        if (signal?.aborted) return fail("speech_cancelled", "Speech synthesis was cancelled");
+        return {
+          bytes,
+          mimeType: "audio/mpeg",
+          engine: "local_server",
+          model: request.model,
+          voice: request.voice,
+        };
+      } catch (error) {
+        if (error instanceof SpeechProviderError) throw error;
+        if (timeoutReached) {
+          throw new SpeechProviderError("speech_timeout", "Speech synthesis timed out");
+        }
+        if (isConnectionRefused(error)) {
+          throw new SpeechProviderError(
+            "speech_local_server_unavailable",
+            "The local speech server is not running. Start it, then retry.",
+          );
+        }
+        if (!signal?.aborted && error instanceof TypeError) {
+          throw new SpeechProviderError("speech_network", "Local speech server connection failed");
         }
         throw providerErrorFor(error, signal);
       } finally {

@@ -78,6 +78,7 @@ export const ChatMemberForm = (props: {
         model: z.string(),
         voice: z.string(),
         language: z.string(),
+        baseUrl: z.string().optional(),
       }),
     }),
   });

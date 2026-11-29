@@ -55,6 +55,19 @@ const mockModules = {
         async synthesize() { throw new Error("network_not_allowed_in_test"); },
       };
     }
+    export function createLocalServerSpeechProvider(params) {
+      fixture().providerCalls.push({
+        configuration: { ...params.configuration },
+        configurationFrozen: Object.isFrozen(params.configuration),
+        baseUrl: params.baseUrl,
+      });
+      return Object.freeze({
+        id: "local_server",
+        model: params.configuration.model,
+        voice: params.configuration.voice,
+        async synthesize() { throw new Error("network_not_allowed_in_test"); },
+      });
+    }
     export function createAzureSpeechProvider(params) {
       fixture().providerCalls.push({
         configuration: { ...params.configuration },
@@ -194,6 +207,23 @@ try {
     assert.equal(fixture.providerCalls[0].clientOptions.baseURL, "https://tts.example.test/v1");
     assert.equal(fixture.providerCalls[0].clientOptions.httpAgent, fixture.proxy.httpAgent);
     assert.equal(fixture.providerCalls[0].clientOptions.fetch, fetch);
+  });
+
+  await test("selects the keyless local speech server with any model, voice and the default URL", async () => {
+    const fixture = createFixture({
+      settings: { tts_config: { engine: "local_server", model: " kokoro ", voice: "bm_custom_voice" } },
+    });
+    globalThis.__learningSpeechConfigurationFixture = fixture;
+
+    const provider = await createConfiguredLearningSpeechProvider();
+    assert.equal(provider.id, "local_server");
+    assert.deepEqual(fixture.settingReads, ["tts_config"]);
+    assert.equal(fixture.proxyReads, 0);
+    assert.deepEqual(fixture.providerCalls, [{
+      configuration: { engine: "local_server", model: "kokoro", voice: "bm_custom_voice" },
+      configurationFrozen: true,
+      baseUrl: "http://127.0.0.1:15002/v1",
+    }]);
   });
 
   await test("falls back to legacy OpenAI settings only when canonical settings are missing", async () => {

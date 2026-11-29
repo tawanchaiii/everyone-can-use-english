@@ -15,6 +15,27 @@ export const OPENAI_TTS_VOICES = [
   "shimmer",
 ] as const;
 
+/** Any local OpenAI-compatible `/audio/speech` server; defaults target Kokoro served by rapid-mlx. */
+export const LOCAL_TTS_SERVER_DEFAULTS = Object.freeze({
+  baseUrl: "http://127.0.0.1:15002/v1",
+  model: "kokoro",
+  voice: "af_heart",
+});
+
+/** Kokoro presets offered in the UI; any other voice id is accepted. */
+export const LOCAL_TTS_SERVER_VOICES = [
+  "af_heart",
+  "af_bella",
+  "af_nicole",
+  "af_sarah",
+  "am_adam",
+  "am_michael",
+  "bf_emma",
+  "bf_isabella",
+  "bm_george",
+  "bm_lewis",
+] as const;
+
 export const OPENAI_TRANSCRIPTION_MODELS = [
   "whisper-1",
   "gpt-transcribe",
@@ -27,10 +48,10 @@ type OpenAiTtsVoice = (typeof OPENAI_TTS_VOICES)[number];
 export type OpenAiTranscriptionModel =
   (typeof OPENAI_TRANSCRIPTION_MODELS)[number];
 
-export type TtsProvider = "openai" | "azure";
+export type TtsProvider = "openai" | "azure" | "local_server";
 
 export type ResolvedTtsModel = {
-  engine: "openai" | "azure";
+  engine: TtsProvider;
   provider: TtsProvider;
   model: string;
   apiModel?: OpenAiTtsModel;
@@ -40,6 +61,13 @@ export type OpenAiSpeechRequest = {
   input: string;
   model: OpenAiTtsModel;
   voice: OpenAiTtsVoice;
+  response_format: typeof OPENAI_TTS_RESPONSE_FORMAT;
+};
+
+export type LocalServerSpeechRequest = {
+  input: string;
+  model: string;
+  voice: string;
   response_format: typeof OPENAI_TTS_RESPONSE_FORMAT;
 };
 
@@ -146,6 +174,10 @@ export function resolveTtsModel(
     };
   }
 
+  if (normalizedEngine === "local_server") {
+    return { engine: "local_server", provider: "local_server", model: rawModel };
+  }
+
   if (normalizedEngine === "azure" && normalizeAzureModel(rawModel) === AZURE_MODEL) {
     return {
       engine: "azure",
@@ -236,6 +268,23 @@ export function buildOpenAiSpeechRequest(params: {
     input: validateText(params.text, resolved.apiModel, { maxCharacters: 4096 }),
     model: resolved.apiModel,
     voice: validateOpenAiVoice(params.voice),
+    response_format: OPENAI_TTS_RESPONSE_FORMAT,
+  };
+}
+
+export function buildLocalServerSpeechRequest(params: {
+  model: unknown;
+  voice: unknown;
+  text: unknown;
+}): LocalServerSpeechRequest {
+  const model = asTrimmedString(params.model);
+  if (!model) throw new Error("TTS model is required.");
+  const voice = asTrimmedString(params.voice);
+  if (!voice) throw new Error("TTS voice is required.");
+  return {
+    input: validateText(params.text, model, { maxCharacters: 4096 }),
+    model,
+    voice,
     response_format: OPENAI_TTS_RESPONSE_FORMAT,
   };
 }

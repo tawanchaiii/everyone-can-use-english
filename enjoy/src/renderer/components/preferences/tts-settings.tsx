@@ -14,6 +14,7 @@ const ttsConfigSchema = z.object({
       model: z.string().min(1),
       language: z.string().min(1),
       voice: z.string().min(1),
+      baseUrl: z.string().optional(),
     }),
   }),
 });
@@ -47,7 +48,9 @@ export const TtsSettings = () => {
             <div className="text-sm text-ej-muted mb-3">
               {form.watch("config.tts.engine") === "openai"
                 ? t("openaiTtsServiceDescription")
-                : t("enjoyTtsServiceDescription")}
+                : form.watch("config.tts.engine") === "local_server"
+                  ? t("localTtsServerDescription")
+                  : t("enjoyTtsServiceDescription")}
             </div>
             <div
               className={`text-sm text-ej-muted space-y-3 px-1 ${

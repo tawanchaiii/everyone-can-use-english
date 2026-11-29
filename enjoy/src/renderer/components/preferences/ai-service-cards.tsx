@@ -294,11 +294,16 @@ export const AiServiceCards = (props: { onEnterKey: () => void }) => {
         : provider?.voices;
     const first = voices?.[0];
 
+    const previous = ttsProviders?.[ttsConfig?.engine];
     saveTts({
       ...ttsConfig,
       engine,
       model,
       voice: typeof first === "string" ? first : first?.value || ttsConfig?.voice,
+      // A local server URL belongs to the local engine only.
+      ...(provider?.freeText || previous?.freeText
+        ? { baseUrl: provider?.baseUrl || undefined }
+        : {}),
     });
   };
 

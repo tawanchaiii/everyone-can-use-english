@@ -95,6 +95,7 @@ const PUBLIC_ERROR_CODES = new Set([
   "speech_cancelled",
   "speech_auth",
   "speech_network",
+  "speech_local_server_unavailable",
   "speech_failed",
   "speech_not_configured",
   "speech_quota",

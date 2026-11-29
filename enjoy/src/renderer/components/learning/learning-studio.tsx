@@ -57,6 +57,7 @@ const generationError = (failure: unknown, provider?: Provider) => {
   if (message.includes("acp_node")) return t("learningStudio.generationError.acpNode");
   if (message.includes("acp_adapter")) return t("learningStudio.generationError.acpAdapter");
   if (message.includes("speech_auth")) return t("learningStudio.generationError.speechAuth");
+  if (message.includes("speech_local_server_unavailable")) return t("learningStudio.generationError.speechLocalServerUnavailable");
   if (message.includes("speech_network")) return t("learningStudio.generationError.speechNetwork");
   if (message.includes("speech_quota")) return t("learningStudio.generationError.speechQuota");
   if (message.includes("azure_text_not_configured")) return t("learningStudio.capability.azureNotConfigured");

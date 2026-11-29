@@ -24,11 +24,13 @@ import log from "@main/logger";
 import proxyAgent from "@main/proxy-agent";
 import { UserSettingKeyEnum } from "@/types/enums";
 import {
+  LOCAL_TTS_SERVER_DEFAULTS,
   resolveTtsModel,
   selectCanonicalOpenAiConfig,
 } from "@/lib/speech-models";
 import {
   createAzureSpeechProvider,
+  createLocalServerSpeechProvider,
   createOpenAiSpeechProvider,
   type SpeechProvider,
 } from "@main/speech/provider";
@@ -227,6 +229,24 @@ export class Speech extends Model<Speech> {
           voice,
         },
         credentials: await getAzureSpeechCredentials(),
+      });
+    } else if (resolved.provider === "local_server") {
+      // Per-agent TTS forms may omit baseUrl; fall back to the global local server, then the default.
+      const globalConfig = await UserSetting.get(UserSettingKeyEnum.TTS_CONFIG);
+      const globalBaseUrl =
+        globalConfig?.engine === "local_server" && typeof globalConfig.baseUrl === "string"
+          ? globalConfig.baseUrl.trim()
+          : "";
+      provider = createLocalServerSpeechProvider({
+        configuration: {
+          engine: "local_server",
+          model: resolved.model,
+          voice,
+        },
+        baseUrl:
+          (typeof baseUrl === "string" ? baseUrl.trim() : "") ||
+          globalBaseUrl ||
+          LOCAL_TTS_SERVER_DEFAULTS.baseUrl,
       });
     } else {
       const canonicalConfig = await UserSetting.get(UserSettingKeyEnum.OPENAI);

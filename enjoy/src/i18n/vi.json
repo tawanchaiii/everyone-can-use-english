@@ -1748,7 +1748,8 @@
       "resourceBusy": "Nội dung này đang có một tác vụ tạo khác. Hãy chờ hoặc dừng tác vụ đó trước.",
       "revisionConflict": "Nội dung đã có phiên bản mới. Hãy mở lại rồi tạo từ phiên bản mới nhất.",
       "speechNotConfigured": "Chưa cấu hình giọng đọc. Hãy chọn dịch vụ TTS trong Cài đặt rồi thử lại.",
-      "generic": "Không thể tạo nội dung bằng {{name}}. Hãy kiểm tra kết nối rồi thử lại."
+      "generic": "Không thể tạo nội dung bằng {{name}}. Hãy kiểm tra kết nối rồi thử lại.",
+      "speechLocalServerUnavailable": "Server phát âm nội bộ không đang chạy. Khởi động nó, sau đó thử lại."
     },
     "jobStatus": {
       "completed": "Đã tạo xong nội dung",
@@ -2181,5 +2182,7 @@
   "localAsrServerName": "Server địa phương (tương thích với OpenAI)",
   "localAsrServerDescription": "Chuyển giọng nói thành văn bản trên máy tính này thông qua một máy chủ phát âm tương thích với OpenAI, chẳng hạn như Nemotron ASR do rapid-mlx cung cấp. Không cần mật khẩu API; hãy khởi động máy chủ trước khi chuyển giọng nói thành văn bản.",
   "localAsrServerBaseUrl": "URL cơ sở máy chủ",
-  "learningAsrLocalServerUnavailable": "Server chuyển giọng nói thành văn bản địa phương không đang chạy. Khởi động nó, sau đó thử lại."
+  "learningAsrLocalServerUnavailable": "Server chuyển giọng nói thành văn bản địa phương không đang chạy. Khởi động nó, sau đó thử lại.",
+  "localTtsServerName": "Máy chủ địa phương (OpenAI-tương thích)",
+  "localTtsServerDescription": "Tạo giọng nói trên máy tính này thông qua một máy chủ phát âm tương thích với OpenAI, chẳng hạn như Kokoro được cung cấp bởi rapid-mlx. Không cần khóa API; hãy khởi động máy chủ trước khi tạo giọng nói. Chọn giọng nói đã được thiết lập sẵn hoặc nhập bất kỳ ID giọng nói nào mà máy chủ hỗ trợ."
 }

@@ -34,7 +34,7 @@ pub fn start(app: &AppHandle) {
         };
         for route in routes.split(',').map(str::trim).filter(|r| !r.is_empty()) {
             let script = format!(
-                "{HOOKS}; location.hash = {route:?}; setTimeout(() => window.__enjoySmoke('page', {route:?} + ' text=' + document.body.innerText.replace(/\\s+/g, ' ').slice(0, 160)), 5000);"
+                "{HOOKS}; location.hash = {route:?}; setTimeout(() => window.__enjoySmoke('page', {route:?} + ' fonts=' + [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + ' ' + f.weight))].join('|') + ' text=' + document.body.innerText.replace(/\\s+/g, ' ').slice(0, 120)), 5000);"
             );
             if let Err(error) = window.eval(script) {
                 eprintln!("[smoke] eval failed: {error}");

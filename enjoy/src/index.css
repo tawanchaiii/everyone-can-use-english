@@ -179,6 +179,43 @@
     font-display: swap;
   }
 
+  /* Thai glyphs only (the user's choice); Latin stays in each stack's first font. */
+  @font-face {
+    font-family: "IBM Plex Sans Thai Looped";
+    src: url("/assets/fonts/IBMPlexSansThaiLooped-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC;
+  }
+
+  @font-face {
+    font-family: "IBM Plex Sans Thai Looped";
+    src: url("/assets/fonts/IBMPlexSansThaiLooped-500.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC;
+  }
+
+  @font-face {
+    font-family: "IBM Plex Sans Thai Looped";
+    src: url("/assets/fonts/IBMPlexSansThaiLooped-600.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC;
+  }
+
+  @font-face {
+    font-family: "IBM Plex Sans Thai Looped";
+    src: url("/assets/fonts/IBMPlexSansThaiLooped-700.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC;
+  }
+
   @font-face {
     font-family: "Literata";
     src: url("/assets/fonts/Literata-Variable.ttf") format("truetype");
@@ -346,7 +383,7 @@
     margin: 0;
     padding: 12px 16px 12px 52px;
     border-radius: 10px;
-    font-family: Literata, Georgia, serif;
+    font-family: Literata, "IBM Plex Sans Thai Looped", Georgia, serif;
     font-size: var(--ej-reader-size);
     line-height: 1.72;
     transition: background-color 140ms ease;
@@ -453,7 +490,7 @@
   /* Plain article prose (stories, previews): the same Literata reading scale
      as the document reader, without the per-paragraph segment gutter. */
   .ej-prose {
-    font-family: Literata, Georgia, serif;
+    font-family: Literata, "IBM Plex Sans Thai Looped", Georgia, serif;
     font-size: var(--ej-reader-size, 17px);
     line-height: 1.72;
     color: var(--ej-ink);

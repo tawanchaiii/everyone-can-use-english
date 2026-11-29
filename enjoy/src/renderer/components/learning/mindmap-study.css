@@ -62,7 +62,7 @@
   padding: 0.05em 0.1em;
   border-bottom: 2px solid transparent;
   color: var(--ej-ink);
-  font-family: Literata, Georgia, serif;
+  font-family: Literata, "IBM Plex Sans Thai Looped", Georgia, serif;
   font-size: clamp(1.5rem, 3.4cqi, 2rem);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -200,7 +200,7 @@
 .mindmap-study__group-title {
   margin: 0;
   color: var(--ej-ink);
-  font-family: Literata, Georgia, serif;
+  font-family: Literata, "IBM Plex Sans Thai Looped", Georgia, serif;
   font-size: clamp(1rem, 1.8vw, 1.2rem);
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -265,7 +265,7 @@
 .mindmap-study__term-button { min-width: 0; flex: 1; border: 0; border-radius: 8px; background: transparent; color: var(--ej-ink); padding: 0.15rem 0.15rem; text-align: left; }
 .mindmap-study__term {
   display: block;
-  font-family: Literata, Georgia, serif;
+  font-family: Literata, "IBM Plex Sans Thai Looped", Georgia, serif;
   font-size: clamp(0.95rem, 1.4vw, 1.1rem);
   font-weight: 700;
   line-height: 1.35;
@@ -275,7 +275,7 @@
   display: block;
   margin-top: 0.15rem;
   color: var(--ej-muted);
-  font-family: CharisSIL, "Noto Sans", sans-serif;
+  font-family: CharisSIL, "IBM Plex Sans Thai Looped", "Noto Sans", sans-serif;
   font-size: 12px;
   font-weight: 400;
   overflow-wrap: anywhere;
@@ -305,7 +305,7 @@
 .mindmap-study__details[open] summary::after { content: "−"; }
 .mindmap-study__detail-body { padding: 0 0.75rem 0.8rem; color: var(--ej-ink2); font-size: 12px; line-height: 1.6; }
 .mindmap-study__detail-body p { margin: 0.45rem 0 0; }
-.mindmap-study__detail-body q { font-family: Literata, Georgia, serif; }
+.mindmap-study__detail-body q { font-family: Literata, "IBM Plex Sans Thai Looped", Georgia, serif; }
 .mindmap-study__detail-label { color: var(--ej-muted); font-weight: 600; }
 .mindmap-study__relations { margin: 0.35rem 0 0; padding-left: 1rem; }
 .mindmap-study__group-example {
@@ -320,7 +320,7 @@
   line-height: 1.6;
 }
 .mindmap-study__group-example p { margin: 0; }
-.mindmap-study__group-example p[lang="en"] { font-family: Literata, Georgia, serif; font-size: 13px; color: var(--ej-ink); }
+.mindmap-study__group-example p[lang="en"] { font-family: Literata, "IBM Plex Sans Thai Looped", Georgia, serif; font-size: 13px; color: var(--ej-ink); }
 .mindmap-study__group-example p + p { margin-top: 0.25rem; color: var(--ej-muted); }
 .mindmap-study__empty { padding: 2rem 1rem; color: var(--ej-muted); font-size: 12px; text-align: center; }
 

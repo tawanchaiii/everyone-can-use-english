@@ -1,6 +1,4 @@
 //! `ffmpeg` namespace (`FfmpegWrapper.registerIpcHandlers` in `src/main/ffmpeg.ts`).
-//! The `audiowaveform` namespace in `src/preload.ts` has no handler in the Electron main
-//! process, so its channels stay `not_ported`, as Electron's "No handler registered".
 
 use crate::backend::Backend;
 use crate::ipc::{IpcResult, json};

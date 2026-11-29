@@ -44,9 +44,13 @@ fn amdf(chunk: &[f64]) -> Option<f64> {
     let first = (MIN_PERIOD..=MAX_PERIOD).find(|&j| amd[j] <= cutoff)?;
     let (mut best, mut at) = (amd[first], first);
     // Starts one before `first`, which may sit under `MIN_PERIOD` where JS reads `undefined`.
-    for i in (first - 1).max(MIN_PERIOD)..(first + MIN_PERIOD / 2).min(MAX_PERIOD + 1) {
-        if amd[i] < best {
-            best = amd[i];
+    let (from, to) = (
+        (first - 1).max(MIN_PERIOD),
+        (first + MIN_PERIOD / 2).min(MAX_PERIOD + 1),
+    );
+    for (i, &value) in amd.iter().enumerate().take(to).skip(from) {
+        if value < best {
+            best = value;
             at = i;
         }
     }

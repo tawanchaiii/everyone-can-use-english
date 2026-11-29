@@ -4,7 +4,7 @@
 //!
 //! `prepareForWhisper` is not ported: whisper.cpp is dropped (ADR-004) and nothing else calls it.
 
-use super::{binaries, paths::MediaPaths};
+use super::{binaries, paths::MediaPaths, wav::Pcm};
 use serde_json::{Map, Number, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -222,13 +222,43 @@ impl Ffmpeg {
         Ok(output)
     }
 
+    /// Channel 0 of the first audio stream as signed 16-bit PCM at `rate`, read from ffmpeg's
+    /// stdout (`getChannelData(0)` of `decodeAudioData`, which WebKit cuts short, ADR-024).
+    pub fn decode_pcm(&self, input: &str, rate: u32) -> Result<Pcm, String> {
+        let input = self.paths.local_media_path(input)?;
+        let mut args = input_args(&[&input]);
+        args.extend(
+            [
+                "-vn",
+                "-af",
+                "pan=mono|c0=c0",
+                "-ar",
+                &rate.to_string(),
+                "-f",
+                "s16le",
+                "-",
+            ]
+            .map(String::from),
+        );
+        let bytes = self.run_ffmpeg_stdout(&args)?;
+        let samples = bytes
+            .chunks_exact(2)
+            .map(|pair| i16::from_le_bytes([pair[0], pair[1]]))
+            .collect();
+        Ok(Pcm { samples, rate })
+    }
+
     fn run_ffmpeg(&self, args: &[String]) -> Result<(), String> {
+        self.run_ffmpeg_stdout(args).map(|_| ())
+    }
+
+    fn run_ffmpeg_stdout(&self, args: &[String]) -> Result<Vec<u8>, String> {
         let output = Command::new(&self.ffmpeg)
             .args(args)
             .output()
             .map_err(|error| format!("Cannot run ffmpeg: {error}"))?;
         if output.status.success() {
-            return Ok(());
+            return Ok(output.stdout);
         }
         let stderr = String::from_utf8_lossy(&output.stderr);
         let last = stderr.lines().rev().find(|line| !line.trim().is_empty());

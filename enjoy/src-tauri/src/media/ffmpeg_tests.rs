@@ -250,6 +250,32 @@ fn transcodes_a_real_file() {
 }
 
 #[test]
+fn decodes_a_real_file_to_mono_pcm_at_the_asked_rate() {
+    let rig = Rig::new();
+    let ffmpeg = rig.real();
+    let root = rig.root();
+    let path = |name: &str| root.join(name).to_string_lossy().into_owned();
+    let wav = ffmpeg
+        .decode_pcm(&path("fixtures/two-seconds.wav"), 8000)
+        .unwrap();
+    assert_eq!(wav.rate, 8000);
+    assert_eq!(wav.samples.len(), 16000);
+    // A 1 s AAC track: priming and padding frames move the length by a few frames only.
+    let clip = ffmpeg.decode_pcm(&path("fixtures/tiny.mp4"), 8000).unwrap();
+    assert!(
+        clip.samples.len().abs_diff(8000) < 1100,
+        "{}",
+        clip.samples.len()
+    );
+    assert!(clip.samples.iter().any(|&s| s.abs() > 1000));
+    assert!(
+        ffmpeg
+            .decode_pcm(&path("fixtures/missing.wav"), 8000)
+            .is_err()
+    );
+}
+
+#[test]
 fn makes_a_real_cover_and_a_real_crop() {
     let rig = Rig::new();
     let ffmpeg = rig.real();

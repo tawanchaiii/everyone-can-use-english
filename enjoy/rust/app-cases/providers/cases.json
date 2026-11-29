@@ -1,0 +1,520 @@
+[
+  {
+    "name": "audible categories",
+    "method": "categories",
+    "args": [],
+    "page": "audible-list",
+    "afterClick": null,
+    "urls": [
+      "https://www.audible.com/adblbestsellers"
+    ],
+    "result": [
+      {
+        "id": 18574426011,
+        "label": "Arts & Entertainment"
+      },
+      {
+        "id": 18574597011,
+        "label": "Biographies"
+      },
+      {
+        "id": null,
+        "label": "Not a number"
+      },
+      {
+        "id": 12,
+        "label": "Twelve"
+      },
+      {
+        "id": 77,
+        "label": "Bare query"
+      },
+      {
+        "id": 3,
+        "label": "Encoded"
+      }
+    ]
+  },
+  {
+    "name": "audible bestsellers default",
+    "method": "bestsellers",
+    "args": [],
+    "page": "audible-list",
+    "afterClick": null,
+    "urls": [
+      "https://www.audible.com/adblbestsellers?searchCategory=&page=1&pageSize=20"
+    ],
+    "result": {
+      "books": [
+        {
+          "title": "Book 1",
+          "subtitle": "Subtitle 1",
+          "author": "Author 1",
+          "narrator": "Narrator 1Second 1",
+          "language": "English",
+          "cover": "https://m.media-amazon.com/cover1.jpg",
+          "sample": "https://samples.example.test/1.mp3",
+          "url": "https://www.audible.com/pd/Book-1/B001"
+        },
+        {
+          "title": "Book 2",
+          "subtitle": "",
+          "author": "Author 2",
+          "narrator": "Narrator 2Second 2",
+          "language": "English",
+          "cover": "https://m.media-amazon.com/cover2.jpg",
+          "url": "https://www.audible.com/pd/Book-2/B002"
+        },
+        {
+          "title": "Book 3",
+          "subtitle": "Subtitle 3",
+          "author": "Author 3",
+          "narrator": "Narrator 3Second 3",
+          "language": "English",
+          "cover": "https://m.media-amazon.com/cover3.jpg",
+          "sample": "https://samples.example.test/3.mp3",
+          "url": "https://www.audible.com/pd/Abs/B003"
+        }
+      ],
+      "page": 1,
+      "nextPage": 2
+    }
+  },
+  {
+    "name": "audible bestsellers params",
+    "method": "bestsellers",
+    "args": [
+      {
+        "page": 3,
+        "category": 18574426011,
+        "pageSize": 10
+      }
+    ],
+    "page": "audible-list",
+    "afterClick": null,
+    "urls": [
+      "https://www.audible.com/adblbestsellers?searchCategory=18574426011&page=3&pageSize=10"
+    ],
+    "result": {
+      "books": [
+        {
+          "title": "Book 1",
+          "subtitle": "Subtitle 1",
+          "author": "Author 1",
+          "narrator": "Narrator 1Second 1",
+          "language": "English",
+          "cover": "https://m.media-amazon.com/cover1.jpg",
+          "sample": "https://samples.example.test/1.mp3",
+          "url": "https://www.audible.com/pd/Book-1/B001"
+        },
+        {
+          "title": "Book 2",
+          "subtitle": "",
+          "author": "Author 2",
+          "narrator": "Narrator 2Second 2",
+          "language": "English",
+          "cover": "https://m.media-amazon.com/cover2.jpg",
+          "url": "https://www.audible.com/pd/Book-2/B002"
+        },
+        {
+          "title": "Book 3",
+          "subtitle": "Subtitle 3",
+          "author": "Author 3",
+          "narrator": "Narrator 3Second 3",
+          "language": "English",
+          "cover": "https://m.media-amazon.com/cover3.jpg",
+          "sample": "https://samples.example.test/3.mp3",
+          "url": "https://www.audible.com/pd/Abs/B003"
+        }
+      ],
+      "page": 3,
+      "nextPage": 4
+    }
+  },
+  {
+    "name": "audible last page",
+    "method": "bestsellers",
+    "args": [
+      {
+        "page": 2
+      }
+    ],
+    "page": "audible-last",
+    "afterClick": null,
+    "urls": [
+      "https://www.audible.com/adblbestsellers?searchCategory=&page=2&pageSize=20"
+    ],
+    "result": {
+      "books": [
+        {
+          "title": "Book 4",
+          "subtitle": "Subtitle 4",
+          "author": "Author 4",
+          "narrator": "Narrator 4Second 4",
+          "language": "English",
+          "cover": "https://m.media-amazon.com/cover4.jpg",
+          "sample": "https://samples.example.test/4.mp3",
+          "url": "https://www.audible.com/pd/Book-4/B004"
+        }
+      ],
+      "page": 2
+    }
+  },
+  {
+    "name": "audible empty page",
+    "method": "bestsellers",
+    "args": [],
+    "page": "audible-empty",
+    "afterClick": null,
+    "urls": [
+      "https://www.audible.com/adblbestsellers?searchCategory=&page=1&pageSize=20"
+    ],
+    "result": {
+      "books": [],
+      "page": 1
+    }
+  },
+  {
+    "name": "audible categories empty page",
+    "method": "categories",
+    "args": [],
+    "page": "audible-empty",
+    "afterClick": null,
+    "urls": [
+      "https://www.audible.com/adblbestsellers"
+    ],
+    "result": []
+  },
+  {
+    "name": "audible bad href",
+    "method": "bestsellers",
+    "args": [],
+    "page": "audible-bad-href",
+    "afterClick": null,
+    "urls": [
+      "https://www.audible.com/adblbestsellers?searchCategory=&page=1&pageSize=20"
+    ],
+    "error": "Invalid URL"
+  },
+  {
+    "name": "ted talks ted-talks",
+    "method": "talks",
+    "args": [],
+    "page": "ted-talks",
+    "afterClick": null,
+    "urls": [
+      "https://ted.com/talks"
+    ],
+    "result": [
+      {
+        "id": 1,
+        "title": "A ü talk",
+        "slug": "a"
+      },
+      {
+        "id": 2
+      }
+    ]
+  },
+  {
+    "name": "ted talks ted-bad-json",
+    "method": "talks",
+    "args": [],
+    "page": "ted-bad-json",
+    "afterClick": null,
+    "urls": [
+      "https://ted.com/talks"
+    ],
+    "result": []
+  },
+  {
+    "name": "ted talks ted-no-page-props",
+    "method": "talks",
+    "args": [],
+    "page": "ted-no-page-props",
+    "afterClick": null,
+    "urls": [
+      "https://ted.com/talks"
+    ],
+    "result": []
+  },
+  {
+    "name": "ted talks ted-no-talks",
+    "method": "talks",
+    "args": [],
+    "page": "ted-no-talks",
+    "afterClick": null,
+    "urls": [
+      "https://ted.com/talks"
+    ],
+    "result": null
+  },
+  {
+    "name": "ted talks ted-primitive-page-props",
+    "method": "talks",
+    "args": [],
+    "page": "ted-primitive-page-props",
+    "afterClick": null,
+    "urls": [
+      "https://ted.com/talks"
+    ],
+    "result": null
+  },
+  {
+    "name": "ted talks ted-null-data",
+    "method": "talks",
+    "args": [],
+    "page": "ted-null-data",
+    "afterClick": null,
+    "urls": [
+      "https://ted.com/talks"
+    ],
+    "result": []
+  },
+  {
+    "name": "ted talks empty page",
+    "method": "talks",
+    "args": [],
+    "page": "audible-empty",
+    "afterClick": null,
+    "urls": [
+      "https://ted.com/talks"
+    ],
+    "result": []
+  },
+  {
+    "name": "ted ideas",
+    "method": "ideas",
+    "args": [],
+    "page": "ted-ideas",
+    "afterClick": null,
+    "urls": [
+      "https://ideas.ted.com"
+    ],
+    "result": [
+      {
+        "url": "https://ideas.ted.com/post-1/",
+        "cover": "https://ideas.ted.com/img1.jpg",
+        "title": "Idea 1",
+        "description": "Text 1.0Text 1.1"
+      },
+      {
+        "url": "https://ideas.ted.com/post-2/",
+        "title": "Idea 2",
+        "description": ""
+      }
+    ]
+  },
+  {
+    "name": "ted download talk",
+    "method": "downloadTalk",
+    "args": [
+      "https://www.ted.com/talks/some_talk"
+    ],
+    "page": "ted-talk-page",
+    "afterClick": "ted-talk-downloads",
+    "urls": [
+      "https://www.ted.com/talks/some_talk"
+    ],
+    "result": {
+      "audio": "https://download.ted.com/a.mp3",
+      "video": "https://download.ted.com/v.mp4"
+    }
+  },
+  {
+    "name": "ted download talk no links",
+    "method": "downloadTalk",
+    "args": [
+      "https://ted.com/talks/x"
+    ],
+    "page": "ted-talk-page",
+    "afterClick": "ted-talk-none",
+    "urls": [
+      "https://ted.com/talks/x"
+    ],
+    "result": {}
+  },
+  {
+    "name": "ted download talk bad url",
+    "method": "downloadTalk",
+    "args": [
+      "https://example.com/talks/x"
+    ],
+    "page": "ted-talk-page",
+    "afterClick": null,
+    "urls": [],
+    "result": null
+  },
+  {
+    "name": "ted download talk unanchored url",
+    "method": "downloadTalk",
+    "args": [
+      "see https://ted.com/talks/x ok"
+    ],
+    "page": "ted-talk-page",
+    "afterClick": "ted-talk-downloads",
+    "urls": [
+      "see https://ted.com/talks/x ok"
+    ],
+    "result": {
+      "audio": "https://download.ted.com/a.mp3",
+      "video": "https://download.ted.com/v.mp4"
+    }
+  },
+  {
+    "name": "youtube youtube-channel",
+    "method": "videos",
+    "args": [
+      "@some_channel"
+    ],
+    "page": "youtube-channel",
+    "afterClick": null,
+    "urls": [
+      "https://www.youtube.com/@some_channel/videos"
+    ],
+    "result": {
+      "name": "Channel é",
+      "videos": [
+        {
+          "title": "First video",
+          "thumbnail": "https://i.ytimg.com/vid-one/big.jpg",
+          "videoId": "vid-one",
+          "duration": "1:23"
+        },
+        {
+          "title": "Second video",
+          "thumbnail": "https://i.ytimg.com/vid-two/big.jpg",
+          "videoId": "vid-two"
+        },
+        {
+          "title": "Lockup video",
+          "thumbnail": "https://i.ytimg.com/vid-three.jpg",
+          "videoId": "vid-three",
+          "duration": "8:19"
+        },
+        {
+          "title": "Simple",
+          "thumbnail": "https://i.ytimg.com/simple-title/big.jpg",
+          "videoId": "simple-title",
+          "duration": "0:09"
+        },
+        {
+          "title": "Plain string",
+          "thumbnail": "https://i.ytimg.com/string-title/big.jpg",
+          "videoId": "string-title"
+        }
+      ]
+    }
+  },
+  {
+    "name": "youtube youtube-braces-in-strings",
+    "method": "videos",
+    "args": [
+      "@some_channel"
+    ],
+    "page": "youtube-braces-in-strings",
+    "afterClick": null,
+    "urls": [
+      "https://www.youtube.com/@some_channel/videos"
+    ],
+    "result": {
+      "name": "Channel é",
+      "videos": [
+        {
+          "title": "Say } and { \" \\",
+          "thumbnail": "https://i.ytimg.com/brace-id/big.jpg",
+          "videoId": "brace-id",
+          "duration": "2:00"
+        }
+      ]
+    }
+  },
+  {
+    "name": "youtube youtube-second-assignment",
+    "method": "videos",
+    "args": [
+      "@some_channel"
+    ],
+    "page": "youtube-second-assignment",
+    "afterClick": null,
+    "urls": [
+      "https://www.youtube.com/@some_channel/videos"
+    ],
+    "result": {
+      "name": "Spaced",
+      "videos": [
+        {
+          "title": "Second ok",
+          "thumbnail": "https://i.ytimg.com/second-ok/big.jpg",
+          "videoId": "second-ok"
+        }
+      ]
+    }
+  },
+  {
+    "name": "youtube youtube-invalid",
+    "method": "videos",
+    "args": [
+      "@some_channel"
+    ],
+    "page": "youtube-invalid",
+    "afterClick": null,
+    "urls": [
+      "https://www.youtube.com/@some_channel/videos"
+    ],
+    "result": {
+      "videos": []
+    }
+  },
+  {
+    "name": "youtube youtube-none",
+    "method": "videos",
+    "args": [
+      "@some_channel"
+    ],
+    "page": "youtube-none",
+    "afterClick": null,
+    "urls": [
+      "https://www.youtube.com/@some_channel/videos"
+    ],
+    "result": {
+      "videos": []
+    }
+  },
+  {
+    "name": "youtube youtube-no-contents",
+    "method": "videos",
+    "args": [
+      "@some_channel"
+    ],
+    "page": "youtube-no-contents",
+    "afterClick": null,
+    "urls": [
+      "https://www.youtube.com/@some_channel/videos"
+    ],
+    "result": {
+      "videos": []
+    }
+  },
+  {
+    "name": "youtube youtube-empty-name",
+    "method": "videos",
+    "args": [
+      "@some_channel"
+    ],
+    "page": "youtube-empty-name",
+    "afterClick": null,
+    "urls": [
+      "https://www.youtube.com/@some_channel/videos"
+    ],
+    "result": {
+      "videos": [
+        {
+          "title": "Nameless",
+          "thumbnail": "https://i.ytimg.com/n1/big.jpg",
+          "videoId": "n1"
+        }
+      ]
+    }
+  }
+]

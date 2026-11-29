@@ -1,11 +1,12 @@
 //! `audios` namespace (`src/main/db/handlers/audios-handler.ts`,
 //! `src/main/db/models/audio.ts`). The model lives in [`super::media_records`].
 
+use super::downloads;
 use super::media_records::{self as media, AUDIO, Params};
 use super::sequelize::{self, truthy};
 use super::transcriptions;
 use crate::backend::Backend;
-use crate::ipc::{IpcResult, json, not_ported};
+use crate::ipc::{IpcResult, json};
 use serde_json::{Map, Value};
 use turso::Connection;
 
@@ -60,18 +61,21 @@ async fn find_all(backend: &Backend, conn: &Connection, options: &Value) -> IpcR
 /// result is the video's, as in Electron.
 async fn create(backend: &Backend, conn: &Connection, uri: &Value, params: &Value) -> IpcResult {
     let uri = uri.as_str().unwrap_or_default();
-    if uri.starts_with("http") {
-        return Err(not_ported("audios-create:download"));
-    }
+    let (file, source) = if uri.starts_with("http") {
+        let file = downloads::fetch_media(backend, uri).await?;
+        (file.display().to_string(), Some(Value::from(uri)))
+    } else {
+        (uri.to_string(), None)
+    };
     let field = |attr: &str| params.get(attr).cloned();
     let build = Params {
         name: field("name"),
         description: None,
-        source: None,
+        source,
         cover_url: field("coverUrl"),
         compressing: params.get("compressing").is_none_or(truthy),
     };
-    let (model, data) = media::build_from_local_file(backend, conn, &AUDIO, uri, &build).await?;
+    let (model, data) = media::build_from_local_file(backend, conn, &AUDIO, &file, &build).await?;
     // `Transcription.create` uses `audio.id`, `audio.md5` and the literal type "Audio".
     if let Some(original_text) = field("originalText").filter(truthy) {
         let now = Value::String(sequelize::now_iso());

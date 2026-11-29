@@ -13,6 +13,7 @@ pub mod media;
 mod network_policy;
 mod profile;
 mod protocol;
+mod providers;
 #[cfg(test)]
 mod replay;
 mod settings;

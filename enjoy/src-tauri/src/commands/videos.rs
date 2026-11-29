@@ -1,11 +1,12 @@
 //! `videos` namespace (`src/main/db/handlers/videos-handler.ts`,
 //! `src/main/db/models/video.ts`). The model lives in [`super::media_records`].
 
+use super::downloads;
 use super::media_records::{self as media, Params, VIDEO};
 use super::sequelize::truthy;
 use crate::backend::Backend;
 use crate::i18n::t;
-use crate::ipc::{IpcResult, json, not_ported};
+use crate::ipc::{IpcResult, json};
 use serde_json::Value;
 use turso::Connection;
 
@@ -68,19 +69,25 @@ async fn find_all(backend: &Backend, conn: &Connection, options: &Value) -> IpcR
 /// wrapped in `models.video.failedToAdd`.
 async fn create(backend: &Backend, conn: &Connection, uri: &Value, params: &Value) -> IpcResult {
     let uri = uri.as_str().unwrap_or_default();
-    if uri.starts_with("http") {
-        return Err(not_ported("videos-create:download"));
-    }
+    let (file, source) = if uri.starts_with("http") {
+        let file = downloads::fetch_media(backend, uri)
+            .await
+            .map_err(|_| t("models.video.failedToDownloadFile", &[("file", uri)]))?;
+        (file.display().to_string(), Some(Value::from(uri)))
+    } else {
+        (uri.to_string(), None)
+    };
     let field = |attr: &str| params.get(attr).cloned();
     let build = Params {
         name: field("name"),
         description: field("description"),
-        source: field("source"),
+        // `{ source, ...params }`: an explicit source in the params wins.
+        source: field("source").or(source),
         cover_url: field("coverUrl"),
         compressing: params.get("compressing").is_none_or(truthy),
     };
     let failed = |error: String| t("models.video.failedToAdd", &[("error", &error)]);
-    let (model, data) = media::build_from_local_file(backend, conn, &VIDEO, uri, &build)
+    let (model, data) = media::build_from_local_file(backend, conn, &VIDEO, &file, &build)
         .await
         .map_err(failed)?;
     let user_data = backend.user_data_path()?;

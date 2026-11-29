@@ -96,6 +96,18 @@ pub async fn dispatch_backend(
     if let Some(result) = commands::local_study::handle(backend, channel, args).await {
         return Some(result);
     }
+    if let Some(result) = commands::dict::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::mdict::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::decompress::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::bilingual::handle(backend, channel, args).await {
+        return Some(result);
+    }
     None
 }
 

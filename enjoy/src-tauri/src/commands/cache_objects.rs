@@ -6,7 +6,6 @@ use crate::backend::Backend;
 use crate::db::query::Find;
 use crate::db::rows::{self, Kind, Model};
 use crate::ipc::IpcResult;
-use base64::Engine;
 use serde_json::{Map, Value, json};
 use std::fs;
 
@@ -149,18 +148,7 @@ async fn delete(backend: &Backend, key: Option<&Value>) -> IpcResult {
 /// come back as an `enjoy://` URL. `data` is `{ "$base64": text }` or an array of bytes.
 fn write_file(backend: &Backend, args: &[Value]) -> IpcResult {
     let filename = args.first().and_then(Value::as_str).unwrap_or_default();
-    let bytes = match args.get(1) {
-        Some(Value::Object(map)) => map
-            .get("$base64")
-            .and_then(Value::as_str)
-            .and_then(|text| base64::engine::general_purpose::STANDARD.decode(text).ok()),
-        Some(Value::Array(items)) => items
-            .iter()
-            .map(|item| item.as_u64().and_then(|byte| u8::try_from(byte).ok()))
-            .collect(),
-        _ => None,
-    }
-    .ok_or("The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object")?;
+    let bytes = args.get(1).and_then(super::blob::decode).ok_or("The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object")?;
     let cache = backend.library_path()?.join("cache");
     fs::create_dir_all(&cache).map_err(|error| error.to_string())?;
     fs::write(cache.join(filename), bytes).map_err(|error| error.to_string())?;

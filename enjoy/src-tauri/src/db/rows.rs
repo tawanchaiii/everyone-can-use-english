@@ -65,7 +65,8 @@ impl Model {
     }
 }
 
-fn decode(value: &turso::Value, kind: Kind) -> Value {
+/// One column value in its renderer form. A whole REAL comes back as an integer, as JS prints it.
+pub fn decode(value: &turso::Value, kind: Kind) -> Value {
     match (value, kind) {
         (turso::Value::Null, _) => Value::Null,
         (turso::Value::Integer(n), Kind::Bool) => Value::Bool(*n != 0),
@@ -74,6 +75,9 @@ fn decode(value: &turso::Value, kind: Kind) -> Value {
         }
         (turso::Value::Text(text), Kind::Date) => Value::String(sqlite_date_to_iso(text)),
         (turso::Value::Integer(n), _) => Value::Number((*n).into()),
+        (turso::Value::Real(n), _) if n.fract() == 0.0 && n.abs() < 9.0e15 => {
+            Value::Number((*n as i64).into())
+        }
         (turso::Value::Real(n), _) => Number::from_f64(*n).map_or(Value::Null, Value::Number),
         (turso::Value::Text(text), _) => Value::String(text.clone()),
         (turso::Value::Blob(bytes), _) => {
@@ -223,6 +227,7 @@ mod tests {
             json!("plain")
         );
         assert_eq!(decode(&turso::Value::Real(2.5), Kind::Real), json!(2.5));
+        assert_eq!(decode(&turso::Value::Real(90.0), Kind::Real), json!(90));
         assert_eq!(decode(&turso::Value::Null, Kind::Date), Value::Null);
     }
 

@@ -76,6 +76,16 @@ const stubSource = (key, spec) => {
     return `const log = { info() {}, error() {}, warn() {}, debug() {}, verbose() {}, silly() {} }; log.scope = () => log; export default log;`;
   if (key.endsWith("/window.ts"))
     return `const main = { win: { webContents: { send: (...a) => ${g}.sendEvent(...a) }, isDestroyed: () => false } }; export default main;`;
+  if (key.endsWith("/echogarden.ts")) {
+    // The audio helpers recordings use are pure; load echogarden's own. shortcut: ensureRawAudio decodes WAV only (the real one shells out to ffmpeg for other formats).
+    const utilities = pathToFileURL(requireFromRoot.resolve("echogarden/dist/audio/AudioUtilities.js")).href;
+    return `${proxySrc}
+      const spec = ${JSON.stringify(utilities)};
+      const audio = await import(spec);
+      const real = { encodeRawAudioToWave: audio.encodeRawAudioToWave, trimAudioStart: audio.trimAudioStart, trimAudioEnd: audio.trimAudioEnd, getRawAudioDuration: audio.getRawAudioDuration,
+        ensureRawAudio: async (input) => audio.decodeWaveToRawAudio(input).rawAudio };
+      export default new Proxy(real, { get: (t, k) => (k in t ? t[k] : make()) });`;
+  }
   // generic stub: default export plus every named import found in the source tree
   const names = path.isAbsolute(key) ? importedNames("/" + path.basename(key).replace(/\.tsx?$/, ""), true) : importedNames(spec);
   return `${proxySrc}
@@ -191,7 +201,7 @@ async function runNamespace(ns, bundleFile, runIndex) {
 
     const results = new Map();
     const lines = [];
-    const event = { sender: { send: (channel, ...args) => events.push({ channel, args }) } };
+    const event = { sender: { send: (channel, ...args) => events.push({ channel, args }), once() {}, removeListener() {} } };
     for (const c of cases) {
       events = [];
       const args = resolveArgs(c.args ?? [], results, tmp);

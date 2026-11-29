@@ -93,6 +93,16 @@ pub async fn dispatch_backend(
     if let Some(result) = commands::ffmpeg::handle(backend, channel, args).await {
         return Some(result);
     }
+    if let Some(result) = commands::recordings::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::pronunciation_assessments::handle(backend, channel, args).await
+    {
+        return Some(result);
+    }
+    if let Some(result) = commands::speeches::handle(backend, channel, args).await {
+        return Some(result);
+    }
     None
 }
 

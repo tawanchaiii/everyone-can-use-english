@@ -11,8 +11,11 @@ For a fresh session continuing the Enjoy to Tauri and Rust port. Points to files
 
 ## In progress when this was written
 
-Five units ran as subagents in their own git worktrees and must be merged one at a time, running `cargo test` after each merge:
-cacheObjects/transcriptions/segments/notes, conversations/messages, chats/chatAgents/chatMembers/chatMessages, documents, and ffmpeg/waveform. Conflicts are expected only in `src-tauri/src/commands/mod.rs`, the `dispatch_backend` chain in `src-tauri/src/ipc.rs`, `REPLAYED` in `replay.rs`, and MAP.md rows.
+Merged and replayed against Electron (13 namespaces, 327 cases): userSettings, documents, conversations, messages, cacheObjects, transcriptions, segments, notes, chats, chatAgents, chatMembers, chatMessages, localStudy. Also ported: ffmpeg/waveform (argv proven equal to fluent-ffmpeg), window/shell/dialog, enjoy:// protocol, set-user.
+
+Running as subagents in worktrees (merge one at a time, `cargo test` after each): audios/videos (W2.3), recordings/pronunciationAssessments/speeches (W2.4), translation/ASR/TTS providers (W4.1-4.3), dictionaries and decompress (W4.4, W3.3). Agents share `CARGO_TARGET_DIR=enjoy/src-tauri/target` because each worktree target took about 5 GB and the disk filled up.
+
+Merge conflicts recur only in `commands/mod.rs`, the `dispatch_backend` chain in `ipc.rs`, `REPLAYED` in `replay.rs`, `Cargo.toml` and MAP.md rows. Lesson: do not mark shared helpers `expect(dead_code)` for future callers; every merge then trips `unfulfilled_lint_expectations`.
 
 ## How to run
 
@@ -22,8 +25,8 @@ cacheObjects/transcriptions/segments/notes, conversations/messages, chats/chatAg
 
 ## Next
 
-1. Merge the five worktree commits; ask the user about any case the agents left failing as a proposed known difference (ADR-007).
-2. Port audios, videos, recordings, speeches, pronunciationAssessments on top of the ffmpeg module (W2.3, W2.4).
-3. Wave 1 leftovers: window/shell/dialog (W1.2), appSettings set-library/set-user.
+1. Merge the four running units; ask the user about any case left failing as a proposed known difference (ADR-007).
+2. Then: downloads (W3.3 youtube/yt-dlp), providers and view (W4.5), alignment (W5.1, port echogarden DTW per research/alignment.md) and local pronunciation (W5.2), learning (W6.1), acp (W6.2), app leftovers (disk usage, reset, updater, network diagnostics, proxy refresh, media access, set-library).
+3. Cut-over (W7.1): externalBin for ffmpeg (ADR-014), packaging, e2e on Tauri, delete Electron.
 
 Skill to load next: rust-anything (whole-app guide), with poteto-mode.

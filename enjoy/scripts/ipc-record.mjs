@@ -7,11 +7,13 @@
 // Case conventions:
 //  - A string arg "$result:<caseName>:<dot.path>" is replaced by that earlier case's result value.
 //  - A string arg containing "$TMP" has it replaced by the run's temp dir. A WAV is at $TMP/fixtures/one-second.wav.
-//  - {"$base64": "..."} becomes an ArrayBuffer. Fixtures: $TMP/fixtures/{one-second,two-seconds}.wav, sample.txt, unsupported.xyz.
+//  - {"$base64": "..."} becomes an ArrayBuffer; {"$uint8": "..."} becomes a Uint8Array (what the learning renderer sends). Fixtures: $TMP/fixtures/{one-second,two-seconds}.wav, sample.txt, unsupported.xyz.
 //  - channel "@sql" runs args[0] (SQL) with args[1] (named replacements) straight on the database.
 //    It seeds rows no IPC channel can create without ffmpeg/network (segments). Recorded like any case.
 //  - channel "@wait" sleeps args[0] ms, so fire-and-forget work (video cover generation) reports its events in that case.
 //  - Fixtures also include my_audio-clip2.wav, broken.mp3/.mp4 (not media), tiny.mp4 (rust/app-cases/ffmpeg/fixtures) and tiny2.mp4 (tiny.mp4 plus a `free` box, so another md5).
+//  - The learning namespace runs the real LearningRuntime that db-connect opens, behind the real learning IPC guard;
+//    every case's event comes from the pinned main frame, so the guard passes. Get the context with a "learning-context" case.
 //  - Recorded output has the temp dir replaced by "$TMP"; nothing else is normalized.
 import { mkdtemp, mkdir, copyFile, readdir, readFile, writeFile, rm, symlink, realpath } from "node:fs/promises";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -32,7 +34,7 @@ const WAIT_MS = 60; // lets fire-and-forget model hooks (db-on-transaction) fini
 
 // Modules that drag in Electron or native binaries and that no handler under test needs.
 // shortcut: stubs export a no-op proxy per imported name; calling one at runtime returns undefined.
-const STUB_FILES = ["settings", "logger", "window", "downloader", "youtubedr", "echogarden", "azure-speech-sdk", "azure-provider-secret", "proxy-agent", "pronunciation/local-assessment", "speech/provider", "speech/azure-config", "learning/runtime", "learning/speech-configuration"].map((f) => path.join(root, "src/main", f));
+const STUB_FILES = ["settings", "logger", "window", "downloader", "youtubedr", "echogarden", "azure-speech-sdk", "azure-provider-secret", "proxy-agent", "pronunciation/local-assessment", "speech/provider", "speech/azure-config"].map((f) => path.join(root, "src/main", f));
 const STUB_BARE = /^(electron|electron-log\/main|electron-settings|microsoft-cognitiveservices-speech-sdk|echogarden(\/.*)?)$/;
 
 const sourceFiles = [];
@@ -118,7 +120,7 @@ const stubPlugin = {
 // One bundle per script run; each run imports a fresh copy so db singleton state (shuttingDown) starts clean.
 async function bundle(dest) {
   await build({
-    stdin: { contents: `export { default as db } from './src/main/db/index'; export { ipcMain } from 'electron';`, resolveDir: root, loader: "ts" },
+    stdin: { contents: `export { default as db } from './src/main/db/index'; export { ipcMain } from 'electron'; export { registerLearningIpc } from './src/main/learning/ipc';`, resolveDir: root, loader: "ts" },
     bundle: true, platform: "node", format: "esm", outfile: dest, packages: "external", logLevel: "error", tsconfig: path.join(root, "tsconfig.json"),
     plugins: [stubPlugin],
   });
@@ -146,6 +148,7 @@ function resolveArgs(args, results, tmp) {
     }
     if (Array.isArray(v)) return v.map(sub);
     if (v && typeof v === "object" && typeof v.$base64 === "string") return Uint8Array.from(Buffer.from(v.$base64, "base64")).buffer;
+    if (v && typeof v === "object" && typeof v.$uint8 === "string") return Uint8Array.from(Buffer.from(v.$uint8, "base64"));
     if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sub(x)]));
     return v;
   };
@@ -201,15 +204,21 @@ async function runNamespace(ns, bundleFile, runIndex) {
       paths: { userData, documents: tmp, temp: tmp, downloads: tmp, appData: tmp, logs: tmp },
       sendEvent: (channel, ...args) => events.push({ channel, args }),
     };
-    const { db } = await import(pathToFileURL(path.join(work, "subject.mjs")).href + `?run=${runIndex}`);
+    const { db, registerLearningIpc } = await import(pathToFileURL(path.join(work, "subject.mjs")).href + `?run=${runIndex}`);
     db.registerIpcHandlers();
+    // The renderer's main frame, as window.ts pins it for the learning guard.
+    const mainFrameUrl = "http://localhost:1420/";
+    const mainFrame = { url: mainFrameUrl, parent: null, routingId: 1 };
+    mainFrame.top = mainFrame;
+    const sender = { id: 1, isDestroyed: () => false, mainFrame, send: (channel, ...args) => events.push({ channel, args }), once() {}, removeListener() {} };
+    registerLearningIpc({ webContents: sender }, mainFrameUrl, () => db.learning);
     const connected = await globalThis.__ipc.handlers.get("db-connect")({});
     if (connected.state !== "connected") throw new Error(`db-connect failed: ${connected.error}`);
     events = [];
 
     const results = new Map();
     const lines = [];
-    const event = { sender: { send: (channel, ...args) => events.push({ channel, args }), once() {}, removeListener() {} } };
+    const event = { sender, senderFrame: mainFrame };
     for (const c of cases) {
       events = [];
       const args = resolveArgs(c.args ?? [], results, tmp);

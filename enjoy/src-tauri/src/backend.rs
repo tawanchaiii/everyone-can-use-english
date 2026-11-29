@@ -15,10 +15,16 @@ pub const DATABASE_NAMES: [&str; 2] = ["enjoy_database.sqlite", "enjoy_database_
 /// Sends `webContents.send(channel, ...args)` equivalents to the renderer.
 pub type EventSink = Box<dyn Fn(&str, Vec<Value>) + Send + Sync>;
 
+/// A model hook event held back: `(model, id, action, record)`.
+pub type LateEvent = (&'static str, Value, &'static str, Value);
+
 pub struct Backend {
     pub settings: SettingsStore,
     pub documents_dir: PathBuf,
     pub events: EventSink,
+    /// `db-on-transaction` events Electron delivers after the call that caused them
+    /// returned; the chat namespaces send them with their next call (see `commands/chat_common.rs`).
+    pub late_events: std::sync::Mutex<Vec<LateEvent>>,
     /// The open profile database; `None` until `db-connect`.
     pub db: RwLock<Option<Arc<Connected>>>,
     /// Serializes connect, disconnect and restore, like `serializeLifecycle` in `src/main/db`.
@@ -37,6 +43,7 @@ impl Backend {
             settings,
             documents_dir,
             events,
+            late_events: std::sync::Mutex::new(Vec::new()),
             db: RwLock::new(None),
             lifecycle: Mutex::new(()),
         }

@@ -43,6 +43,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 | W2.4 practice-records | recordings, pronunciationAssessments, speeches, notes | partial: notes (replay 27/27 after returning the raw instance clone like Electron; create, find, find-all, update, delete, group-by-target, group-by-segment, notify with the segment); replay 19/27, the misses are `notes-create` (raw Sequelize instance, unread) and the cases that read its `dataValues.id`. Left: recordings, pronunciationAssessments, speeches |
 | W2.5 conversations | conversations, messages, chats, chatAgents, chatMembers, chatMessages | partial: conversations (26/26 replayed, incl. migrate-to-chat with raw SQL for the Chat rows) and messages (20/20). Left: chats, chatAgents, chatMembers, chatMessages namespaces; messages speeches (reads answer `speeches: []`, `messages-create-speech` is not_ported, destroying a message keeps its speeches), wait for W2.4 |
 | W2.6 documents-study | documents, localStudy | partial (2026-11-29): documents ported (find-all, find-one, create, update, destroy, clean-up; replay 17/17). Left: http download in documents-create (not_ported), magic-byte file detection beyond zip/epub, localStudy |
+| W2.5b chats | chats, chatAgents, chatMembers, chatMessages | done for recorded cases (2026-11-29): 89 of 89 replay cases pass (chats 29, chatAgents 18, chatMembers 22, chatMessages 20). Left: messages with a recording or speech answer `not_ported` (needs W2.4), and `recordingUrl` stops at the missing-file error |
 
 ### Wave 3: media tools
 

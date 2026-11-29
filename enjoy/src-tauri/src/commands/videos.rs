@@ -72,7 +72,10 @@ async fn create(backend: &Backend, conn: &Connection, uri: &Value, params: &Valu
     let (file, source) = if uri.starts_with("http") {
         let file = downloads::fetch_media(backend, uri)
             .await
-            .map_err(|_| t("models.video.failedToDownloadFile", &[("file", uri)]))?;
+            .map_err(|error| {
+                eprintln!("[videos] download of {uri} failed: {error}");
+                t("models.video.failedToDownloadFile", &[("file", uri)])
+            })?;
         (file.display().to_string(), Some(Value::from(uri)))
     } else {
         (uri.to_string(), None)

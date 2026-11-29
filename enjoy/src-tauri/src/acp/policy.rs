@@ -29,6 +29,14 @@ fn text(value: Option<&Value>) -> Option<String> {
     value.and_then(Value::as_str).map(str::to_string)
 }
 
+fn direct_tool(server_name: &str, name: &str) -> Option<String> {
+    let rest = name.strip_prefix(server_name)?.strip_prefix('_')?;
+    LEARNING_MCP_TOOLS
+        .iter()
+        .find(|tool| tool.replace('.', "_") == rest)
+        .map(|tool| tool.to_string())
+}
+
 pub fn tool_identity(server_name: &str, tool_call: &Value) -> ToolIdentity {
     let mut claims = Vec::new();
     let raw = tool_call.get("rawInput");
@@ -54,6 +62,13 @@ pub fn tool_identity(server_name: &str, tool_call: &Value) -> ToolIdentity {
             },
         );
         claims.push(claim);
+    }
+    // OpenCode (direct MCP tools, Code Mode off): `<server>_<tool with . as _>` in both
+    // `name` and `title`, empty `rawInput`. The server name is a per-session random id.
+    let direct =
+        |field: &str| text(tool_call.get(field)).and_then(|n| direct_tool(server_name, &n));
+    if let Some(tool) = direct("name").filter(|tool| direct("title").as_ref() == Some(tool)) {
+        claims.push((server_name.to_string(), tool));
     }
     ToolIdentity {
         claims,
@@ -118,6 +133,24 @@ mod tests {
         assert!(!tool_identity("s1", &split).is_allowed("s1"));
         let shell = json!({"title": "Bash", "name": "Bash"});
         assert!(!tool_identity("s1", &shell).is_allowed("s1"));
+        // OpenCode's direct names: both name and title, exactly our server's prefix.
+        let direct = json!({"name": "s1_enjoy_submit_mindmap", "title": "s1_enjoy_submit_mindmap", "rawInput": {}});
+        assert!(tool_identity("s1", &direct).is_allowed("s1"));
+        assert_eq!(
+            tool_identity("s1", &direct).tool().as_deref(),
+            Some("enjoy.submit_mindmap")
+        );
+        for bad in [
+            json!({"name": "s1_enjoy_submit_mindmap", "title": "execute"}),
+            json!({"name": "s1_enjoy_submit_mindmap"}),
+            json!({"name": "s2_enjoy_submit_mindmap", "title": "s2_enjoy_submit_mindmap"}),
+            json!({"name": "s1_enjoy_delete_everything", "title": "s1_enjoy_delete_everything"}),
+            json!({"name": "execute", "title": "execute", "rawInput": {}}),
+            json!({"name": "s1_enjoy_get_job_context", "title": "s1_enjoy_get_job_context",
+                "rawInput": {"server": "foreign", "tool": "enjoy.get_job_context"}}),
+        ] {
+            assert!(!tool_identity("s1", &bad).is_allowed("s1"), "{bad}");
+        }
         let unknown = json!({"rawInput": {"server": "s1", "tool": "enjoy.delete_everything"}});
         assert!(!tool_identity("s1", &unknown).is_allowed("s1"));
     }

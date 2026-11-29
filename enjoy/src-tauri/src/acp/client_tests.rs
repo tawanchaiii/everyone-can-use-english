@@ -19,6 +19,7 @@ pub fn fixture_launch() -> Launch {
         program: "node".into(),
         args: vec![fixture.display().to_string()],
         env: vec![],
+        mcp_via_config: false,
     }
 }
 

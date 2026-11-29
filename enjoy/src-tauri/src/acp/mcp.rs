@@ -281,11 +281,21 @@ const SUBMIT_KEYS: [&str; 7] = [
 fn tool_definition(name: &'static str) -> Tool {
     let read_only = json!({"type": "object", "properties": {}, "additionalProperties": false});
     let id = json!({"type": "string", "format": "uuid"});
-    let payload = if name == "enjoy.submit_exercises" {
-        json!({"type": "object", "properties": {"exercises": {"type": "array", "maxItems": 48}},
+    // The contract's JSON Schemas, as Electron's Zod schemas are: a model sees the payload
+    // shape in the tool definition (the same files `azure.rs` sends to Azure).
+    let payload = match name {
+        "enjoy.submit_exercises" => {
+            json!({"type": "object", "properties": {"exercises": {"type": "array", "maxItems": 48}},
             "required": ["exercises"], "additionalProperties": false})
-    } else {
-        json!({"type": "object"})
+        }
+        "enjoy.submit_lesson_draft" => serde_json::from_str(include_str!(
+            "../commands/learning/schemas/lesson-draft.json"
+        ))
+        .unwrap_or_else(|_| json!({"type": "object"})),
+        _ => serde_json::from_str(include_str!(
+            "../commands/learning/schemas/mindmap-graph.json"
+        ))
+        .unwrap_or_else(|_| json!({"type": "object"})),
     };
     let submit = json!({"type": "object", "properties": {
         "schemaVersion": {"const": 1}, "jobId": id, "stageId": id, "attemptId": id,

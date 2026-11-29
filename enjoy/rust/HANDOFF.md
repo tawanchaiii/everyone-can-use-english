@@ -8,7 +8,7 @@ For a fresh session continuing the Enjoy to Tauri and Rust port. Points to files
 - 189 of 190 Electron IPC channels answer in Rust; `rust/app-cases/unported-channels.txt` lists the rest (print-as-pdf) and the coverage test in `src-tauri/src/ipc.rs` fails if routing regresses.
 - Proof: replay of recorded Electron results for 18 database namespaces plus learning (`src-tauri/src/replay.rs`), recorded ffmpeg argv, echogarden alignment (within 0.001 ms), mdict, providers, learning contract (2036 cases), pronunciation (rust-anything gate 718/718), and a debug smoke run over 13 routes (`ENJOY_SMOKE_ROUTES`).
 - `yarn make` builds Enjoy.app (163 MiB) with ffmpeg/ffprobe sidecars; it ran on a copy of the real library.
-- Decisions: [DECISIONS.md](DECISIONS.md) ADR-001 to ADR-022 (ADR-018 is unused). Open questions and unit states: [MAP.md](MAP.md).
+- Decisions: [DECISIONS.md](DECISIONS.md) ADR-001 to ADR-023 (ADR-018 is unused). Open questions and unit states: [MAP.md](MAP.md).
 
 ## How to run
 
@@ -18,8 +18,7 @@ For a fresh session continuing the Enjoy to Tauri and Rust port. Points to files
 
 ## Next
 
-1. OpenCode learning generation with Code Mode off (a unit was running when this was written; merge it, ADR to come).
-2. Ship eSpeak-ng and yt-dlp inside the bundle (ADR-017, ADR-020), code signing and notarization, print-as-pdf.
-3. Delete Electron only when the user asks (`src/preload.ts` must stay: the Tauri bridge is built from it; the recorders under `scripts/*-record.mjs` need `src/main` to re-record).
+1. Ship eSpeak-ng and yt-dlp inside the bundle (ADR-017, ADR-020), code signing and notarization, print-as-pdf.
+2. Delete Electron only when the user asks (`src/preload.ts` must stay: the Tauri bridge is built from it; the recorders under `scripts/*-record.mjs` need `src/main` to re-record).
 
 Skill to load next: rust-anything (whole-app guide), with poteto-mode.

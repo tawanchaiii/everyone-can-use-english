@@ -78,3 +78,9 @@ Status: accepted (2026-11-29)
 Context: The Electron app runs 21 Umzug migrations written against Sequelize's QueryInterface. Every database this fork has in use already carries all 21 in `SequelizeMeta`.
 Decision: The Rust app creates a new database from `src-tauri/src/db/schema.sql` (the final schema, dumped from a migrated database) and records all 21 names. An existing database with pending migrations is refused with a message to open it once in the Electron app.
 Consequences: A schema change after this point needs a Rust migration and a matching Electron migration until cut-over.
+
+## ADR-014: How ffmpeg and ffprobe ship
+Status: accepted (2026-11-29)
+Context: Electron runs the `ffmpeg-static` (ffmpeg 6.0) and `@andrkrn/ffprobe-static` binaries from `node_modules`, unpacked from the asar. `media::ffmpeg` runs both as child processes. Tauri `bundle.externalBin` makes `tauri-build` fail when `binaries/<name>-<target-triple>` is missing, so wiring it now would break `cargo test` and the dev build for every checkout that has not copied the binaries.
+Decision: `media::binaries` resolves each binary in this order: env `ENJOY_FFMPEG` / `ENJOY_FFPROBE`, a file named `ffmpeg` / `ffprobe` next to the executable (where Tauri puts `externalBin` sidecars), then, in debug builds only, the `node_modules` binary. `bundle.externalBin` is not set yet; W7.1 copies the two binaries to `src-tauri/binaries/<name>-aarch64-apple-darwin` and adds `externalBin` with the packaging.
+Consequences: Dev builds and tests work from a checkout with `yarn install`. A release build without the sidecar answers "ffmpeg was not found". `prepareForWhisper` is not ported: its only reason was whisper.cpp (ADR-004) and nothing else calls it. The `audiowaveform` bridge namespace has no handler in the Electron main process, so its channels stay `not_ported`.

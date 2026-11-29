@@ -49,8 +49,8 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 
 | Unit | Covers | State |
 |---|---|---|
-| W3.1 ffmpeg | ffmpeg namespace, metadata, compress, covers, crop (ffmpeg as a bundled binary) | open |
-| W3.2 waveform | audiowaveform | open |
+| W3.1 ffmpeg | ffmpeg namespace, metadata, compress, covers, crop (ffmpeg as a bundled binary) | done: `media::ffmpeg`, `commands/ffmpeg.rs`; argv and metadata equal fluent-ffmpeg (`rust/app-cases/ffmpeg`); sidecar bundling left for W7.1 (ADR-014) |
+| W3.2 waveform | audiowaveform | done: `media::waveform`, `commands/waveforms.rs` (`waveforms-find/save`); `audiowaveform-*` has no Electron handler, stays `not_ported` |
 | W3.3 downloads | download, decompress, youtube/yt-dlp | open |
 
 ### Wave 4: local AI and lookups

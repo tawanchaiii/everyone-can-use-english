@@ -6,6 +6,7 @@ mod commands;
 mod db;
 mod i18n;
 mod ipc;
+pub mod media;
 mod network_policy;
 mod profile;
 mod protocol;

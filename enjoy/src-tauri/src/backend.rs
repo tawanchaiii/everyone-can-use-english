@@ -18,10 +18,6 @@ pub type EventSink = Box<dyn Fn(&str, Vec<Value>) + Send + Sync>;
 pub struct Backend {
     pub settings: SettingsStore,
     pub documents_dir: PathBuf,
-    #[expect(
-        dead_code,
-        reason = "models emit db-on-transaction once the media domains land (W2.3)"
-    )]
     pub events: EventSink,
     /// The open profile database; `None` until `db-connect`.
     pub db: RwLock<Option<Arc<Connected>>>,
@@ -56,7 +52,6 @@ impl Backend {
     }
 
     /// `mainWindow.win.webContents.send("db-on-transaction", ...)`, the model hooks' notification.
-    #[expect(dead_code, reason = "first callers arrive with the W2.3 domains")]
     pub fn notify(&self, model: &str, id: &Value, action: &str, record: Value) {
         (self.events)(
             "db-on-transaction",

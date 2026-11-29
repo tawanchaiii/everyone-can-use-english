@@ -1077,6 +1077,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "turso",
+ "url",
  "uuid",
 ]
 

@@ -1,16 +1,19 @@
 //! Rows to JSON the way a Sequelize model's `toJSON()` reached the renderer:
 //! camelCase attributes, DATE as an ISO string (`Date.toJSON`), BOOLEAN as
 //! true/false, JSON columns parsed.
-#![expect(
-    dead_code,
-    reason = "the model mapping is shared by the data domains ported from W2.3 on"
-)]
 
 use chrono::{DateTime, SecondsFormat, Utc};
 use serde_json::{Map, Number, Value};
 use turso::Connection;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        reason = "Integer, Real and Bool columns arrive with the other data domains"
+    )
+)]
 pub enum Kind {
     Text,
     Integer,

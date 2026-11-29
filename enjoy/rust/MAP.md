@@ -41,7 +41,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 | W2.2 settings-cache | userSettings, cacheObjects | partial: userSettings get/set/delete/clear. Left: cacheObjects, cloudflare_transcribe and azure_openai secrets (safeStorage), provider-selection planning for new databases |
 | W2.3 media-records | audios, videos, transcriptions, segments, waveforms | open |
 | W2.4 practice-records | recordings, pronunciationAssessments, speeches, notes | open |
-| W2.5 conversations | conversations, messages, chats, chatAgents, chatMembers, chatMessages | open |
+| W2.5 conversations | conversations, messages, chats, chatAgents, chatMembers, chatMessages | partial: conversations (26/26 replayed, incl. migrate-to-chat with raw SQL for the Chat rows) and messages (20/20). Left: chats, chatAgents, chatMembers, chatMessages namespaces; messages speeches (reads answer `speeches: []`, `messages-create-speech` is not_ported, destroying a message keeps its speeches), wait for W2.4 |
 | W2.6 documents-study | documents, localStudy | open |
 
 ### Wave 3: media tools

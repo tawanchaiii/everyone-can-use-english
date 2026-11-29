@@ -11,7 +11,7 @@ use turso::Connection;
     not(test),
     expect(
         dead_code,
-        reason = "Integer, Real and Bool columns arrive with the other data domains"
+        reason = "Integer and Real columns arrive with the other data domains"
     )
 )]
 pub enum Kind {

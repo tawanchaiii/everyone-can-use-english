@@ -30,7 +30,7 @@ const WAIT_MS = 60; // lets fire-and-forget model hooks (db-on-transaction) fini
 
 // Modules that drag in Electron or native binaries and that no handler under test needs.
 // shortcut: stubs export a no-op proxy per imported name; calling one at runtime returns undefined.
-const STUB_FILES = ["settings", "logger", "window", "downloader", "youtubedr", "echogarden", "azure-speech-sdk", "azure-provider-secret", "proxy-agent", "pronunciation/local-assessment", "speech/provider", "speech/azure-config", "db/handlers/local-study-handler", "learning/runtime", "learning/speech-configuration"].map((f) => path.join(root, "src/main", f));
+const STUB_FILES = ["settings", "logger", "window", "downloader", "youtubedr", "echogarden", "azure-speech-sdk", "azure-provider-secret", "proxy-agent", "pronunciation/local-assessment", "speech/provider", "speech/azure-config", "learning/runtime", "learning/speech-configuration"].map((f) => path.join(root, "src/main", f));
 const STUB_BARE = /^(electron|electron-log\/main|electron-settings|microsoft-cognitiveservices-speech-sdk|echogarden(\/.*)?)$/;
 
 const sourceFiles = [];

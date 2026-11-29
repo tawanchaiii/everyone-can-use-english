@@ -42,7 +42,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 | W2.3 media-records | audios, videos, transcriptions, segments, waveforms | open |
 | W2.4 practice-records | recordings, pronunciationAssessments, speeches, notes | open |
 | W2.5 conversations | conversations, messages, chats, chatAgents, chatMembers, chatMessages | partial: conversations (26/26 replayed, incl. migrate-to-chat with raw SQL for the Chat rows) and messages (20/20). Left: chats, chatAgents, chatMembers, chatMessages namespaces; messages speeches (reads answer `speeches: []`, `messages-create-speech` is not_ported, destroying a message keeps its speeches), wait for W2.4 |
-| W2.6 documents-study | documents, localStudy | partial (2026-11-29): documents ported (find-all, find-one, create, update, destroy, clean-up; replay 17/17). Left: http download in documents-create (not_ported), magic-byte file detection beyond zip/epub, localStudy |
+| W2.6 documents-study | documents, localStudy | done except the items left (2026-11-29): documents ported (find-all, find-one, create, update, destroy, clean-up; replay 17/17). localStudy ported (10 channels: stories, meanings, reviews; replay 132/132, profile scoping and retired-host sanitizing included; Rust reads the profile from the connection, as `localStudyHandler.connect` did). Left: http download in documents-create (not_ported), magic-byte file detection beyond zip/epub; `new Date()` spellings beyond RFC 3339, date-only and local date-time for review dueAt/dueBefore |
 
 ### Wave 3: media tools
 

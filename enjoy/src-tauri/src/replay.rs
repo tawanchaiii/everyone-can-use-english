@@ -22,7 +22,13 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 /// Namespaces whose Rust port is complete enough to replay. Add a namespace when its domain lands.
-const REPLAYED: &[&str] = &["userSettings", "documents", "conversations", "messages"];
+const REPLAYED: &[&str] = &[
+    "userSettings",
+    "documents",
+    "conversations",
+    "messages",
+    "localStudy",
+];
 
 fn cases_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../rust/app-cases/ipc")
@@ -237,6 +243,18 @@ fn outcome(result: &Result<Value, String>, events: Vec<Value>) -> Value {
     }
 }
 
+/// The recorder's `@sql` case: one statement straight on the database, no replacements, no result.
+async fn seed_sql(backend: &Backend, sql: &str) -> Result<Value, String> {
+    let connected = backend.connected().await?;
+    connected
+        .db
+        .conn()?
+        .execute(sql, ())
+        .await
+        .map_err(|error| error.to_string())?;
+    Ok(Value::Null)
+}
+
 async fn replay(namespace: &str) -> Vec<String> {
     let dir = cases_dir();
     let cases = read_jsonl(&dir.join(format!("{namespace}.cases.jsonl")));
@@ -275,9 +293,15 @@ async fn replay(namespace: &str) -> Vec<String> {
             Value::Array(args) => args,
             _ => Vec::new(),
         };
-        let result = dispatch_backend(&run.backend, channel, &args)
-            .await
-            .unwrap_or_else(|| Err(crate::ipc::not_ported(channel)));
+        let result = if channel == "@sql" {
+            seed_sql(&run.backend, args[0].as_str().unwrap()).await
+        } else {
+            dispatch_backend(&run.backend, channel, &args)
+                .await
+                .unwrap_or_else(|| Err(crate::ipc::not_ported(channel)))
+        };
+        // The recorder waits between cases, so rows ordered by `updatedAt` never tie on one millisecond.
+        tokio::time::sleep(std::time::Duration::from_millis(2)).await;
         let events = std::mem::take(&mut *run.events.lock().unwrap());
         if let Ok(value) = &result {
             run.results.insert(name.clone(), value.clone());

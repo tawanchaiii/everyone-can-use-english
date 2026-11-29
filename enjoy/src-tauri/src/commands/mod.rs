@@ -6,6 +6,7 @@ pub mod app_settings;
 pub mod conversations;
 pub mod db;
 pub mod documents;
+pub mod local_study;
 pub mod messages;
 pub mod system;
 pub mod user_settings;

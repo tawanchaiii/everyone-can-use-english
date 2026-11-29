@@ -22,7 +22,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 /// Namespaces whose Rust port is complete enough to replay. Add a namespace when its domain lands.
-const REPLAYED: &[&str] = &["userSettings", "documents"];
+const REPLAYED: &[&str] = &["userSettings", "documents", "conversations", "messages"];
 
 fn cases_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../rust/app-cases/ipc")
@@ -140,6 +140,28 @@ impl Normalizer {
         }
     }
 
+    /// `conversations://<uuid>` and the like: each UUID inside a longer string, numbered like a whole one.
+    fn embedded_uuids(&mut self, text: &str) -> String {
+        let mut out = String::new();
+        let mut rest = text;
+        while !rest.is_empty() {
+            match rest.get(..36).filter(|head| is_uuid(head)) {
+                Some(head) => {
+                    let next = self.uuids.len() + 1;
+                    let n = *self.uuids.entry(head.to_string()).or_insert(next);
+                    out.push_str(&format!("<uuid:{n}>"));
+                    rest = &rest[36..];
+                }
+                None => {
+                    let width = rest.chars().next().map_or(1, char::len_utf8);
+                    out.push_str(&rest[..width]);
+                    rest = &rest[width..];
+                }
+            }
+        }
+        out
+    }
+
     fn normalize(&mut self, value: &Value, key: Option<&str>) -> Value {
         match value {
             Value::String(text) => {
@@ -153,6 +175,9 @@ impl Normalizer {
                     )
                     .replace(&self.tmp, "$TMP")
                 };
+                if !is_uuid(&text) && text.len() > 36 {
+                    return Value::String(self.embedded_uuids(&text));
+                }
                 if is_uuid(&text) {
                     let next = self.uuids.len() + 1;
                     let n = *self.uuids.entry(text).or_insert(next);

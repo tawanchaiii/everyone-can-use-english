@@ -28,6 +28,7 @@ pub mod echogarden;
 pub mod ffmpeg;
 pub mod learning;
 pub mod learning_asr;
+pub mod local_ai_status;
 pub mod local_study;
 pub mod mdict;
 pub mod media_access;

@@ -93,6 +93,7 @@ pub async fn dispatch_backend(
         local_study,
         translation_engine,
         learning_asr,
+        local_ai_status,
         cloudflare_transcribe,
         recordings,
         pronunciation_assessments,

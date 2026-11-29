@@ -137,7 +137,14 @@ pub async fn translate(
         .json(&body)
         .send()
         .await
-        .map_err(|error| format!("Connection error: {error}"))?;
+        .map_err(|error| {
+            if http::is_connection_refused(&error) {
+                // A code the renderer turns into "start the server"; Electron showed the raw error.
+                "translation_engine_unavailable".to_string()
+            } else {
+                format!("Connection error: {error}")
+            }
+        })?;
     let status = response.status();
     let payload: Value = response.json().await.unwrap_or(Value::Null);
     if !status.is_success() {
@@ -285,6 +292,19 @@ mod tests {
             translate("Hi", "th", &engine).await.unwrap_err(),
             "AI returned an empty response"
         );
+    }
+
+    #[tokio::test]
+    async fn a_refused_connection_says_the_server_is_not_running() {
+        let port = crate::http::test_http::closed_port().await;
+        let error = translate(
+            "Hi",
+            "th-TH",
+            &engine(format!("http://127.0.0.1:{port}/v1")),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(error, "translation_engine_unavailable");
     }
 
     #[tokio::test]

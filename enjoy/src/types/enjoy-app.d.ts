@@ -1,3 +1,11 @@
+type LocalAiStatus = {
+  role: "translation" | "asr" | "tts";
+  baseUrl: string;
+  model: string;
+  state: "ready" | "not_running" | "not_ready";
+  reason: string | null;
+};
+
 type EnjoyAppType = {
   localStudy: import("./local-study-api").LocalStudyBridge;
   acp: import("./acp-api").AcpBridge;
@@ -335,6 +343,10 @@ type EnjoyAppType = {
   learningAsr: import("./learning-asr").LearningAsrBridge;
   translationEngine: {
     translate: (text: string, nativeLanguage: string, engine: unknown) => Promise<string>;
+  };
+  localAi: {
+    /** `deep` also sends one tiny real request to each server. */
+    status: (deep?: boolean) => Promise<LocalAiStatus[]>;
   };
   cloudflareTranscribe: import("./cloudflare-transcribe").CloudflareTranscribeBridge;
   ffmpeg: {

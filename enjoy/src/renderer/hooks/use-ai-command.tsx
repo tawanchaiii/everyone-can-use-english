@@ -3,6 +3,7 @@ import {
   AISettingsProviderContext,
 } from "@renderer/context";
 import { useContext } from "react";
+import { t } from "i18next";
 import {
   lookupCommand,
   extractStoryCommand,
@@ -136,7 +137,12 @@ export const useAiCommand = () => {
     const cached = await EnjoyApp.cacheObjects.get(resolvedCacheKey);
     if (typeof cached === "string" && cached) return cached;
     const translatedContent = engine.enabled
-      ? await EnjoyApp.translationEngine.translate(text, nativeLanguage, engine)
+      ? await EnjoyApp.translationEngine.translate(text, nativeLanguage, engine).catch((failure) => {
+          if (String(failure?.message ?? failure).includes("translation_engine_unavailable")) {
+            throw new Error(t("translationEngine.unavailable"));
+          }
+          throw failure;
+        })
       : await translateCommand(text, nativeLanguage, providerOptions(modelName));
     await EnjoyApp.cacheObjects.set(resolvedCacheKey, translatedContent);
 

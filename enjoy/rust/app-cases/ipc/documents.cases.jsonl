@@ -1,0 +1,17 @@
+{"name": "create", "channel": "documents-create", "args": [{"uri": "$TMP/fixtures/sample.txt", "title": "Sample", "config": {"layout": "vertical"}, "source": "test"}]}
+{"name": "create-same-file", "channel": "documents-create", "args": [{"uri": "$TMP/fixtures/sample.txt", "title": "Other title"}]}
+{"name": "create-missing-file", "channel": "documents-create", "args": [{"uri": "$TMP/fixtures/missing.txt"}]}
+{"name": "create-unsupported", "channel": "documents-create", "args": [{"uri": "$TMP/fixtures/unsupported.xyz"}]}
+{"name": "find-all", "channel": "documents-find-all", "args": [{}]}
+{"name": "find-all-query", "channel": "documents-find-all", "args": [{"query": "Sam"}]}
+{"name": "find-all-query-none", "channel": "documents-find-all", "args": [{"query": "zzz"}]}
+{"name": "find-all-where-limit-offset", "channel": "documents-find-all", "args": [{"where": {"source": "test"}, "limit": 1, "offset": 0}]}
+{"name": "find-one", "channel": "documents-find-one", "args": [{"id": "$result:create:id"}]}
+{"name": "find-one-missing", "channel": "documents-find-one", "args": [{"id": "00000000-0000-4000-8000-000000000000"}]}
+{"name": "update", "channel": "documents-update", "args": ["$result:create:id", {"title": "Renamed", "metadata": {"extension": "txt", "pages": 3}, "lastReadPosition": {"cfi": "abc"}, "lastReadAt": "2026-01-02T03:04:05.000Z", "config": {"autoTranslate": true}}]}
+{"name": "find-after-update", "channel": "documents-find-one", "args": [{"id": "$result:create:id"}]}
+{"name": "update-missing", "channel": "documents-update", "args": ["00000000-0000-4000-8000-000000000000", {"title": "x"}]}
+{"name": "clean-up", "channel": "documents-clean-up", "args": []}
+{"name": "destroy", "channel": "documents-destroy", "args": ["$result:create:id"]}
+{"name": "destroy-missing", "channel": "documents-destroy", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "find-all-after-destroy", "channel": "documents-find-all", "args": [{}]}

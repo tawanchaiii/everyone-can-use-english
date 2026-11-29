@@ -1,0 +1,27 @@
+{"name": "audio", "channel": "audios-create", "args": ["$TMP/fixtures/one-second.wav", {"name": "Tone", "compressing": false}]}
+{"name": "audio2", "channel": "audios-create", "args": ["$TMP/fixtures/two-seconds.wav", {"name": "Tone Two", "compressing": false}]}
+{"name": "transcription", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Audio", "targetId": "$result:audio:id"}]}
+{"name": "transcription-result", "channel": "transcriptions-update", "args": ["$result:transcription:id", {"result": {"originalText": "hi there", "timeline": [{"type": "sentence", "text": "hi", "startTime": 0, "endTime": 0.4, "timeline": []}, {"type": "sentence", "text": "there", "startTime": 0.4, "endTime": 0.9, "timeline": []}]}, "engine": "test", "model": "m1", "state": "finished", "language": "en"}]}
+{"name": "segment", "channel": "segments-create", "args": [{"targetId": "$result:audio:id", "targetType": "Audio", "segmentIndex": 0}]}
+{"name": "segment-1", "channel": "segments-create", "args": [{"targetId": "$result:audio:id", "targetType": "Audio", "segmentIndex": 1}]}
+{"name": "create", "channel": "notes-create", "args": [{"targetId": "$result:segment:id", "targetType": "Segment", "content": "first note", "parameters": {"tag": "a"}}]}
+{"name": "create-no-parameters", "channel": "notes-create", "args": [{"targetId": "$result:segment:id", "targetType": "Segment", "content": "second note"}]}
+{"name": "create-other-segment", "channel": "notes-create", "args": [{"targetId": "$result:segment-1:id", "targetType": "Segment", "content": "third note", "parameters": {"x": 1}}]}
+{"name": "create-bad-target", "channel": "notes-create", "args": [{"targetId": "$result:segment:id", "targetType": "Audio", "content": "x"}]}
+{"name": "create-missing-segment", "channel": "notes-create", "args": [{"targetId": "00000000-0000-4000-8000-000000000000", "targetType": "Segment", "content": "x"}]}
+{"name": "create-no-content", "channel": "notes-create", "args": [{"targetId": "$result:segment:id", "targetType": "Segment"}]}
+{"name": "find-all", "channel": "notes-find-all", "args": [{}]}
+{"name": "find-all-target", "channel": "notes-find-all", "args": [{"targetId": "$result:segment:id", "targetType": "Segment"}]}
+{"name": "find-all-limit-offset", "channel": "notes-find-all", "args": [{"limit": 1, "offset": 1}]}
+{"name": "find-all-target-id-only", "channel": "notes-find-all", "args": [{"targetId": "$result:segment:id"}]}
+{"name": "find", "channel": "notes-find", "args": ["$result:create:dataValues.id"]}
+{"name": "find-missing", "channel": "notes-find", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "update", "channel": "notes-update", "args": ["$result:create:dataValues.id", {"content": "first note edited", "parameters": {"tag": "b"}}]}
+{"name": "update-missing", "channel": "notes-update", "args": ["00000000-0000-4000-8000-000000000000", {"content": "x", "parameters": {}}]}
+{"name": "group-by-target", "channel": "notes-group-by-target", "args": [{}]}
+{"name": "group-by-target-limit", "channel": "notes-group-by-target", "args": [{"limit": 1, "offset": 0}]}
+{"name": "group-by-segment", "channel": "notes-group-by-segment", "args": ["$result:audio:id", "Audio"]}
+{"name": "group-by-segment-none", "channel": "notes-group-by-segment", "args": ["00000000-0000-4000-8000-000000000000", "Audio"]}
+{"name": "delete", "channel": "notes-delete", "args": ["$result:create:dataValues.id"]}
+{"name": "delete-missing", "channel": "notes-delete", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "find-all-after-delete", "channel": "notes-find-all", "args": [{}]}

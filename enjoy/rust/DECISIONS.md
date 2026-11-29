@@ -72,3 +72,9 @@ Status: accepted (2026-11-29)
 Context: `research/turso.md` section 1: opening a database read-write with turso converts it from rollback journal to WAL, one way. sqlite3 (and so the Electron app) still opens the converted file, but turso's COMPAT.md does not support another process writing the same file at the same time.
 Decision: The Tauri app takes a `VACUUM INTO` backup of each database before it first opens it read-write, next to the existing migration backups. The Electron and Tauri apps must not have the same profile open at once; the Tauri app refuses to connect while the Electron app holds the database.
 Consequences: Users switching between the two apps during the port close one before opening the other. Backups of a profile include the `-wal` and `-shm` files.
+
+## ADR-013: Migrations are not ported
+Status: accepted (2026-11-29)
+Context: The Electron app runs 21 Umzug migrations written against Sequelize's QueryInterface. Every database this fork has in use already carries all 21 in `SequelizeMeta`.
+Decision: The Rust app creates a new database from `src-tauri/src/db/schema.sql` (the final schema, dumped from a migrated database) and records all 21 names. An existing database with pending migrations is refused with a message to open it once in the Electron app.
+Consequences: A schema change after this point needs a Rust migration and a matching Electron migration until cut-over.

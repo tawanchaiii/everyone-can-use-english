@@ -1,0 +1,26 @@
+{"name": "create", "channel": "conversations-create", "args": [{"name": "Talk one", "engine": "openai", "configuration": {"type": "gpt", "model": "gpt-4o", "roleDefinition": "be kind"}}]}
+{"name": "create-two", "channel": "conversations-create", "args": [{"name": "Talk two", "engine": "openai", "configuration": {"type": "gpt", "model": "gpt-4o"}}]}
+{"name": "create-tts-no-engine", "channel": "conversations-create", "args": [{"name": "Voice", "engine": "openai", "configuration": {"type": "tts", "model": "tts-1", "tts": {"voice": "alloy", "language": "en"}}}]}
+{"name": "create-tts", "channel": "conversations-create", "args": [{"name": "Voice", "engine": "openai", "configuration": {"type": "tts", "model": "tts-1", "tts": {"engine": "openai", "model": "tts-1", "voice": "alloy", "language": "en"}}}]}
+{"name": "create-missing-name", "channel": "conversations-create", "args": [{"engine": "openai", "configuration": {"type": "gpt", "model": "x"}}]}
+{"name": "find-all-no-user-messages", "channel": "conversations-find-all", "args": [{}]}
+{"name": "message-1", "channel": "messages-create", "args": [{"conversationId": "$result:create:id", "role": "user", "content": "hello"}]}
+{"name": "message-2", "channel": "messages-create", "args": [{"conversationId": "$result:create-two:id", "role": "user", "content": "bonjour"}]}
+{"name": "find-all", "channel": "conversations-find-all", "args": [{}]}
+{"name": "find-all-limit-offset", "channel": "conversations-find-all", "args": [{"limit": 1, "offset": 1}]}
+{"name": "find-all-where-order", "channel": "conversations-find-all", "args": [{"where": {"engine": "openai"}, "order": [["name", "ASC"]]}]}
+{"name": "find-one", "channel": "conversations-find-one", "args": [{"name": "Talk one"}]}
+{"name": "find-one-missing", "channel": "conversations-find-one", "args": [{"name": "nope"}]}
+{"name": "find-one-by-id", "channel": "conversations-find-one", "args": [{"id": "$result:create-two:id"}]}
+{"name": "update", "channel": "conversations-update", "args": ["$result:create:id", {"name": "Talk one renamed", "configuration": {"temperature": 0.3}}]}
+{"name": "update-engine", "channel": "conversations-update", "args": ["$result:create:id", {"engine": "openai", "configuration": {"model": "gpt-4o-mini"}}]}
+{"name": "update-unsupported-engine", "channel": "conversations-update", "args": ["$result:create:id", {"engine": "nope-engine"}]}
+{"name": "update-empty-model", "channel": "conversations-update", "args": ["$result:create:id", {"configuration": {"model": " "}}]}
+{"name": "update-missing", "channel": "conversations-update", "args": ["00000000-0000-4000-8000-000000000000", {"name": "x"}]}
+{"name": "migrate", "channel": "conversations-migrate", "args": ["$result:create-two:id"]}
+{"name": "migrate-again", "channel": "conversations-migrate", "args": ["$result:create-two:id"]}
+{"name": "migrate-tts", "channel": "conversations-migrate", "args": ["$result:create-tts:id"]}
+{"name": "migrate-missing", "channel": "conversations-migrate", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "destroy", "channel": "conversations-destroy", "args": ["$result:create:id"]}
+{"name": "destroy-missing", "channel": "conversations-destroy", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "find-all-after-destroy", "channel": "conversations-find-all", "args": [{}]}

@@ -37,8 +37,8 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 
 | Unit | Covers | State |
 |---|---|---|
-| W2.1 db-core | turso connection, migrations table compatibility, db namespace | open |
-| W2.2 settings-cache | userSettings, cacheObjects | open |
+| W2.1 db-core | turso connection, migrations table compatibility, db namespace | partial (2026-11-29): Db open with pre-Turso backup, schema for new files, SequelizeMeta check, row/JSON mapping, db-connect/disconnect/backup/restore, lsof guard (ADR-012); runs on a copy of the real library. Left: learning runtime connection (W6.1) |
+| W2.2 settings-cache | userSettings, cacheObjects | partial: userSettings get/set/delete/clear. Left: cacheObjects, cloudflare_transcribe and azure_openai secrets (safeStorage), provider-selection planning for new databases |
 | W2.3 media-records | audios, videos, transcriptions, segments, waveforms | open |
 | W2.4 practice-records | recordings, pronunciationAssessments, speeches, notes | open |
 | W2.5 conversations | conversations, messages, chats, chatAgents, chatMembers, chatMessages | open |

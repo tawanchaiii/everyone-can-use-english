@@ -1,0 +1,11 @@
+{"name": "audio", "channel": "audios-create", "args": ["$TMP/fixtures/one-second.wav", {"name": "Tone", "compressing": false}]}
+{"name": "find-or-create-new", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Audio", "targetId": "$result:audio:id"}]}
+{"name": "find-or-create-existing", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Audio", "targetId": "$result:audio:id"}]}
+{"name": "find-or-create-bad-type", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Foo", "targetId": "00000000-0000-4000-8000-000000000000"}]}
+{"name": "find-or-create-missing-audio", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Audio", "targetId": "00000000-0000-4000-8000-000000000000"}]}
+{"name": "find-or-create-missing-video", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Video", "targetId": "00000000-0000-4000-8000-000000000000"}]}
+{"name": "update-full", "channel": "transcriptions-update", "args": ["$result:find-or-create-new:id", {"result": {"originalText": "hello world", "timeline": [{"type": "sentence", "text": "hello world", "startTime": 0, "endTime": 0.5, "timeline": []}]}, "engine": "test", "model": "m1", "state": "finished", "language": "en"}]}
+{"name": "find-or-create-after-update", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Audio", "targetId": "$result:audio:id"}]}
+{"name": "update-partial", "channel": "transcriptions-update", "args": ["$result:find-or-create-new:id", {"state": "processing"}]}
+{"name": "find-or-create-processing", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Audio", "targetId": "$result:audio:id"}]}
+{"name": "update-missing", "channel": "transcriptions-update", "args": ["00000000-0000-4000-8000-000000000000", {"state": "finished"}]}

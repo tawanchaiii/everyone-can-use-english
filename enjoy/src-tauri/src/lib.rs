@@ -3,13 +3,14 @@
 
 mod backend;
 mod commands;
+mod db;
 mod ipc;
 mod profile;
 mod settings;
 
 use backend::Backend;
 use settings::SettingsStore;
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -33,8 +34,15 @@ fn create_backend(app: &tauri::AppHandle) -> tauri::Result<Backend> {
         Some(dir) => dir.into(),
         None => app.path().data_dir()?.join("Enjoy"),
     };
-    Ok(Backend {
-        settings: SettingsStore::new(&settings_dir),
-        documents_dir: app.path().document_dir()?,
-    })
+    let emitter = app.clone();
+    let events = Box::new(move |channel: &str, args: Vec<serde_json::Value>| {
+        if let Err(error) = emitter.emit(channel, args) {
+            eprintln!("[ipc] failed to emit {channel}: {error}");
+        }
+    });
+    Ok(Backend::new(
+        SettingsStore::new(&settings_dir),
+        app.path().document_dir()?,
+        events,
+    ))
 }

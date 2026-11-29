@@ -1,20 +1,69 @@
 //! Shared backend state and the library paths of `src/main/settings.ts`.
 
+use crate::db::Db;
 use crate::profile::{self, LocalProfile};
 use crate::settings::SettingsStore;
 use serde_json::Value;
 use std::fs;
 use std::path::PathBuf;
+use std::sync::Arc;
+use tauri::async_runtime::{Mutex, RwLock};
 
 pub const LIBRARY_PATH_SUFFIX: &str = "EnjoyLibrary";
 pub const DATABASE_NAMES: [&str; 2] = ["enjoy_database.sqlite", "enjoy_database_dev.sqlite"];
 
+/// Sends `webContents.send(channel, ...args)` equivalents to the renderer.
+pub type EventSink = Box<dyn Fn(&str, Vec<Value>) + Send + Sync>;
+
 pub struct Backend {
     pub settings: SettingsStore,
     pub documents_dir: PathBuf,
+    #[expect(
+        dead_code,
+        reason = "models emit db-on-transaction once the media domains land (W2.3)"
+    )]
+    pub events: EventSink,
+    /// The open profile database; `None` until `db-connect`.
+    pub db: RwLock<Option<Arc<Connected>>>,
+    /// Serializes connect, disconnect and restore, like `serializeLifecycle` in `src/main/db`.
+    pub lifecycle: Mutex<()>,
+}
+
+pub struct Connected {
+    pub db: Db,
+    pub connection_id: String,
+    pub profile_id: String,
 }
 
 impl Backend {
+    pub fn new(settings: SettingsStore, documents_dir: PathBuf, events: EventSink) -> Self {
+        Self {
+            settings,
+            documents_dir,
+            events,
+            db: RwLock::new(None),
+            lifecycle: Mutex::new(()),
+        }
+    }
+
+    /// The open database, or the error a handler gives when there is none.
+    pub async fn connected(&self) -> Result<Arc<Connected>, String> {
+        self.db
+            .read()
+            .await
+            .clone()
+            .ok_or_else(|| "Database is not connected".to_string())
+    }
+
+    /// `settings.dbPath()`: the dev build uses its own file, as Electron's unpackaged app does.
+    pub fn db_path(&self) -> Result<Option<PathBuf>, String> {
+        let name = if cfg!(debug_assertions) {
+            DATABASE_NAMES[1]
+        } else {
+            DATABASE_NAMES[0]
+        };
+        Ok(self.user_data_path()?.map(|dir| dir.join(name)))
+    }
     /// The library folder, repaired the way Electron repairs it on every read.
     pub fn library_path(&self) -> Result<PathBuf, String> {
         match self.settings.get("library")? {
@@ -118,10 +167,11 @@ mod tests {
     use serde_json::json;
 
     fn backend(dir: &std::path::Path) -> Backend {
-        Backend {
-            settings: SettingsStore::new(&dir.join("userData")),
-            documents_dir: dir.join("Documents"),
-        }
+        Backend::new(
+            SettingsStore::new(&dir.join("userData")),
+            dir.join("Documents"),
+            Box::new(|_, _| {}),
+        )
     }
 
     #[test]

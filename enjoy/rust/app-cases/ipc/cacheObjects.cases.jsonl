@@ -1,0 +1,16 @@
+{"name": "get-missing", "channel": "cache-objects-get", "args": ["k1"]}
+{"name": "set-string", "channel": "cache-objects-set", "args": ["k1", "hello"]}
+{"name": "get-string", "channel": "cache-objects-get", "args": ["k1"]}
+{"name": "set-object", "channel": "cache-objects-set", "args": ["k2", {"a": 1, "b": [1, 2]}, 3600]}
+{"name": "get-object", "channel": "cache-objects-get", "args": ["k2"]}
+{"name": "overwrite", "channel": "cache-objects-set", "args": ["k1", "world", 60]}
+{"name": "get-overwritten", "channel": "cache-objects-get", "args": ["k1"]}
+{"name": "set-json-looking-string", "channel": "cache-objects-set", "args": ["k3", "[1,2,3]"]}
+{"name": "get-json-looking-string", "channel": "cache-objects-get", "args": ["k3"]}
+{"name": "set-null-value", "channel": "cache-objects-set", "args": ["k4", null]}
+{"name": "delete", "channel": "cache-objects-delete", "args": ["k1"]}
+{"name": "get-deleted", "channel": "cache-objects-get", "args": ["k1"]}
+{"name": "delete-missing", "channel": "cache-objects-delete", "args": ["nope"]}
+{"name": "write-file", "channel": "cache-objects-write-file", "args": ["hello.bin", {"$base64": "aGVsbG8="}]}
+{"name": "clear", "channel": "cache-objects-clear", "args": []}
+{"name": "get-after-clear", "channel": "cache-objects-get", "args": ["k2"]}

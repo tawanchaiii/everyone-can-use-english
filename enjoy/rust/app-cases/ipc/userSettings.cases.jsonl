@@ -1,0 +1,17 @@
+{"name": "get-missing", "channel": "user-settings-get", "args": ["language"]}
+{"name": "set-string", "channel": "user-settings-set", "args": ["language", "en"]}
+{"name": "get-string", "channel": "user-settings-get", "args": ["language"]}
+{"name": "set-object", "channel": "user-settings-set", "args": ["hotkeys", {"play": "Space", "record": "R"}]}
+{"name": "get-object", "channel": "user-settings-get", "args": ["hotkeys"]}
+{"name": "set-existing", "channel": "user-settings-set", "args": ["language", "th"]}
+{"name": "get-updated", "channel": "user-settings-get", "args": ["language"]}
+{"name": "set-json-string", "channel": "user-settings-set", "args": ["vocabulary", "{\"a\":1}"]}
+{"name": "get-json-string", "channel": "user-settings-get", "args": ["vocabulary"]}
+{"name": "get-protected", "channel": "user-settings-get", "args": ["cloudflare_transcribe"]}
+{"name": "set-protected-error", "channel": "user-settings-set", "args": ["cloudflare_transcribe", {"baseUrl": "https://x.invalid"}]}
+{"name": "delete", "channel": "user-settings-delete", "args": ["hotkeys"]}
+{"name": "get-deleted", "channel": "user-settings-get", "args": ["hotkeys"]}
+{"name": "delete-missing", "channel": "user-settings-delete", "args": ["never-set"]}
+{"name": "set-null-error", "channel": "user-settings-set", "args": ["recorder", null]}
+{"name": "clear", "channel": "user-settings-clear", "args": []}
+{"name": "get-after-clear", "channel": "user-settings-get", "args": ["language"]}

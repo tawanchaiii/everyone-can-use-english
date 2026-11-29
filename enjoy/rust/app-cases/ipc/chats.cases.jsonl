@@ -1,0 +1,29 @@
+{"name": "agent-a", "channel": "chat-agents-create", "args": [{"name": "Alice", "type": "GPT", "description": "Alice agent", "language": "en", "config": {"prompt": "You are Alice"}}]}
+{"name": "agent-b", "channel": "chat-agents-create", "args": [{"name": "Bob", "type": "GPT", "description": "Bob agent", "language": "en", "config": {"prompt": "You are Bob"}}]}
+{"name": "agent-tts", "channel": "chat-agents-create", "args": [{"name": "Voice", "type": "TTS", "description": "Voice agent", "language": "en", "config": {"tts": {"engine": "openai", "voice": "alloy"}}}]}
+{"name": "create-conversation", "channel": "chats-create", "args": [{"name": "One on one", "config": {"sttEngine": "local"}, "members": [{"userId": "$result:agent-a:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "create-group", "channel": "chats-create", "args": [{"name": "Group", "config": {"sttEngine": "local"}, "members": [{"userId": "$result:agent-a:id", "userType": "ChatAgent", "config": {}}, {"userId": "$result:agent-b:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "create-tts", "channel": "chats-create", "args": [{"name": "Speaker", "config": {"sttEngine": "local"}, "members": [{"userId": "$result:agent-tts:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "create-default-stt", "channel": "chats-create", "args": [{"name": "Default stt", "config": {}, "members": [{"userId": "$result:agent-b:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "set-stt-setting", "channel": "user-settings-set", "args": ["stt_engine", "openai"]}
+{"name": "create-stt-from-setting", "channel": "chats-create", "args": [{"name": "Stt from setting", "config": {}, "members": [{"userId": "$result:agent-b:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "create-no-config", "channel": "chats-create", "args": [{"name": "No config", "members": [{"userId": "$result:agent-a:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "create-no-members", "channel": "chats-create", "args": [{"name": "Empty", "config": {}, "members": []}]}
+{"name": "create-unknown-member", "channel": "chats-create", "args": [{"name": "Ghost", "config": {}, "members": [{"userId": "00000000-0000-4000-8000-000000000000", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "create-mixed-members", "channel": "chats-create", "args": [{"name": "Mixed", "config": {}, "members": [{"userId": "$result:agent-a:id", "userType": "ChatAgent", "config": {}}, {"userId": "$result:agent-tts:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "create-two-tts-agents-error", "channel": "chats-create", "args": [{"name": "Dup", "config": {}, "members": [{"userId": "$result:agent-tts:id", "userType": "ChatAgent", "config": {}}, {"userId": "$result:agent-tts:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "create-no-name", "channel": "chats-create", "args": [{"config": {"sttEngine": "local"}, "members": [{"userId": "$result:agent-a:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "find-all", "channel": "chats-find-all", "args": [{}]}
+{"name": "find-all-query", "channel": "chats-find-all", "args": [{"query": "roup"}]}
+{"name": "find-all-agent", "channel": "chats-find-all", "args": [{"chatAgentId": "$result:agent-b:id"}]}
+{"name": "find-all-limit-offset", "channel": "chats-find-all", "args": [{"limit": 2, "offset": 1, "order": [["name", "ASC"]]}]}
+{"name": "find-all-where", "channel": "chats-find-all", "args": [{"where": {"type": "TTS"}}]}
+{"name": "find-one", "channel": "chats-find-one", "args": [{"where": {"id": "$result:create-group:id"}}]}
+{"name": "find-one-not", "channel": "chats-find-one", "args": [{"where": {"type": "CONVERSATION"}, "not": {"name": "One on one"}}]}
+{"name": "find-one-missing", "channel": "chats-find-one", "args": [{"where": {"id": "00000000-0000-4000-8000-000000000000"}}]}
+{"name": "update", "channel": "chats-update", "args": ["$result:create-group:id", {"name": "Group renamed", "config": {"sttEngine": "local", "extra": true}}]}
+{"name": "update-missing", "channel": "chats-update", "args": ["00000000-0000-4000-8000-000000000000", {"name": "x", "config": {}}]}
+{"name": "update-no-name", "channel": "chats-update", "args": ["$result:create-group:id", {"config": {"sttEngine": "local"}}]}
+{"name": "destroy", "channel": "chats-destroy", "args": ["$result:create-tts:id"]}
+{"name": "destroy-missing", "channel": "chats-destroy", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "find-all-after-destroy", "channel": "chats-find-all", "args": [{"order": [["name", "ASC"]]}]}

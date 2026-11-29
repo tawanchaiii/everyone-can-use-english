@@ -1,0 +1,18 @@
+{"name": "create", "channel": "chat-agents-create", "args": [{"name": "Alice", "type": "GPT", "description": "Alice agent", "language": "en", "config": {"prompt": "You are Alice"}}]}
+{"name": "create-with-avatar", "channel": "chat-agents-create", "args": [{"name": "Bob", "type": "GPT", "description": "Bob agent", "language": "en", "config": {"prompt": "You are Bob"}, "avatarUrl": "https://example.invalid/bob.png"}]}
+{"name": "create-tts", "channel": "chat-agents-create", "args": [{"name": "Voice", "type": "TTS", "description": "Voice agent", "language": "en", "config": {"tts": {"engine": "openai", "voice": "alloy"}}}]}
+{"name": "create-no-name", "channel": "chat-agents-create", "args": [{"type": "GPT", "config": {}}]}
+{"name": "find-all", "channel": "chat-agents-find-all", "args": [{}]}
+{"name": "find-all-query", "channel": "chat-agents-find-all", "args": [{"query": "li"}]}
+{"name": "find-all-where-limit-offset", "channel": "chat-agents-find-all", "args": [{"where": {"type": "GPT"}, "order": [["name", "ASC"]], "limit": 1, "offset": 1}]}
+{"name": "find-one", "channel": "chat-agents-find-one", "args": [{"where": {"name": "Bob"}}]}
+{"name": "find-one-missing", "channel": "chat-agents-find-one", "args": [{"where": {"name": "nobody"}}]}
+{"name": "update", "channel": "chat-agents-update", "args": ["$result:create:id", {"name": "Alice 2", "description": "renamed", "language": "fr", "config": {"prompt": "new"}}]}
+{"name": "update-missing", "channel": "chat-agents-update", "args": ["00000000-0000-4000-8000-000000000000", {"name": "x"}]}
+{"name": "chat", "channel": "chats-create", "args": [{"name": "With Bob", "config": {"sttEngine": "local"}, "members": [{"userId": "$result:create-with-avatar:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "chat-shared", "channel": "chats-create", "args": [{"name": "Both", "config": {"sttEngine": "local"}, "members": [{"userId": "$result:create:id", "userType": "ChatAgent", "config": {}}, {"userId": "$result:create-with-avatar:id", "userType": "ChatAgent", "config": {}}]}]}
+{"name": "destroy-sole-member-agent", "channel": "chat-agents-destroy", "args": ["$result:create-with-avatar:id"]}
+{"name": "chats-after-agent-destroy", "channel": "chats-find-all", "args": [{}]}
+{"name": "destroy-missing", "channel": "chat-agents-destroy", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "destroy-other", "channel": "chat-agents-destroy", "args": ["$result:create-tts:id"]}
+{"name": "find-all-after-destroy", "channel": "chat-agents-find-all", "args": [{}]}

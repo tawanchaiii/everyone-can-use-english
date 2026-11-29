@@ -13,14 +13,22 @@ pub type IpcResult = Result<Value, String>;
 
 #[tauri::command]
 pub async fn ipc_invoke(app: AppHandle, channel: String, args: Vec<Value>) -> IpcResult {
-    dispatch(&app, &channel, &args)
+    dispatch(&app, &channel, &args).await
 }
 
-fn dispatch(app: &AppHandle, channel: &str, args: &[Value]) -> IpcResult {
+async fn dispatch(app: &AppHandle, channel: &str, args: &[Value]) -> IpcResult {
     let backend = app.state::<Backend>();
-    let handled = commands::app::handle(app, channel, args)
+    if let Some(result) = commands::app::handle(app, channel, args)
         .or_else(|| commands::app_settings::handle(&backend, channel, args))
-        .or_else(|| commands::system::handle(&backend, channel, args));
+        .or_else(|| commands::system::handle(&backend, channel, args))
+    {
+        return result;
+    }
+    let handled = match channel.split('-').next() {
+        Some("db") => commands::db::handle(&backend, channel, args).await,
+        Some("user") => commands::user_settings::handle(&backend, channel, args).await,
+        _ => None,
+    };
     handled.unwrap_or_else(|| {
         if cfg!(debug_assertions) {
             // The list of channels the renderer still needs, in call order, while porting.

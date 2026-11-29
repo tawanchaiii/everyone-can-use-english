@@ -1,0 +1,20 @@
+{"name": "conversation", "channel": "conversations-create", "args": [{"name": "Chatty", "engine": "openai", "configuration": {"type": "gpt", "model": "gpt-4o"}}]}
+{"name": "create-user", "channel": "messages-create", "args": [{"conversationId": "$result:conversation:id", "role": "user", "content": "first"}]}
+{"name": "create-assistant", "channel": "messages-create", "args": [{"conversationId": "$result:conversation:id", "role": "assistant", "content": "second"}]}
+{"name": "create-bad-role", "channel": "messages-create", "args": [{"conversationId": "$result:conversation:id", "role": "robot", "content": "x"}]}
+{"name": "create-no-content", "channel": "messages-create", "args": [{"conversationId": "$result:conversation:id", "role": "user"}]}
+{"name": "create-in-batch", "channel": "messages-create-in-batch", "args": [[{"conversationId": "$result:conversation:id", "role": "user", "content": "batch one"}, {"conversationId": "$result:conversation:id", "role": "assistant", "content": "batch two"}]]}
+{"name": "create-in-batch-bad", "channel": "messages-create-in-batch", "args": [[{"conversationId": "$result:conversation:id", "role": "user", "content": "ok before failure"}, {"conversationId": "$result:conversation:id", "role": "robot", "content": "bad"}]]}
+{"name": "find-all", "channel": "messages-find-all", "args": [{"where": {"conversationId": "$result:conversation:id"}}]}
+{"name": "find-all-order-limit-offset", "channel": "messages-find-all", "args": [{"where": {"conversationId": "$result:conversation:id"}, "order": [["content", "ASC"]], "limit": 2, "offset": 1}]}
+{"name": "find-all-by-role", "channel": "messages-find-all", "args": [{"where": {"role": "assistant"}}]}
+{"name": "find-one", "channel": "messages-find-one", "args": [{"id": "$result:create-user:id"}]}
+{"name": "find-one-by-content", "channel": "messages-find-one", "args": [{"content": "second"}]}
+{"name": "find-one-missing", "channel": "messages-find-one", "args": [{"id": "00000000-0000-4000-8000-000000000000"}]}
+{"name": "update", "channel": "messages-update", "args": ["$result:create-user:id", {"content": "first edited"}]}
+{"name": "find-after-update", "channel": "messages-find-one", "args": [{"id": "$result:create-user:id"}]}
+{"name": "update-missing", "channel": "messages-update", "args": ["00000000-0000-4000-8000-000000000000", {"content": "x"}]}
+{"name": "create-speech-missing", "channel": "messages-create-speech", "args": ["00000000-0000-4000-8000-000000000000", {}]}
+{"name": "destroy", "channel": "messages-destroy", "args": ["$result:create-assistant:id"]}
+{"name": "destroy-missing", "channel": "messages-destroy", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "find-all-after-destroy", "channel": "messages-find-all", "args": [{"where": {"conversationId": "$result:conversation:id"}}]}

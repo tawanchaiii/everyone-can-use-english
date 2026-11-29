@@ -1,0 +1,16 @@
+{"name": "audio", "channel": "audios-create", "args": ["$TMP/fixtures/one-second.wav", {"name": "Tone", "compressing": false}]}
+{"name": "audio2", "channel": "audios-create", "args": ["$TMP/fixtures/two-seconds.wav", {"name": "Tone Two", "compressing": false}]}
+{"name": "transcription", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Audio", "targetId": "$result:audio:id"}]}
+{"name": "transcription-result", "channel": "transcriptions-update", "args": ["$result:transcription:id", {"result": {"originalText": "hi there", "timeline": [{"type": "sentence", "text": "hi", "startTime": 0, "endTime": 0.4, "timeline": []}, {"type": "sentence", "text": "there", "startTime": 0.4, "endTime": 0.9, "timeline": []}]}, "engine": "test", "model": "m1", "state": "finished", "language": "en"}]}
+{"name": "create-0", "channel": "segments-create", "args": [{"targetId": "$result:audio:id", "targetType": "Audio", "segmentIndex": 0}]}
+{"name": "create-1", "channel": "segments-create", "args": [{"targetId": "$result:audio:id", "targetType": "Audio", "segmentIndex": 1}]}
+{"name": "create-duplicate-md5", "channel": "segments-create", "args": [{"targetId": "$result:audio:id", "targetType": "Audio", "segmentIndex": 0}]}
+{"name": "create-no-caption", "channel": "segments-create", "args": [{"targetId": "$result:audio:id", "targetType": "Audio", "segmentIndex": 9}]}
+{"name": "create-bad-type", "channel": "segments-create", "args": [{"targetId": "$result:audio:id", "targetType": "Foo", "segmentIndex": 0}]}
+{"name": "create-no-transcription", "channel": "segments-create", "args": [{"targetId": "$result:audio2:id", "targetType": "Audio", "segmentIndex": 0}]}
+{"name": "create-missing-audio", "channel": "segments-create", "args": [{"targetId": "00000000-0000-4000-8000-000000000000", "targetType": "Audio", "segmentIndex": 0}]}
+{"name": "find", "channel": "segments-find", "args": ["$result:create-0:id"]}
+{"name": "find-missing", "channel": "segments-find", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "find-all", "channel": "segments-find-all", "args": [{"targetId": "$result:audio:id", "targetType": "Audio", "segmentIndex": 0}]}
+{"name": "find-all-index-1", "channel": "segments-find-all", "args": [{"targetId": "$result:audio:id", "targetType": "Audio", "segmentIndex": 1}]}
+{"name": "find-all-none", "channel": "segments-find-all", "args": [{"targetId": "$result:audio:id", "targetType": "Audio", "segmentIndex": 7}]}

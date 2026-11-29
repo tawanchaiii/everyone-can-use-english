@@ -1,0 +1,17 @@
+{"name":"get-missing","channel":"user-settings-get","args":["language"],"ok":true,"result":null,"events":[]}
+{"name":"set-string","channel":"user-settings-set","args":["language","en"],"ok":true,"result":null,"events":[]}
+{"name":"get-string","channel":"user-settings-get","args":["language"],"ok":true,"result":"en","events":[]}
+{"name":"set-object","channel":"user-settings-set","args":["hotkeys",{"play":"Space","record":"R"}],"ok":true,"result":null,"events":[]}
+{"name":"get-object","channel":"user-settings-get","args":["hotkeys"],"ok":true,"result":{"play":"Space","record":"R"},"events":[]}
+{"name":"set-existing","channel":"user-settings-set","args":["language","th"],"ok":true,"result":null,"events":[]}
+{"name":"get-updated","channel":"user-settings-get","args":["language"],"ok":true,"result":"th","events":[]}
+{"name":"set-json-string","channel":"user-settings-set","args":["vocabulary","{\"a\":1}"],"ok":true,"result":null,"events":[]}
+{"name":"get-json-string","channel":"user-settings-get","args":["vocabulary"],"ok":true,"result":{"a":1},"events":[]}
+{"name":"get-protected","channel":"user-settings-get","args":["cloudflare_transcribe"],"ok":true,"result":{"baseUrl":"","configured":false},"events":[]}
+{"name":"set-protected-error","channel":"user-settings-set","args":["cloudflare_transcribe",{"baseUrl":"https://x.invalid"}],"ok":false,"error":"protected_user_setting","events":[]}
+{"name":"delete","channel":"user-settings-delete","args":["hotkeys"],"ok":true,"result":null,"events":[]}
+{"name":"get-deleted","channel":"user-settings-get","args":["hotkeys"],"ok":true,"result":null,"events":[]}
+{"name":"delete-missing","channel":"user-settings-delete","args":["never-set"],"ok":true,"result":null,"events":[]}
+{"name":"set-null-error","channel":"user-settings-set","args":["recorder",null],"ok":true,"result":null,"events":[]}
+{"name":"clear","channel":"user-settings-clear","args":[],"ok":true,"result":null,"events":[]}
+{"name":"get-after-clear","channel":"user-settings-get","args":["language"],"ok":true,"result":null,"events":[]}

@@ -57,10 +57,11 @@ mod tests {
     #[test]
     fn proxy_defaults_and_disables_without_url() {
         let dir = tempfile::tempdir().unwrap();
-        let backend = Backend {
-            settings: SettingsStore::new(dir.path()),
-            documents_dir: dir.path().into(),
-        };
+        let backend = Backend::new(
+            SettingsStore::new(dir.path()),
+            dir.path().into(),
+            Box::new(|_, _| {}),
+        );
         assert_eq!(
             proxy_get(&backend).unwrap(),
             value!({"enabled": false, "url": ""})

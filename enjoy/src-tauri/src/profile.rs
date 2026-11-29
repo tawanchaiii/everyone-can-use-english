@@ -146,7 +146,7 @@ fn unique_backup_path(candidate: PathBuf) -> PathBuf {
     destination
 }
 
-fn now_millis() -> String {
+pub fn now_millis() -> String {
     let millis = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_millis());

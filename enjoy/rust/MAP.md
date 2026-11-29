@@ -81,7 +81,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 
 | Unit | Covers | State |
 |---|---|---|
-| W7.1 cutover | delete Electron, forge, `src/main`, preload; packaging for macOS arm64; e2e on Tauri | open |
+| W7.1 cutover | delete Electron, forge, `src/main`, preload; packaging for macOS arm64; e2e on Tauri | partial (2026-11-29): release sidecars for ffmpeg, ffprobe, youtubedr (`yarn tauri:build`, tauri.bundle.conf.json). Left: eSpeak-ng shipping (W5.1 ADR), a release build run on a library copy, the updater (no feed today, like Electron), e2e strategy (tauri-driver has no macOS driver), making Tauri the default `start`/`make`, then deleting Electron only after the user agrees (`src/preload.ts` stays: the Tauri bridge is built from it) |
 
 ## Out of scope
 
@@ -89,4 +89,5 @@ whisper.cpp, Azure Speech SDK, en-vi/vi-en dictionaries, bundled Codex/Claude bi
 
 ## Open questions
 
-- None for the user yet. Research files may raise some.
+- ACP agents in the UI: the renderer offers only codex and claude (`src/types/acp-api.ts`), which now need an installed ACP adapter (`codex-acp`, `claude-agent-acp`, or `npx`) since ADR-004 dropped the bundled ones. The user's working agent is opencode, which Rust supports (`acp/agents.rs`). Adding it to the renderer is a feature change across about 8 files: the user decides.
+- print-as-pdf: Tauri has no paginated printToPDF; WKWebView createPDF gives one long page.

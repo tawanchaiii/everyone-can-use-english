@@ -81,7 +81,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 
 | Unit | Covers | State |
 |---|---|---|
-| W7.1 cutover | delete Electron, forge, `src/main`, preload; packaging for macOS arm64; e2e on Tauri | partial (2026-11-29): release sidecars for ffmpeg, ffprobe (`yarn tauri:build`, tauri.bundle.conf.json). Left: eSpeak-ng shipping (W5.1 ADR), a release build run on a library copy, the updater (no feed today, like Electron), e2e strategy (tauri-driver has no macOS driver), making Tauri the default `start`/`make`, then deleting Electron only after the user agrees (`src/preload.ts` stays: the Tauri bridge is built from it) |
+| W7.1 cutover | delete Electron, forge, `src/main`, preload; packaging for macOS arm64; e2e on Tauri | partial (2026-11-30): `yarn tauri:build` produces Enjoy.app (163 MiB: 76 MiB app, ffmpeg and ffprobe sidecars; the Electron build shipped about 1.4 GB of payload per the assessment). The release app opened a copy of the real library and rendered the home page with media, covers and the Thai font. A debug smoke run (`ENJOY_SMOKE_ROUTES`) covers 13 routes with no errors. Left: eSpeak-ng and yt-dlp shipping (ADR-017, ADR-020: dev uses Homebrew/system installs), code signing and notarization, the updater (no feed, like Electron), print-as-pdf, making Tauri the default `start`/`make`, then deleting Electron only after the user agrees (`src/preload.ts` stays: the Tauri bridge is built from it) |
 
 ## Out of scope
 

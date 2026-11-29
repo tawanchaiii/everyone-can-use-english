@@ -55,6 +55,17 @@ impl Backend {
             .ok_or_else(|| "Database is not connected".to_string())
     }
 
+    /// `mainWindow.win.webContents.send("db-on-transaction", ...)`, the model hooks' notification.
+    #[expect(dead_code, reason = "first callers arrive with the W2.3 domains")]
+    pub fn notify(&self, model: &str, id: &Value, action: &str, record: Value) {
+        (self.events)(
+            "db-on-transaction",
+            vec![
+                serde_json::json!({ "model": model, "id": id, "action": action, "record": record }),
+            ],
+        );
+    }
+
     /// `settings.dbPath()`: the dev build uses its own file, as Electron's unpackaged app does.
     pub fn db_path(&self) -> Result<Option<PathBuf>, String> {
         let name = if cfg!(debug_assertions) {

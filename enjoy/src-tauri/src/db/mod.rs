@@ -1,6 +1,7 @@
 //! The profile database through Turso (ADR-006): open, back up, check migrations,
 //! and map rows to the JSON the Sequelize models handed to the renderer.
 
+pub mod query;
 pub mod rows;
 
 use std::fs;

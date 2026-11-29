@@ -1,6 +1,9 @@
 //! Main-process translations (`src/main/i18n.ts`): the same `src/i18n/*.json`
 //! files, i18next dot keys, `{{name}}` interpolation without escaping, English fallback.
-#![expect(dead_code, reason = "t() gets its first callers with the media domains (W2.3)")]
+#![expect(
+    dead_code,
+    reason = "t() gets its first callers with the media domains (W2.3)"
+)]
 
 use serde_json::Value;
 use std::sync::{LazyLock, RwLock};

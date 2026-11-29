@@ -17,13 +17,21 @@ pub const DATABASE_NAMES: [&str; 2] = ["enjoy_database.sqlite", "enjoy_database_
 pub type EventSink = Arc<dyn Fn(&str, Vec<Value>) + Send + Sync>;
 pub type EventFn = Box<dyn Fn(&str, Vec<Value>) + Send + Sync>;
 
+/// An [`EventSink`] that background work can hold on to.
+pub type SharedEventSink = Arc<dyn Fn(&str, Vec<Value>) + Send + Sync>;
+
 /// A model hook event held back: `(model, id, action, record)`.
 pub type LateEvent = (&'static str, Value, &'static str, Value);
 
 pub struct Backend {
     pub settings: SettingsStore,
     pub documents_dir: PathBuf,
-    pub events: EventSink,
+    /// Shared so background work (the decompress tasks) can keep emitting after the call returns.
+    pub events: SharedEventSink,
+    /// Zip extractions in flight (`src/main/decompresser.ts`).
+    pub decompress: crate::commands::decompress::Tasks,
+    /// Parsed MDX/MDD files, so a lookup does not parse the whole index again.
+    pub mdict_readers: crate::commands::mdict::Readers,
     /// `db-on-transaction` events Electron delivers after the call that caused them
     /// returned; the chat namespaces send them with their next call (see `commands/chat_common.rs`).
     pub late_events: std::sync::Mutex<Vec<LateEvent>>,
@@ -53,6 +61,8 @@ impl Backend {
             settings,
             documents_dir,
             events: events.into(),
+            decompress: Default::default(),
+            mdict_readers: Default::default(),
             late_events: std::sync::Mutex::new(Vec::new()),
             db: RwLock::new(None),
             lifecycle: Mutex::new(()),

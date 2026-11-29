@@ -8,6 +8,7 @@ mod db;
 mod http;
 mod i18n;
 mod ipc;
+mod mdict;
 pub mod media;
 mod network_policy;
 mod profile;

@@ -14,14 +14,7 @@ app-reset-settings
 app-settings-set-library
 audible-provider-bestsellers
 audible-provider-categories
-bilingual-lookup
-decompress-tasks
 dialog-show-message-box
-dict-import
-dict-list
-dict-lookup
-dict-read-file
-dict-remove
 download-cancel
 download-cancel-all
 download-dashboard
@@ -39,10 +32,6 @@ echogarden-transcode
 echogarden-word-to-sentence-timeline
 learning-context
 learning-request
-mdict-import
-mdict-lookup
-mdict-read-file
-mdict-remove
 print-as-pdf
 system-preferences-media-access
 system-proxy-refresh

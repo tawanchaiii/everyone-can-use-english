@@ -155,3 +155,6 @@ __pycache__/
 
 # code-modernization symlink to the app under analysis
 legacy/
+
+# Test fixtures for the Rust port are small and committed on purpose.
+!enjoy/rust/app-cases/**/*.sqlite

@@ -87,6 +87,18 @@ pub async fn dispatch_backend(
         pronunciation_assessments,
         speeches,
     );
+    if let Some(result) = commands::dict::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::mdict::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::decompress::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::bilingual::handle(backend, channel, args).await {
+        return Some(result);
+    }
     None
 }
 

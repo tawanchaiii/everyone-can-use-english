@@ -1,0 +1,68 @@
+# Decisions: Enjoy to Tauri and Rust
+
+Source of truth for the port. Numbered in order, never renumbered. A changed decision gets a new ADR that supersedes the old one.
+
+## ADR-001: Tauri 2 stable
+Status: accepted (2026-11-29)
+Context: crates.io on 2026-11-29 lists tauri 2.13.0 as the latest stable release and 3.0.0-alpha.6 as a pre-release. Rust 1.100.0 is installed.
+Decision: Use tauri 2.13 and the matching official plugins. Do not use 3.0 alphas.
+Consequences: Upgrading to Tauri 3 is a separate change after the port.
+
+## ADR-002: Rust backend, React frontend, same renderer contract
+Status: accepted (2026-11-29)
+Context: The user asked to move "everything" to Rust, "mainly Tauri". In Tauri the frontend is a webview, so the React renderer (292 UI files) stays TypeScript. The renderer reaches the backend only through `window.__ENJOY_APP__` (42 namespaces in `src/preload.ts`). The user requires the UI to stay the same.
+Decision: Rust replaces the Node main process (`src/main`, `src/main.ts`, `src/preload.ts`). A TypeScript bridge builds `window.__ENJOY_APP__` over Tauri `invoke` and events, with the same method names, arguments and results, so the renderer does not change.
+Consequences: Code under `src/renderer`, and the parts of `src/lib`, `src/commands` and `src/constants` the renderer uses, stay TypeScript. LLM calls the renderer makes itself (`src/lib/chat-model.ts`) stay in the renderer.
+
+## ADR-003: Feature by feature, no Node sidecar
+Status: accepted (2026-11-29)
+Context: User answer: "ทีละฟีเจอร์ ไม่มี Node". The Electron app on branch `feat/thai-localization` keeps working for daily use.
+Decision: The Tauri app gains IPC domains one at a time. A bridge method whose Rust command does not exist yet rejects with `not_ported:<namespace>.<method>`. No Node process runs beside Tauri. Electron and Tauri entry points share the renderer until cut-over.
+Consequences: The Tauri app is partly usable during the port. Cut-over deletes Electron, forge and the Node main process in one change.
+
+## ADR-004: Features dropped, not ported
+Status: accepted (2026-11-29)
+Context: User answer: "whisper.cpp, Azure Speech SDK, พจนานุกรม อังกฤษ-เวียดนาม, Codex/Claude ที่ฝังมาในแอป".
+Decision: Do not port whisper.cpp, the Azure Speech SDK providers (TTS, STT, pronunciation), the bundled en-vi/vi-en dictionaries, or the bundled Codex and Claude ACP agent binaries. Agent features stay and use agent CLIs installed on the machine.
+Consequences: Azure-only code paths answer as "not configured" in Rust. The bilingual lookup returns no entries, which Thai learners already get today.
+
+## ADR-005: Existing data keeps working
+Status: accepted (2026-11-29)
+Context: User answer: "ข้อมูลเดิมใช้ต่อได้". Data lives in the Electron userData folder (`settings.json`) and the library folder (`~/Documents/EnjoyLibrary/<user>/`: SQLite databases, media, recordings).
+Decision: The Rust app reads and writes the same files in the same formats and folders: `settings.json` keys, SQLite schemas, file names, and `enjoy://` URLs stored in rows.
+Consequences: No import step. Schema changes keep going through migrations both apps understand until cut-over.
+
+## ADR-006: Turso for SQLite
+Status: proposed (2026-11-29), pending `research/turso.md`
+Context: User request: "sqlite ก็ขอให้ใช้ https://github.com/tursodatabase/turso นะ". crates.io lists turso 0.8.4 stable. ADR-005 requires opening the existing database files.
+Decision: Use the `turso` crate as the database layer, provided it opens the existing files and supports the SQL the app uses.
+Consequences: If research finds a blocking gap, a new ADR records the workaround or the fallback, and the user decides.
+
+## ADR-007: Same behavior first, then bug fixes in their own commits
+Status: accepted (2026-11-29)
+Context: User answers: "พฤติกรรมเหมือนเดิมทุกจุด" and "แก้บั๊กที่รู้แล้วไปพร้อมกัน".
+Decision: Port each unit with its current behavior, bugs included. Fix each known bug in a separate commit after the unit passes its checks, and list the changed cases in that unit's `known-diffs.jsonl` where a recording exists.
+Consequences: Known bugs to fix after their unit lands: re-creating a recording identical to a deleted one fails; a full reload sometimes lands on the profile chooser.
+
+## ADR-008: macOS Apple Silicon first
+Status: accepted (2026-11-29)
+Context: User answer: "macOS Apple Silicon ก่อน".
+Decision: Build, test and package for `aarch64-apple-darwin` only. Keep code portable, but do not test other targets yet.
+Consequences: Windows and Linux packaging is a later change.
+
+## ADR-009: Layout
+Status: accepted (2026-11-29)
+Decision: The Tauri app crate lives in `enjoy/src-tauri` (Tauri convention) and reuses the Vite renderer. Port documents (`MAP.md`, `DECISIONS.md`, `GLOSSARY.md`, `HANDOFF.md`, `RULES.md`, `research/`) live in `enjoy/rust/`. rust-anything unit crates, when a unit is a pure function worth recording, live in `enjoy/rust/<unit>`.
+Consequences: `enjoy/package.json` gains `tauri:dev` and `tauri:build` scripts beside the Electron ones until cut-over.
+
+## ADR-010: Checkpoints
+Status: accepted (2026-11-29)
+Context: The user expects the port to run to completion with little supervision.
+Decision: Work continues unit by unit without waiting for approval. Each unit ends in one commit with its checks passing. A short report goes to the user at the end of each wave. Work pauses only for irreversible actions or decisions that belong to the user.
+Consequences: `MAP.md` and `HANDOFF.md` are updated at each wave so a fresh session can continue.
+
+## ADR-011: How a domain proves it works
+Status: accepted (2026-11-29)
+Context: rust-anything records CLIs, HTTP servers and pure functions. This app is a desktop app whose backend is an IPC surface, and most handlers do I/O.
+Decision: Two kinds of proof. Pure-function units (parsers, scoring, policies) go through rust-anything `bridge`, `record`, `diff` and `gate`. IPC domains are proved by replay: the Electron app records `(channel, args, result)` pairs against a copy of a real library, and a Rust test runs the same calls against the Rust commands on another copy, comparing results after normalizing ids and timestamps. A domain also gets one check in the running Tauri app.
+Consequences: Wave 1 builds the IPC recorder and replay harness before porting data handlers.

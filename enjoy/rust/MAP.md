@@ -1,0 +1,91 @@
+# Port map: Enjoy to Tauri and Rust
+
+Goal: a Tauri 2 desktop app whose backend is pure Rust, with the React renderer unchanged and existing user data opening as is. The Electron app stays the reference until cut-over.
+
+Read first: [DECISIONS.md](DECISIONS.md) (ADR-001 to ADR-011), then [HANDOFF.md](HANDOFF.md) when it exists, [GLOSSARY.md](GLOSSARY.md) and [RULES.md](RULES.md).
+Intent and preflight: `analysis/enjoy/INTENT.md`, `analysis/enjoy/PREFLIGHT.md` at the repo root.
+
+## Research
+
+| Topic | File | State |
+|---|---|---|
+| Turso against the existing databases | research/turso.md | pending |
+| Tauri replacements for Electron APIs | research/tauri-electron-apis.md | pending |
+| Word alignment without echogarden | research/alignment.md | done: port echogarden DTW with eSpeak-ng FFI |
+| ACP agents from Rust | research/acp.md | done: agent-client-protocol 5.6.1 client; only opencode speaks ACP natively here |
+
+## Units
+
+Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States: `open`, `claimed by <session> <date>`, `done`.
+
+### Wave 0: shell
+
+| Unit | Covers | State |
+|---|---|---|
+| W0.1 tauri-shell | `src-tauri` crate, window loading the Vite renderer, TS bridge that answers `not_ported` | done (2026-11-29): window shows the Thai renderer; clippy -D warnings and tsc pass |
+
+### Wave 1: foundation
+
+| Unit | Covers (bridge namespaces) | State |
+|---|---|---|
+| W1.1 app-and-settings | app, appSettings, system, path (settings.json compatibility, app paths) | open |
+| W1.2 window-shell-dialog | window, shell, dialog | open |
+| W1.3 library-protocol | `enjoy://` with Range, learning asset protocol | open |
+| W1.4 ipc-replay | Electron IPC recorder and Rust replay harness (ADR-011) | open |
+
+### Wave 2: data
+
+| Unit | Covers | State |
+|---|---|---|
+| W2.1 db-core | turso connection, migrations table compatibility, db namespace | open |
+| W2.2 settings-cache | userSettings, cacheObjects | open |
+| W2.3 media-records | audios, videos, transcriptions, segments, waveforms | open |
+| W2.4 practice-records | recordings, pronunciationAssessments, speeches, notes | open |
+| W2.5 conversations | conversations, messages, chats, chatAgents, chatMembers, chatMessages | open |
+| W2.6 documents-study | documents, localStudy | open |
+
+### Wave 3: media tools
+
+| Unit | Covers | State |
+|---|---|---|
+| W3.1 ffmpeg | ffmpeg namespace, metadata, compress, covers, crop (ffmpeg as a bundled binary) | open |
+| W3.2 waveform | audiowaveform | open |
+| W3.3 downloads | download, decompress, youtube/yt-dlp | open |
+
+### Wave 4: local AI and lookups
+
+| Unit | Covers | State |
+|---|---|---|
+| W4.1 translation-engine | translationEngine (Hy-MT3 server) | open |
+| W4.2 learning-asr | learningAsr (local nemotron server, MAI, Cloudflare), cloudflareTranscribe | open |
+| W4.3 speech | local TTS server engine | open |
+| W4.4 dictionaries | dict, mdict, bilingual (no en-vi data, ADR-004) | open |
+| W4.5 providers | providers, view (TED, Audible, YouTube pages) | open |
+
+### Wave 5: alignment and pronunciation
+
+| Unit | Covers | State |
+|---|---|---|
+| W5.1 alignment | echogarden namespace replacement | open, waits for research/alignment.md |
+| W5.2 local-pronunciation | local word-level scoring | open |
+
+### Wave 6: learning and agents
+
+| Unit | Covers | State |
+|---|---|---|
+| W6.1 learning | learning namespace (studio, lessons, assets) | open |
+| W6.2 acp | acp namespace with installed CLIs (ADR-004) | open, waits for research/acp.md |
+
+### Wave 7: cut-over
+
+| Unit | Covers | State |
+|---|---|---|
+| W7.1 cutover | delete Electron, forge, `src/main`, preload; packaging for macOS arm64; e2e on Tauri | open |
+
+## Out of scope
+
+whisper.cpp, Azure Speech SDK, en-vi/vi-en dictionaries, bundled Codex/Claude binaries (ADR-004). Windows and Linux builds (ADR-008). Other folders of the repository (`1000h-portal`, `book`, `services`).
+
+## Open questions
+
+- None for the user yet. Research files may raise some.

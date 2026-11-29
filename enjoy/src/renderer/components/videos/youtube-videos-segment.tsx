@@ -9,6 +9,7 @@ import {
   DialogContent,
   DialogFooter,
   Progress,
+  Skeleton,
   toast,
 } from "@renderer/components/ui";
 import { useNavigate } from "react-router-dom";
@@ -20,6 +21,7 @@ export const YoutubeVideosSegment = (props: { channel: string }) => {
   const navigate = useNavigate();
   const { EnjoyApp } = useContext(AppSettingsProviderContext);
   const [youtubeChannel, setYoutubeChannel] = useState<YoutubeChannelType>();
+  const [loading, setLoading] = useState(true);
   const [selectedVideo, setSelectedVideo] = useState<YoutubeVideoType | null>(
     null
   );
@@ -73,6 +75,7 @@ export const YoutubeVideosSegment = (props: { channel: string }) => {
         if (active) console.error(error);
       } finally {
         requestInFlight = false;
+        if (active) setLoading(false);
       }
     };
 
@@ -102,6 +105,7 @@ export const YoutubeVideosSegment = (props: { channel: string }) => {
     };
   }, [submitting]);
 
+  if (loading && !youtubeChannel) return <YoutubeVideosSkeleton />;
   if (!youtubeChannel?.videos.length) return null;
 
   return (
@@ -187,6 +191,26 @@ export const YoutubeVideosSegment = (props: { channel: string }) => {
     </>
   );
 };
+
+// Same boxes as the header and YoutubeVideoCard, so nothing moves when the videos arrive.
+const YoutubeVideosSkeleton = () => (
+  <div aria-hidden="true">
+    <div className="flex items-center h-6 mb-3">
+      <Skeleton className="h-4 w-56 motion-reduce:animate-none" />
+    </div>
+    <div className="ej-row ej-row-wide pb-1">
+      {Array.from({ length: 4 }, (_, index) => (
+        <div key={index} className="min-w-0">
+          <Skeleton className="aspect-video rounded-xl motion-reduce:animate-none" />
+          <div className="mt-2 flex flex-col gap-1.5 py-[3px]">
+            <Skeleton className="h-3 w-11/12 motion-reduce:animate-none" />
+            <Skeleton className="h-3 w-2/3 motion-reduce:animate-none" />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
 const YoutubeVideoCard = (props: {
   video: YoutubeVideoType;

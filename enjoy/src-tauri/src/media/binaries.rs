@@ -21,28 +21,10 @@ pub fn ffprobe() -> Result<PathBuf, String> {
     )
 }
 
-/// `ENJOY_YT_DLP`, then a sidecar. Electron finds yt-dlp on `PATH` only, so the caller
-/// searches there when this fails.
+/// `ENJOY_YT_DLP`, then a sidecar. The caller then searches `PATH`, then the managed
+/// install (ADR-017).
 pub fn yt_dlp() -> Result<PathBuf, String> {
     locate("ENJOY_YT_DLP", "yt-dlp", None)
-}
-
-/// The youtubedr binary the Electron app ships under `lib/youtubedr/<arch>/<os>/`.
-pub fn youtubedr() -> Result<PathBuf, String> {
-    let arch = if cfg!(target_arch = "aarch64") {
-        "arm64"
-    } else {
-        "x64"
-    };
-    let os = if cfg!(target_os = "macos") {
-        "darwin"
-    } else if cfg!(windows) {
-        "win32"
-    } else {
-        "linux"
-    };
-    let dev = format!("lib/youtubedr/{arch}/{os}/youtubedr");
-    locate("ENJOY_YOUTUBEDR", "youtubedr", Some(&dev))
 }
 
 fn locate(variable: &str, name: &str, dev_path: Option<&str>) -> Result<PathBuf, String> {

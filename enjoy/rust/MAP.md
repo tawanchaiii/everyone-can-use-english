@@ -51,7 +51,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 |---|---|---|
 | W3.1 ffmpeg | ffmpeg namespace, metadata, compress, covers, crop (ffmpeg as a bundled binary) | done: `media::ffmpeg`, `commands/ffmpeg.rs`; argv and metadata equal fluent-ffmpeg (`rust/app-cases/ffmpeg`); sidecar bundling left for W7.1 (ADR-014) |
 | W3.2 waveform | audiowaveform | done: `media::waveform`, `commands/waveforms.rs` (`waveforms-find/save`); `audiowaveform-*` has no Electron handler, stays `not_ported` |
-| W3.3 downloads | download, decompress, youtube/yt-dlp | done: `decompress` (`commands/decompress.rs`), the `download-*` channels (`commands/downloads.rs`: reqwest stream, pause/resume with `Range`, `download-on-state` events, redirects checked against the retired hosts) and yt-dlp / youtubedr (`commands/youtube.rs`, binaries per ADR-014 with `ENJOY_YT_DLP`, `ENJOY_YOUTUBEDR`, `PATH` for yt-dlp). `audios/videos/documents-create` download http URIs and keep the URL as `source`; tests on a local mock server and fake yt-dlp and youtubedr scripts. Left: aborting the previous YouTube download when a new one starts, the settings proxy for plain downloads (reqwest reads the environment only), an interrupted download is final (Electron could resume it) |
+| W3.3 downloads | download, decompress, youtube/yt-dlp | done: `decompress` (`commands/decompress.rs`), the `download-*` channels (`commands/downloads.rs`: reqwest stream, pause/resume with `Range`, `download-on-state` events, redirects checked against the retired hosts) and YouTube through the `yt-dlp` crate (`commands/youtube.rs`, ADR-018: `ENJOY_YT_DLP`, sidecar, `PATH`, else a managed copy under the app data folder; youtubedr removed). `audios/videos/documents-create` download http URIs and keep the URL as `source`; tests on a local mock server and a fake yt-dlp script passed through `Libraries::new` and an ignored live test (a short public video: info and download passed). Left: aborting the previous YouTube download when a new one starts, the settings proxy for plain downloads (reqwest reads the environment only), an interrupted download is final (Electron could resume it) |
 
 ### Wave 4: local AI and lookups
 
@@ -81,7 +81,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 
 | Unit | Covers | State |
 |---|---|---|
-| W7.1 cutover | delete Electron, forge, `src/main`, preload; packaging for macOS arm64; e2e on Tauri | partial (2026-11-29): release sidecars for ffmpeg, ffprobe, youtubedr (`yarn tauri:build`, tauri.bundle.conf.json). Left: eSpeak-ng shipping (W5.1 ADR), a release build run on a library copy, the updater (no feed today, like Electron), e2e strategy (tauri-driver has no macOS driver), making Tauri the default `start`/`make`, then deleting Electron only after the user agrees (`src/preload.ts` stays: the Tauri bridge is built from it) |
+| W7.1 cutover | delete Electron, forge, `src/main`, preload; packaging for macOS arm64; e2e on Tauri | partial (2026-11-29): release sidecars for ffmpeg, ffprobe (`yarn tauri:build`, tauri.bundle.conf.json). Left: eSpeak-ng shipping (W5.1 ADR), a release build run on a library copy, the updater (no feed today, like Electron), e2e strategy (tauri-driver has no macOS driver), making Tauri the default `start`/`make`, then deleting Electron only after the user agrees (`src/preload.ts` stays: the Tauri bridge is built from it) |
 
 ## Out of scope
 

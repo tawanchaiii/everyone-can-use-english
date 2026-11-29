@@ -13,9 +13,10 @@ const PROVIDER_SELECTION_MIGRATION: &str = "provider_selection_migration_v1";
 pub async fn handle(backend: &Backend, channel: &str, args: &[Value]) -> Option<IpcResult> {
     let key = args.first().and_then(Value::as_str).unwrap_or_default();
     Some(match channel {
-        "user-settings-get" if key == CLOUDFLARE_TRANSCRIBE => Err(crate::ipc::not_ported(
-            "user-settings-get:cloudflare_transcribe",
-        )),
+        "user-settings-get" if key == CLOUDFLARE_TRANSCRIBE => match backend.connected().await {
+            Ok(connected) => cloudflare_transcribe_config(&connected).await,
+            Err(error) => Err(error),
+        },
         "user-settings-get" if key == AZURE_OPENAI => {
             Err(crate::ipc::not_ported("user-settings-get:azure_openai"))
         }
@@ -101,6 +102,23 @@ async fn delete(connected: &Connected, key: Option<&str>) -> Result<(), String> 
         None => rows::execute(&conn, "DELETE FROM `user_settings`", vec![]).await?,
     };
     Ok(())
+}
+
+/// `getCloudflareTranscribeConfig()`: the base URL, and whether a token is saved,
+/// never the token itself.
+async fn cloudflare_transcribe_config(connected: &Connected) -> IpcResult {
+    let raw = get(connected, CLOUDFLARE_TRANSCRIBE).await?;
+    let clean = |field: &str| {
+        raw.get(field)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .unwrap_or_default()
+            .to_string()
+    };
+    let (base_url, token) = (clean("baseUrl"), clean("encryptedToken"));
+    Ok(
+        serde_json::json!({ "baseUrl": base_url, "configured": !base_url.is_empty() && !token.is_empty() }),
+    )
 }
 
 /// `UserSetting.migrateProviderSelections()` runs on every connect. Databases the

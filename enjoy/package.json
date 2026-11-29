@@ -20,6 +20,7 @@
     "test:renderer": "yarn run playwright test e2e/renderer.spec.ts",
     "test:offline-dictionary": "yarn run playwright test e2e/offline-dictionary.spec.ts",
     "test:i18n": "node scripts/check-localization.mjs",
+    "ipc:record": "node scripts/ipc-record.mjs",
     "test:post-audio": "node scripts/check-post-audio.mjs",
     "test:distribution": "node scripts/check-distribution.mjs",
     "test:api-errors": "node scripts/check-api-errors.mjs",

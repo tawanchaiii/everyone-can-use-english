@@ -17,25 +17,37 @@ pub async fn ipc_invoke(app: AppHandle, channel: String, args: Vec<Value>) -> Ip
 }
 
 async fn dispatch(app: &AppHandle, channel: &str, args: &[Value]) -> IpcResult {
-    let backend = app.state::<Backend>();
-    if let Some(result) = commands::app::handle(app, channel, args)
-        .or_else(|| commands::app_settings::handle(&backend, channel, args))
-        .or_else(|| commands::system::handle(&backend, channel, args))
-    {
+    if let Some(result) = commands::app::handle(app, channel, args) {
         return result;
     }
-    let handled = match channel.split('-').next() {
-        Some("db") => commands::db::handle(&backend, channel, args).await,
-        Some("user") => commands::user_settings::handle(&backend, channel, args).await,
-        _ => None,
-    };
-    handled.unwrap_or_else(|| {
-        if cfg!(debug_assertions) {
-            // The list of channels the renderer still needs, in call order, while porting.
-            eprintln!("[ipc] not ported: {channel}");
-        }
-        Err(not_ported(channel))
-    })
+    let backend = app.state::<Backend>();
+    dispatch_backend(&backend, channel, args)
+        .await
+        .unwrap_or_else(|| {
+            if cfg!(debug_assertions) {
+                // The list of channels the renderer still needs, in call order, while porting.
+                eprintln!("[ipc] not ported: {channel}");
+            }
+            Err(not_ported(channel))
+        })
+}
+
+/// Every namespace that needs only the backend state, not the window. Replay
+/// tests call this directly against recorded Electron results (ADR-011).
+pub async fn dispatch_backend(
+    backend: &Backend,
+    channel: &str,
+    args: &[Value],
+) -> Option<IpcResult> {
+    if let Some(result) = commands::app_settings::handle(backend, channel, args)
+        .or_else(|| commands::system::handle(backend, channel, args))
+    {
+        return Some(result);
+    }
+    if let Some(result) = commands::db::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    commands::user_settings::handle(backend, channel, args).await
 }
 
 pub fn not_ported(channel: &str) -> String {

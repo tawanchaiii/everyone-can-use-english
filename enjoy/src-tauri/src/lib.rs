@@ -4,8 +4,11 @@
 mod backend;
 mod commands;
 mod db;
+mod i18n;
 mod ipc;
 mod profile;
+#[cfg(test)]
+mod replay;
 mod settings;
 
 use backend::Backend;

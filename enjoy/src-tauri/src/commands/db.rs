@@ -83,6 +83,8 @@ async fn connect_internal(backend: &Backend) -> Result<Arc<Connected>, String> {
         eprintln!("[db] daily backup failed: {error}");
     }
     user_settings::check_provider_selection_migration(&connected).await?;
+    let language = user_settings::get(&connected, "language").await?;
+    crate::i18n::set_language(language.as_str());
     Ok(connected)
 }
 

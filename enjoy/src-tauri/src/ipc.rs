@@ -17,7 +17,7 @@ pub async fn ipc_invoke(app: AppHandle, channel: String, args: Vec<Value>) -> Ip
 }
 
 async fn dispatch(app: &AppHandle, channel: &str, args: &[Value]) -> IpcResult {
-    if let Some(result) = commands::app::handle(app, channel, args) {
+    if let Some(result) = commands::app::handle(app, channel, args).await {
         return result;
     }
     if let Some(result) = commands::window::handle(app, channel, args).await {
@@ -63,6 +63,8 @@ pub async fn dispatch_backend(
         };
     }
     route!(
+        app_data,
+        media_access,
         db,
         documents,
         conversations,

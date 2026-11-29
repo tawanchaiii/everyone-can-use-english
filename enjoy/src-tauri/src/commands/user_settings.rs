@@ -88,7 +88,7 @@ pub async fn set(connected: &Connected, key: &str, value: Value) -> Result<(), S
     Ok(())
 }
 
-async fn delete(connected: &Connected, key: Option<&str>) -> Result<(), String> {
+pub async fn delete(connected: &Connected, key: Option<&str>) -> Result<(), String> {
     let conn = connected.db.conn()?;
     match key {
         Some(key) => {

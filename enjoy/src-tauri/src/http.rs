@@ -1,20 +1,34 @@
 //! Backend HTTP, the Rust side of `guardedFetch` (`src/lib/network-policy.ts`): every
 //! request URL passes the retired-host check, and redirects are never followed.
 
-use crate::network_policy::assert_allowed_network_url;
-use reqwest::{Client, redirect::Policy};
+use crate::network_policy::{assert_allowed_network_url, note_observed_request};
+use reqwest::{Client, Proxy, redirect::Policy};
 use std::error::Error;
+use std::sync::RwLock;
+
+/// The proxy `system-proxy-refresh` last chose; `None` leaves reqwest on its defaults.
+static PROXY: RwLock<Option<String>> = RwLock::new(None);
+
+pub fn set_proxy(url: Option<String>) {
+    if let Ok(mut current) = PROXY.write() {
+        *current = url;
+    }
+}
 
 pub fn client() -> Result<Client, String> {
-    Client::builder()
-        .redirect(Policy::none())
-        .build()
-        .map_err(|error| error.to_string())
+    let mut builder = Client::builder().redirect(Policy::none());
+    let proxy = PROXY.read().ok().and_then(|current| current.clone());
+    if let Some(url) = proxy {
+        builder = builder.proxy(Proxy::all(url).map_err(|error| error.to_string())?);
+    }
+    builder.build().map_err(|error| error.to_string())
 }
 
 /// The URL to request, or the network policy's message.
 pub fn guard(url: &str) -> Result<String, String> {
-    assert_allowed_network_url(url).map(|parsed| parsed.to_string())
+    let parsed = assert_allowed_network_url(url, "reqwest", "request")?;
+    note_observed_request("reqwest", parsed.host_str().unwrap_or_default());
+    Ok(parsed.to_string())
 }
 
 /// `isConnectionRefused`: the socket error is somewhere in the source chain.

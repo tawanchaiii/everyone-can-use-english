@@ -10,7 +10,7 @@ use crate::db::rows::{Kind, Model};
 use crate::ipc::IpcResult;
 use md5::{Digest, Md5};
 use serde_json::{Map, Value};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use turso::Connection;
 
 pub const MODEL: Model = Model {
@@ -215,33 +215,14 @@ fn field_of(object: &Value, attr: &str) -> Value {
     object.get(attr).cloned().unwrap_or(Value::Null)
 }
 
-/// shortcut: finds ffmpeg through `ENJOY_FFMPEG`, then an `ffmpeg-static` in a
-/// `node_modules` above this crate (the checkout, or the main checkout when this is
-/// a linked one), then PATH. The clip's md5 depends on the ffmpeg build (the recording
-/// used ffmpeg-static 6.0); the ffmpeg unit (W3.1) replaces this with the bundled binary.
-fn ffmpeg_binary() -> PathBuf {
-    if let Some(path) = std::env::var_os("ENJOY_FFMPEG") {
-        return path.into();
-    }
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .ancestors()
-        .flat_map(|dir| {
-            [
-                dir.join("node_modules/ffmpeg-static/ffmpeg"),
-                dir.join("enjoy/node_modules/ffmpeg-static/ffmpeg"),
-            ]
-        })
-        .find(|candidate| candidate.exists())
-        .unwrap_or_else(|| "ffmpeg".into())
-}
-
 /// `FfmpegWrapper.crop`: the same arguments fluent-ffmpeg builds.
 async fn crop(input: &Path, start: f64, end: f64, output: &Path) -> Result<(), String> {
     let (input, output) = (input.to_path_buf(), output.to_path_buf());
     // JS prints 0.4 and 1 for numbers; Rust's `Display` for f64 does the same.
     let (start, end) = (start.to_string(), end.to_string());
+    let ffmpeg = crate::media::binaries::ffmpeg()?;
     let result = tauri::async_runtime::spawn_blocking(move || {
-        std::process::Command::new(ffmpeg_binary())
+        std::process::Command::new(ffmpeg)
             .args(["-y", "-protocol_whitelist", "file,pipe", "-i"])
             .arg(&input)
             .args(["-ss", &start, "-to", &end])

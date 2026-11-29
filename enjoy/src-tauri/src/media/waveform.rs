@@ -1,6 +1,8 @@
-//! `src/main/waveform.ts`: peaks cached as `<library>/waveforms/<id>.waveform.json`.
+//! `src/main/waveform.ts`: peaks cached as `<library>/waveforms/<id>.waveform.json`,
+//! and the data the renderer draws, built with audiowaveform and the pitch contour (ADR-024).
 
-use serde_json::Value;
+use super::{audiowaveform, pitch};
+use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -12,6 +14,29 @@ fn file(library: &Path, id: &str) -> Result<PathBuf, String> {
     let dir = library.join("waveforms");
     fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
     Ok(dir.join(format!("{id}.waveform.json")))
+}
+
+/// Samples per window at 8 kHz: 500 windows a second, finer than a 3 px bar at the 4x zoom (200 bars a second).
+const SAMPLES_PER_PIXEL: u32 = 16;
+
+/// What `audiowaveform-generate` returns and the renderer saves. `peaks` is every window's
+/// minimum then maximum as 16-bit integers; `frequencies` is `extractFrequencies`.
+/// The old format has no `version`, 8 kHz float samples in `peaks`, and no `samplesPerPixel`.
+pub fn generate(samples: &[i16]) -> Value {
+    let waveform = audiowaveform::generate(samples, pitch::SAMPLE_RATE, SAMPLES_PER_PIXEL);
+    let peaks: Vec<i16> = waveform
+        .windows
+        .iter()
+        .flat_map(|&(min, max)| [min, max])
+        .collect();
+    json!({
+        "version": 2,
+        "sampleRate": pitch::SAMPLE_RATE,
+        "samplesPerPixel": SAMPLES_PER_PIXEL,
+        "duration": samples.len() as f64 / f64::from(pitch::SAMPLE_RATE),
+        "peaks": peaks,
+        "frequencies": pitch::extract_frequencies(samples),
+    })
 }
 
 /// `Waveform.find`: the saved data, or `null`.
@@ -34,6 +59,19 @@ pub fn save(library: &Path, id: &str, data: &Value) -> Result<(), String> {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn generates_the_data_the_renderer_draws() {
+        let samples: Vec<i16> = (0..40).map(|i| if i < 20 { i } else { -i }).collect();
+        let data = generate(&samples);
+        assert_eq!(data["version"], 2);
+        assert_eq!(data["sampleRate"], 8000);
+        assert_eq!(data["samplesPerPixel"], 16);
+        assert_eq!(data["duration"], 0.005);
+        // Windows of 16, 16 and 8 samples: min then max of each.
+        assert_eq!(data["peaks"], json!([0, 15, -31, 19, -39, -32]));
+        assert_eq!(data["frequencies"], json!([]));
+    }
 
     #[test]
     fn saves_and_finds_like_waveform_ts() {

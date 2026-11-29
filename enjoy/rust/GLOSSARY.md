@@ -14,3 +14,5 @@ Domain terms of the original, their meaning, and their Rust names. Add terms as 
 | LearningRuntime, `db.learning` | The learning studio bound to one profile connection: storage, jobs, asset store and protocol | `commands::learning::LearningRuntime`, held by `Connected::learning` |
 | connectionId (learning) | The id of one database connection; the renderer sends it with every learning request and in asset URLs | `Connected::connection_id` |
 | native generation | Provider work that writes lesson text, maps, images and narration (`native-generation.ts`) | trait `commands::learning::runtime::Generation` (W6.2 implements it) |
+| waveform windows | audiowaveform's data: the minimum and maximum of every N samples of 8 kHz mono audio (N = 16); the renderer cache `peaks` holds them as min,max pairs | `media::audiowaveform::Waveform`, `media::waveform::generate` |
+| pitch contour, `frequencies` | `extractFrequencies`: pitchfinder AMDF over 149-sample chunks, then `removeNoise`; `null` where unvoiced | `media::pitch::extract_frequencies` |

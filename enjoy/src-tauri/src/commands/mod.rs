@@ -8,6 +8,7 @@ pub mod app;
 pub mod app_data;
 pub mod app_settings;
 pub mod audios;
+pub mod audiowaveform;
 pub mod bilingual;
 pub mod blob;
 pub mod cache_objects;

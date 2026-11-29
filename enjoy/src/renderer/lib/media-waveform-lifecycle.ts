@@ -39,12 +39,17 @@ export const resolveMediaWaveformDuration = (
   return undefined;
 };
 
+// A cache without `version: 2` (the 8 kHz float samples of before ADR-024) is not valid: it is
+// regenerated, which also fixes the tracks WebKit decoded short.
 export const isValidMediaWaveformCache = (
   value: unknown
 ): value is WaveFormDataType => {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Partial<WaveFormDataType>;
   return (
+    candidate.version === 2 &&
+    typeof candidate.samplesPerPixel === "number" &&
+    candidate.samplesPerPixel > 0 &&
     typeof candidate.duration === "number" &&
     Number.isFinite(candidate.duration) &&
     candidate.duration > 0 &&
@@ -53,6 +58,7 @@ export const isValidMediaWaveformCache = (
     candidate.sampleRate > 0 &&
     Array.isArray(candidate.peaks) &&
     candidate.peaks.length > 0 &&
+    candidate.peaks.length % 2 === 0 &&
     candidate.peaks.every(
       peak => typeof peak === "number" && Number.isFinite(peak)
     ) &&
@@ -63,6 +69,20 @@ export const isValidMediaWaveformCache = (
         (typeof frequency === "number" && Number.isFinite(frequency))
     )
   );
+};
+
+// WaveSurfer draws a bar from the largest |sample| it covers, so one value per window is enough:
+// the larger of |min| and |max|, as a fraction of full scale. The old data was every sample.
+export const toWaveSurferPeaks = (waveform: WaveFormDataType) => {
+  const out = new Float32Array(waveform.peaks.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] =
+      Math.max(
+        Math.abs(waveform.peaks[2 * i]),
+        Math.abs(waveform.peaks[2 * i + 1])
+      ) / 32768;
+  }
+  return out;
 };
 
 type PublishPreparedMediaWaveformOptions<T> = {

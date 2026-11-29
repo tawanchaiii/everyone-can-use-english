@@ -6,7 +6,7 @@ import {
   useMemo,
   useRef,
 } from "react";
-import { convertIpaToNormal, extractFrequencies } from "@/utils";
+import { convertIpaToNormal } from "@/utils";
 import { AppSettingsProviderContext } from "@renderer/context";
 import {
   useTranscriptions,
@@ -35,6 +35,7 @@ import {
   resolveMediaWaveformCache,
   resolveMediaWaveformDuration,
   startMediaWaveformLifecycle,
+  toWaveSurferPeaks,
 } from "@renderer/lib/media-waveform-lifecycle";
 
 const ONE_MINUTE = 60;
@@ -704,30 +705,12 @@ export const MediaShadowProvider = ({
           return;
         }
 
+        // Rust decodes the file with ffmpeg, since WebKit's decodeAudioData cut some
+        // AAC tracks short (ADR-024). A cache from before it has no `version` and lands here.
         void (async () => {
-          let audioContext: AudioContext | undefined;
           try {
-            const response = await fetch(source, {
-              signal: abortController.signal,
-            });
-            if (!response.ok) {
-              throw new Error(`Failed to fetch audio: ${response.status}`);
-            }
-            const bytes = await response.arrayBuffer();
+            const nextWaveform = await EnjoyApp.audiowaveform.generate(source);
             if (!isCurrent()) return;
-            audioContext = new AudioContext({ sampleRate: 8_000 });
-            const decodedData = await audioContext.decodeAudioData(bytes);
-            if (!isCurrent()) return;
-            const peaks = decodedData.getChannelData(0);
-            const nextWaveform = {
-              peaks: Array.from(peaks),
-              duration: decodedData.duration,
-              sampleRate: decodedData.sampleRate,
-              frequencies: extractFrequencies({
-                peaks,
-                sampleRate: decodedData.sampleRate,
-              }),
-            };
             void publishPreparedMediaWaveform({
               value: nextWaveform,
               isCurrent,
@@ -741,8 +724,6 @@ export const MediaShadowProvider = ({
                 ? error.message
                 : "Error occurred while decoding audio";
             setDecodeError(message);
-          } finally {
-            void audioContext?.close().catch((): void => undefined);
           }
         })();
       },
@@ -793,7 +774,7 @@ export const MediaShadowProvider = ({
         dragToSeek: false,
         fillParent: true,
         media: mediaProvider,
-        peaks: waveform ? [waveform.peaks] : undefined,
+        peaks: waveform ? [toWaveSurferPeaks(waveform)] : undefined,
         // The custom enjoy:// media element can report a non-finite duration
         // after metadata has already fired. Supplying the DB metadata duration
         // prevents WaveSurfer from waiting for that event a second time. It

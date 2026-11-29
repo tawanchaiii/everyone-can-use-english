@@ -374,6 +374,9 @@ type EnjoyAppType = {
     findOrCreate: (params: any) => Promise<TranscriptionType>;
     update: (id: string, params: any) => Promise<void>;
   };
+  audiowaveform: {
+    generate: (file: string) => Promise<WaveFormDataType>;
+  };
   waveforms: {
     find: (id: string) => Promise<WaveFormDataType>;
     save: (id: string, data: WaveFormDataType) => Promise<void>;

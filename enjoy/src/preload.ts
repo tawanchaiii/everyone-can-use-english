@@ -542,17 +542,9 @@ contextBridge.exposeInMainWorld("__ENJOY_APP__", {
     },
   },
   audiowaveform: {
-    generate: (
-      file: string,
-      options?: {
-        force: boolean;
-        extra: string[];
-      }
-    ) => {
-      return ipcRenderer.invoke("audiowaveform-generate", file, options);
-    },
-    frequencies: (file: string) => {
-      return ipcRenderer.invoke("audiowaveform-frequencies", file);
+    // Decodes `file` (a path or enjoy:// URL) to 8 kHz mono and returns its waveform and pitch contour.
+    generate: (file: string): Promise<WaveFormDataType> => {
+      return ipcRenderer.invoke("audiowaveform-generate", file);
     },
   },
   echogarden: {

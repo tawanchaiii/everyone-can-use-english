@@ -12,7 +12,7 @@ try {
   const output = path.join(temp, "media-waveform-lifecycle.mjs");
   await build({
     stdin: {
-      contents: `export { isValidMediaWaveformCache, publishPreparedMediaWaveform, resolveMediaWaveformCache, resolveMediaWaveformDuration, startMediaWaveformLifecycle } from "./src/renderer/lib/media-waveform-lifecycle.ts";`,
+      contents: `export { isValidMediaWaveformCache, publishPreparedMediaWaveform, resolveMediaWaveformCache, resolveMediaWaveformDuration, startMediaWaveformLifecycle, toWaveSurferPeaks } from "./src/renderer/lib/media-waveform-lifecycle.ts";`,
       resolveDir: root,
       loader: "ts",
     },
@@ -28,6 +28,7 @@ try {
     resolveMediaWaveformCache,
     resolveMediaWaveformDuration,
     startMediaWaveformLifecycle,
+    toWaveSurferPeaks,
   } = await import(`${pathToFileURL(output).href}?test=${Date.now()}`);
 
   assert.equal(resolveMediaWaveformDuration(11, 12), 11);
@@ -37,17 +38,28 @@ try {
   assert.equal(resolveMediaWaveformDuration(0, -1), undefined);
 
   const validWaveform = {
+    version: 2,
     duration: 11,
     sampleRate: 8_000,
-    peaks: [0, 0.25, -0.25],
+    samplesPerPixel: 16,
+    peaks: [0, 8192, -16384, 4096],
     frequencies: [null, 120, 125],
   };
   assert.equal(isValidMediaWaveformCache(validWaveform), true);
   assert.equal(isValidMediaWaveformCache({}), false);
+  // The cache before ADR-024: every 8 kHz sample as a float, no version. It is regenerated.
+  assert.equal(
+    isValidMediaWaveformCache({ duration: 11, sampleRate: 8_000, peaks: [0, 0.25, -0.25], frequencies: [null, 120] }),
+    false
+  );
+  assert.equal(isValidMediaWaveformCache({ ...validWaveform, peaks: [0, 1, 2] }), false);
+  assert.equal(isValidMediaWaveformCache({ ...validWaveform, samplesPerPixel: 0 }), false);
+  // One bar value per window: the larger of |min| and |max| over full scale.
+  assert.deepEqual(Array.from(toWaveSurferPeaks(validWaveform)), [0.25, 0.5]);
   assert.equal(isValidMediaWaveformCache({ ...validWaveform, duration: Infinity }), false);
   assert.equal(isValidMediaWaveformCache({ ...validWaveform, sampleRate: 0 }), false);
   assert.equal(isValidMediaWaveformCache({ ...validWaveform, peaks: [] }), false);
-  assert.equal(isValidMediaWaveformCache({ ...validWaveform, peaks: [0, Number.NaN] }), false);
+  assert.equal(isValidMediaWaveformCache({ ...validWaveform, peaks: [0, Number.NaN, 1, 2] }), false);
   assert.equal(isValidMediaWaveformCache({ ...validWaveform, frequencies: undefined }), false);
   assert.equal(isValidMediaWaveformCache({ ...validWaveform, frequencies: [120, "bad"] }), false);
 

@@ -20,6 +20,7 @@ mod providers;
 #[cfg(test)]
 mod replay;
 mod settings;
+mod smoke;
 pub mod tts;
 
 use backend::Backend;
@@ -37,6 +38,7 @@ pub fn run() {
         })
         .setup(|app| {
             app.manage(create_backend(app.handle())?);
+            smoke::start(app.handle());
             Ok(())
         })
         .register_asynchronous_uri_scheme_protocol("enjoy", |ctx, request, responder| {

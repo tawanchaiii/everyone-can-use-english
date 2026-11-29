@@ -17,6 +17,10 @@ pub async fn ipc_invoke(app: AppHandle, channel: String, args: Vec<Value>) -> Ip
 }
 
 async fn dispatch(app: &AppHandle, channel: &str, args: &[Value]) -> IpcResult {
+    if cfg!(debug_assertions) && channel == "smoke-report" {
+        crate::smoke::report(args);
+        return Ok(Value::Null);
+    }
     if let Some(result) = commands::app::handle(app, channel, args).await {
         return result;
     }

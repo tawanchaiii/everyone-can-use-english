@@ -45,6 +45,7 @@ pub fn fixture_agents() -> crate::acp::text::Resolver {
                 "ENJOY_FIXTURE_LEARNING".into(),
                 manifest("../rust/app-cases/ipc/fixtures/learning-generation.json"),
             )],
+            mcp_via_config: false,
         })
     })
 }
@@ -80,7 +81,12 @@ async fn idle(c: &Connected) {
     let start = Instant::now();
     while c.learning.generation.busy() {
         assert!(
-            start.elapsed() < Duration::from_secs(60),
+            start.elapsed()
+                < Duration::from_secs(if std::env::var_os("ENJOY_LIVE_WAIT").is_some() {
+                    600
+                } else {
+                    60
+                }),
             "generation never settled"
         );
         tokio::time::sleep(Duration::from_millis(20)).await;
@@ -516,9 +522,9 @@ async fn azure_maps_http_failures_and_cancellation_to_stable_codes() {
 }
 
 /// One real generation with the OpenCode installed on this machine (its own login and
-/// default model). `cargo test live_opencode -- --ignored --nocapture`. OpenCode 2.4.2
-/// fails it with `native_foreign_tools`: its ACP adapter exposes our MCP server only
-/// through Code Mode's `execute` tool, which the deny-by-default policy refuses (MAP.md W6.2).
+/// default model). `ENJOY_LIVE_WAIT=1 cargo test live_opencode -- --ignored --nocapture`
+/// (the variable lifts the 60 s cap). OpenCode 2.4.2 gets our MCP server through its
+/// config with Code Mode off (ADR-022); 2026-11-30 it completed in about 240 s.
 #[tokio::test]
 #[ignore = "needs an installed, signed-in opencode and network"]
 async fn live_opencode_generates_a_short_lesson() {

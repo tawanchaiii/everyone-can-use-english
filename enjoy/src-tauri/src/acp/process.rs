@@ -22,6 +22,9 @@ pub struct Launch {
     pub program: PathBuf,
     pub args: Vec<String>,
     pub env: Vec<(String, String)>,
+    /// The agent takes the MCP server from its own config (`OPENCODE_CONFIG_CONTENT`)
+    /// instead of ACP `session/new`, because its ACP path cannot turn Code Mode off.
+    pub mcp_via_config: bool,
 }
 
 /// Variables a host agent needs to find its own login and config; everything else of

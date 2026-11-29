@@ -16,6 +16,8 @@ pub struct AgentSpec {
     pub npx_package: Option<&'static str>,
     /// The agent's own CLI. Without an ACP program, its presence only picks the reason.
     pub cli: Option<&'static str>,
+    /// ADR-022: OpenCode gets the MCP server through its config with Code Mode off.
+    pub mcp_via_config: bool,
 }
 
 pub const AGENTS: [AgentSpec; 4] = [
@@ -24,24 +26,28 @@ pub const AGENTS: [AgentSpec; 4] = [
         programs: &[("opencode", &["acp"])],
         npx_package: None,
         cli: None,
+        mcp_via_config: true,
     },
     AgentSpec {
         id: "gemini",
         programs: &[("gemini", &["--acp"])],
         npx_package: None,
         cli: None,
+        mcp_via_config: false,
     },
     AgentSpec {
         id: "claude",
         programs: &[("claude-agent-acp", &[]), ("claude-code-acp", &[])],
         npx_package: Some("@agentclientprotocol/claude-agent-acp"),
         cli: Some("claude"),
+        mcp_via_config: false,
     },
     AgentSpec {
         id: "codex",
         programs: &[("codex-acp", &[])],
         npx_package: Some("@agentclientprotocol/codex-acp"),
         cli: Some("codex"),
+        mcp_via_config: false,
     },
 ];
 
@@ -99,6 +105,7 @@ pub fn resolve(
                 program: found,
                 args: args.iter().map(|a| a.to_string()).collect(),
                 env,
+                mcp_via_config: spec.mcp_via_config,
             });
         }
     }
@@ -108,6 +115,7 @@ pub fn resolve(
                 program: npx,
                 args: vec!["-y".into(), package.into()],
                 env,
+                mcp_via_config: spec.mcp_via_config,
             }),
             None => Err("acp_adapter_missing"),
         };
@@ -119,6 +127,17 @@ pub fn resolve(
             "native_unavailable"
         },
     )
+}
+
+/// `OPENCODE_CONFIG_CONTENT` for one session: our MCP server as a remote server with
+/// `codemode: false`, so OpenCode lists its tools directly and not behind `execute`.
+/// The variable belongs to the child alone; the user's own OpenCode config is untouched.
+pub fn opencode_config_env(server: &str, url: &str, token: &str) -> (String, String) {
+    let config = serde_json::json!({"mcp": {server: {
+        "type": "remote", "url": url, "oauth": false, "codemode": false,
+        "headers": {"Authorization": format!("Bearer {token}")},
+    }}});
+    ("OPENCODE_CONFIG_CONTENT".into(), config.to_string())
 }
 
 const LOOPBACK_PROXY_BYPASS: &str = "localhost,127.0.0.1,::1,[::1]";
@@ -208,6 +227,25 @@ mod tests {
                 .unwrap()
                 .args
                 .is_empty()
+        );
+    }
+
+    #[test]
+    fn only_opencode_takes_the_mcp_server_from_its_config_with_code_mode_off() {
+        let via_config: Vec<_> = AGENTS
+            .iter()
+            .filter(|a| a.mcp_via_config)
+            .map(|a| a.id)
+            .collect();
+        assert_eq!(via_config, ["opencode"]);
+        let (name, content) = opencode_config_env("srv", "http://127.0.0.1:1/mcp", "tok");
+        assert_eq!(name, "OPENCODE_CONFIG_CONTENT");
+        let config: Value = serde_json::from_str(&content).unwrap();
+        assert_eq!(
+            config,
+            json!({"mcp": {"srv": {"type": "remote", "url": "http://127.0.0.1:1/mcp",
+                "oauth": false, "codemode": false,
+                "headers": {"Authorization": "Bearer tok"}}}})
         );
     }
 

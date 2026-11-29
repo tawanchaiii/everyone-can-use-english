@@ -3,6 +3,7 @@
 //! one prompt, text accumulation, cancel with a 1 s grace before the group kill, a
 //! violation kill, and a bounded session close.
 
+use super::agents::opencode_config_env;
 use super::error::AcpError;
 use super::policy::{permission_option, tool_identity};
 use super::process::{AgentProcess, Launch};
@@ -268,7 +269,14 @@ pub async fn run_session(input: SessionInput) -> Result<SessionResult, AcpError>
     if input.cancel.is_cancelled() {
         return Err(AcpError::cancelled());
     }
-    let mut process = AgentProcess::spawn(&input.launch, &input.workspace)?;
+    let server_name = format!("enjoy_learning_{}", Uuid::new_v4().simple());
+    let mut launch = input.launch.clone();
+    if let (true, Some(mcp)) = (launch.mcp_via_config, &input.mcp) {
+        launch
+            .env
+            .push(opencode_config_env(&server_name, &mcp.url, &mcp.token));
+    }
+    let mut process = AgentProcess::spawn(&launch, &input.workspace)?;
     let (Some(stdin), Some(stdout)) = (process.stdin.take(), process.stdout.take()) else {
         return Err(AcpError::new("native_process_failed"));
     };
@@ -276,7 +284,7 @@ pub async fn run_session(input: SessionInput) -> Result<SessionResult, AcpError>
     let shared = Arc::new(Shared {
         state: Mutex::default(),
         violated: CancellationToken::new(),
-        server_name: format!("enjoy_learning_{}", Uuid::new_v4().simple()),
+        server_name,
         has_mcp: input.mcp.is_some(),
         on_event: input.on_event.clone(),
     });
@@ -362,14 +370,15 @@ async fn session(
     )
     .await?;
     let initialized = serde_json::to_value(initialized).unwrap_or(Value::Null);
-    if input.mcp.is_some()
+    let over_acp = input.mcp.is_some() && !input.launch.mcp_via_config;
+    if over_acp
         && initialized.pointer("/agentCapabilities/mcpCapabilities/http") != Some(&json!(true))
     {
         return Err(AcpError::new("native_mcp_unavailable"));
     }
 
     let mut request = NewSessionRequest::new(&input.workspace);
-    if let Some(mcp) = &input.mcp {
+    if let (true, Some(mcp)) = (over_acp, &input.mcp) {
         request = request.mcp_servers(vec![McpServer::Http(
             McpServerHttp::new(shared.server_name.clone(), mcp.url.clone()).headers(vec![
                 HttpHeader::new("Authorization", format!("Bearer {}", mcp.token)),

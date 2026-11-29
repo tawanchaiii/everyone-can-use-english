@@ -90,6 +90,7 @@ fn service(calls: Arc<Calls>) -> TextService {
             program: id.into(),
             args: vec![],
             env: vec![],
+            mcp_via_config: false,
         })
     });
     TextService::with(runner, resolver)

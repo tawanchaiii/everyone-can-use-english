@@ -894,7 +894,7 @@ export function LearningStudio({ bridge }: { bridge: LearningBridge }) {
           </div>
 
           <div>
-            <h2 className="ej-label mb-1.5 flex items-center justify-between gap-2"><span>Mindmap</span><span className="ej-tabular">{library.maps.length}</span></h2>
+            <h2 className="ej-label mb-1.5 flex items-center justify-between gap-2"><span>{t("learningStudio.library.maps")}</span><span className="ej-tabular">{library.maps.length}</span></h2>
             <ul className="space-y-0.5">{library.maps.map(item => <li key={item.id}><button aria-current={selection?.id === item.id ? "page" : undefined} className={`w-full break-words rounded-[10px] px-2.5 py-2 text-left text-xs transition-colors duration-ej ${selection?.id === item.id ? "bg-ej-accent-soft font-semibold text-ej-accent-ink" : "text-ej-ink2 hover:bg-ej-surface2"}`} onClick={() => void open({ kind: "map", id: item.id })}>{item.title}</button></li>)}</ul>
             {!library.maps.length && <p className="px-2.5 py-1.5 text-xs text-ej-muted">{t("learningStudio.library.noMaps")}</p>}
           </div>

@@ -9812,5 +9812,10 @@
     "source": "Create a lesson and then come back here to review proactively.",
     "target": "สร้างบทเรียน จากนั้นกลับมาที่นี่เพื่อทบทวนแบบเตรียมตัวล่วงหน้า",
     "problems": []
+  },
+  "learningStudio.library.maps": {
+    "source": "Mindmap",
+    "target": "แผนภาพความคิด",
+    "problems": []
   }
 }

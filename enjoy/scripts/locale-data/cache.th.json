@@ -608,7 +608,7 @@
   },
   "models.pronunciationAssessment.explainations.accuracyScore": {
     "source": "Accuracy score is the accuracy of the speech. The accuracy indicates how close the speech is to the reference text.",
-    "target": "ค่าความถูกต้องคือความถูกต้องของการพูด ค่าความถูกต้องแสดงให้เห็นว่าการพูดใกล้กับข้อความอ้างอิงมากน้อยเพียงใด",
+    "target": "ค่าความแม่นยำคือความแม่นยำของการพูด ค่าความแม่นยำแสดงให้เห็นว่าการพูดใกล้ข้อความต้นฉบับมากน้อยเพียงใด",
     "problems": []
   },
   "models.pronunciationAssessment.explainations.fluencyScore": {
@@ -628,12 +628,12 @@
   },
   "models.pronunciationAssessment.explainations.omission": {
     "source": "Omission is the words that are in the reference text but not in the speech.",
-    "target": "การละเว้นคือคำที่อยู่ในข้อความอ้างอิงแต่ไม่มีในการพูด",
+    "target": "การละเว้นคือคำที่อยู่ในข้อความต้นฉบับแต่ไม่มีในการพูด",
     "problems": []
   },
   "models.pronunciationAssessment.explainations.insertion": {
     "source": "Insertion is the words that are in the speech but not in the reference text.",
-    "target": "การอินเซ็กชันคือคำที่อยู่ในการพูดแต่ไม่มีอยู่ในข้อความอ้างอิง",
+    "target": "การแทรกคือคำที่อยู่ในการพูดแต่ไม่มีในข้อความต้นฉบับ",
     "problems": []
   },
   "models.pronunciationAssessment.explainations.misspronunciation": {
@@ -1068,7 +1068,7 @@
   },
   "sidebar.localData": {
     "source": "Local data",
-    "target": "ข้อมูลท้องถิ่น",
+    "target": "ข้อมูลในเครื่อง",
     "problems": []
   },
   "sidebar.profileStats": {
@@ -1978,7 +1978,7 @@
   },
   "localFile": {
     "source": "local file",
-    "target": "ไฟล์ภายใน",
+    "target": "ไฟล์ในเครื่อง",
     "problems": []
   },
   "resourcesYouAddedRecently": {
@@ -2278,12 +2278,12 @@
   },
   "local": {
     "source": "Local",
-    "target": "ท้องถิ่น",
+    "target": "ในเครื่อง",
     "problems": []
   },
   "localSpeechToTextDescription": {
     "source": "Use local whisper model to transcribe. It is free.",
-    "target": "ใช้ model Whisper ท้องถิ่นเพื่อถอดเสียง มันฟรี",
+    "target": "ใช้ model Whisper ในเครื่องเพื่อถอดเสียง มันฟรี",
     "problems": []
   },
   "enjoyAzure": {
@@ -2871,7 +2871,7 @@
   },
   "localProviderModelRequired": {
     "source": "Start a local model before saving this provider",
-    "target": "เริ่มโมเดลท้องถิ่นก่อนการบันทึก provider นี้",
+    "target": "เริ่ม model ในเครื่องก่อนการบันทึก provider นี้",
     "problems": []
   },
   "providerNoApiKeyRequired": {
@@ -3953,12 +3953,12 @@
   },
   "referenceText": {
     "source": "Reference text",
-    "target": "ข้อความอ้างอิง",
+    "target": "ข้อความต้นฉบับ",
     "problems": []
   },
   "inputReferenceTextOrLeaveItBlank": {
     "source": "Input the reference text or leave it blank",
-    "target": "ป้อนข้อความอ้างอิงหรือปล่อยให้ว่าง",
+    "target": "กรอกข้อความต้นฉบับหรือปล่อยให้ว่าง",
     "problems": []
   },
   "assessing": {
@@ -4609,7 +4609,7 @@
   },
   "removeDictDescription": {
     "source": "It will delete the dictionary file from your local computer and you will have to download it again next time.",
-    "target": "มันจะลบไฟล์พจนานุกรมออกจากคอมพิวเตอร์ของคุณ และคุณจะต้องดาวน์โหลดอีกครั้งในครั้งต่อไป",
+    "target": "มันจะลบไฟล์พจนานุกรมออกจากคอมพิวเตอร์ในเครื่องของคุณ และคุณจะต้องดาวน์โหลดมันใหม่ในครั้งต่อไป",
     "problems": []
   },
   "downloadingDict": {
@@ -5623,7 +5623,7 @@
   },
   "settings.localFirst": {
     "source": "local-first",
-    "target": "แบบลอจิกแรก",
+    "target": "ในเครื่อง-ต้น",
     "problems": []
   },
   "settings.savedInstantly": {
@@ -5638,7 +5638,7 @@
   },
   "settings.yourNameHint": {
     "source": "Enjoy needs no account. The name only tells local data profiles apart.",
-    "target": "Enjoy ไม่จำเป็นต้องมีบัญชี ชื่อเพียงแค่ใช้แยกโปรไฟล์ข้อมูลในท้องถิ่นออกจากกัน",
+    "target": "Enjoy ไม่จำเป็นต้องมีบัญชี ชื่อเพียงแค่ใช้แยกโปรไฟล์ข้อมูลในในเครื่องออกจากกัน",
     "problems": []
   },
   "settings.descriptions.basic": {
@@ -5698,7 +5698,7 @@
   },
   "settings.tabs.account": {
     "source": "Local data",
-    "target": "ข้อมูลท้องถิ่น",
+    "target": "ข้อมูลในเครื่อง",
     "problems": []
   },
   "settings.tabs.hotkeys": {
@@ -6378,7 +6378,7 @@
   },
   "landing.loading": {
     "source": "Opening the local profile…",
-    "target": "กำลังเปิดโปรไฟล์ท้องถิ่น…",
+    "target": "กำลังเปิดโปรไฟล์ในเครื่อง…",
     "problems": []
   },
   "landing.pickProfile": {
@@ -6393,7 +6393,7 @@
   },
   "landing.localData": {
     "source": "local data",
-    "target": "ข้อมูลภายใน",
+    "target": "ข้อมูลในเครื่อง",
     "problems": []
   },
   "landing.openDictionary": {
@@ -6593,7 +6593,7 @@
   },
   "library.audiosDescription": {
     "source": "The audio files in your local library.",
-    "target": "ไฟล์เสียงในคลังเสียงของคุณ",
+    "target": "ไฟล์เสียงในในเครื่องของคุณ",
     "problems": []
   },
   "library.videosDescription": {
@@ -8283,7 +8283,7 @@
   },
   "learningStudio.errors.libraryLoadFailed": {
     "source": "The lesson workshop could not open the local library. Try opening the page again.",
-    "target": "เวิร์กช็อปบทเรียนไม่สามารถเปิดห้องสมุดในพื้นที่ได้ ลองเปิดหน้าดูอีกครั้ง",
+    "target": "เวิร์กช็อปบทเรียนไม่สามารถเปิดห้องสมุดในเครื่องได้ ลองเปิดหน้าอีกครั้ง",
     "problems": []
   },
   "learningStudio.errors.noTextProvider": {
@@ -9880,7 +9880,27 @@
   },
   "learningAsrLocalServerUnavailable": {
     "source": "The local transcription server is not running. Start it, then retry.",
-    "target": "เซิร์ฟเวอร์ถอดเสียงในพื้นที่ไม่ได้ทำงานอยู่ ให้เริ่มใช้งาน จากนั้นลองใหม่",
+    "target": "เซิร์ฟเวอร์ถอดเสียงในเครื่องไม่ทำงาน ให้เริ่มใช้งาน จากนั้นลองใหม่",
+    "problems": []
+  },
+  "pronunciationAssessments.localReferenceRequired": {
+    "source": "Local pronunciation assessment needs a reference text. Enter the text you read aloud, or configure Azure Speech in AI Services.",
+    "target": "การประเมินการออกเสียงใน ในเครื่อง จำเป็นต้องมีข้อความต้นฉบับ กรอกข้อความที่คุณอ่านออกเสียง หรือกำหนดค่า Azure Speech ใน AI Services",
+    "problems": []
+  },
+  "localTtsServerName": {
+    "source": "Local server (OpenAI-compatible)",
+    "target": "เซิร์ฟเวอร์ในเครื่อง (รองรับ OpenAI)",
+    "problems": []
+  },
+  "localTtsServerDescription": {
+    "source": "Generate speech on this computer through a local OpenAI-compatible speech server, such as Kokoro served by rapid-mlx. No API key is needed; start the server before generating speech. Pick a preset voice or type any voice id the server supports.",
+    "target": "สร้างเสียงบนคอมพิวเตอร์นี้ผ่านเซิร์ฟเวอร์เสียงในเครื่องที่เข้ากันได้กับ OpenAI เช่น Kokoro ที่ให้บริการโดย rapid-mlx ไม่จำเป็นต้องใช้ API key เริ่มเซิร์ฟเวอร์ก่อนที่จะสร้างเสียง เลือกเสียงที่ตั้งไว้ล่วงหน้า หรือใส่ ID ของเสียงใดก็ได้ที่เซิร์ฟเวอร์รองรับ",
+    "problems": []
+  },
+  "learningStudio.generationError.speechLocalServerUnavailable": {
+    "source": "The local speech server is not running. Start it, then retry.",
+    "target": "เซิร์ฟเวอร์การพูดในเครื่องไม่ได้ทำงานอยู่ ให้เริ่มมัน จากนั้นลองใหม่",
     "problems": []
   }
 }

@@ -305,7 +305,7 @@ try {
     "utf8",
   );
   assert.match(pronunciationHookSource, /pronunciationAssessments\.assess\(/);
-  assert.match(pronunciationHookSource, /getAzureConfig\(/);
+  assert.doesNotMatch(pronunciationHookSource, /azureSpeechNotConfigured/, "local assessment must not be blocked on Azure");
   assert.doesNotMatch(pronunciationHookSource, /Client|SpeechConfig|generateSpeechToken/);
   const pronunciationFormSource = await readFile(
     path.join(

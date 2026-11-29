@@ -2023,7 +2023,8 @@
     "configureAzureSpeech": "Hãy cấu hình Azure Speech trước khi tạo đánh giá phát âm."
   },
   "pronunciationAssessments": {
-    "azureSpeechNotConfigured": "Chưa cấu hình Azure Speech. Hãy nhập subscription key và region trong Dịch vụ AI."
+    "azureSpeechNotConfigured": "Chưa cấu hình Azure Speech. Hãy nhập subscription key và region trong Dịch vụ AI.",
+    "localReferenceRequired": "Đánh giá phát âm địa phương cần một văn bản tham chiếu. Nhập đoạn văn bản bạn đã đọc to, hoặc cấu hình Azure Speech trong AI Services."
   },
   "lessonReader": {
     "tabStory": "Câu chuyện",

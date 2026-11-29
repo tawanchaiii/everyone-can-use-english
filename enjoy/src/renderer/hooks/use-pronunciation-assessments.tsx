@@ -1,20 +1,13 @@
 import { useContext } from "react";
-import { t } from "i18next";
 import { AppSettingsProviderContext } from "@renderer/context";
 
 export const usePronunciationAssessments = () => {
   const { EnjoyApp } = useContext(AppSettingsProviderContext);
 
-  // Keep the exported name until the form is migrated independently. The
-  // readiness check now covers only the direct Azure Speech configuration.
-  const ensureEnjoyAiConfigured = async (): Promise<void> => {
-    const config = await EnjoyApp.speeches.getAzureConfig();
-    if (!config.configured) {
-      throw new Error(
-        t("pronunciationAssessments.azureSpeechNotConfigured")
-      );
-    }
-  };
+  // Keep the exported name until the form is migrated independently. Nothing
+  // blocks up front: without Azure Speech, assess() falls back to the local
+  // ASR server and reports its own errors (server down, missing reference).
+  const ensureEnjoyAiConfigured = async (): Promise<void> => undefined;
 
   const createAssessment = async (params: {
     language: string;

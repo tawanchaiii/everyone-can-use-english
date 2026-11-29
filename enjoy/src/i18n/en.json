@@ -2027,7 +2027,8 @@
     "configureAzureSpeech": "Configure Azure Speech before creating a pronunciation assessment."
   },
   "pronunciationAssessments": {
-    "azureSpeechNotConfigured": "Azure Speech is not configured. Enter the subscription key and region in AI Services."
+    "azureSpeechNotConfigured": "Azure Speech is not configured. Enter the subscription key and region in AI Services.",
+    "localReferenceRequired": "Local pronunciation assessment needs a reference text. Enter the text you read aloud, or configure Azure Speech in AI Services."
   },
   "lessonReader": {
     "tabStory": "Story",

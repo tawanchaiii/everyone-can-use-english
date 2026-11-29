@@ -1,11 +1,20 @@
 import { ipcMain, IpcMainEvent, type IpcMainInvokeEvent } from "electron";
-import { PronunciationAssessment, Recording } from "@main/db/models";
+import { PronunciationAssessment, Recording, UserSetting } from "@main/db/models";
 import { Attributes, FindOptions, WhereOptions } from "sequelize";
 import camelcaseKeys from "camelcase-keys";
 import echogarden from "@main/echogarden";
 import { enjoyUrlToPath } from "@main/utils";
 import { AzureSpeechSdk } from "@main/azure-speech-sdk";
-import { getAzureSpeechCredentials } from "@main/speech/azure-config";
+import {
+  getAzureSpeechConfig,
+  getAzureSpeechCredentials,
+} from "@main/speech/azure-config";
+import type { PronunciationAssessmentResult } from "microsoft-cognitiveservices-speech-sdk";
+import { t } from "i18next";
+import { UserSettingKeyEnum } from "@/types/enums";
+import { LOCAL_ASR_SERVER_DEFAULTS } from "@/lib/learning-asr-models";
+import { LearningAsrError } from "@main/learning-asr/errors";
+import { assessLocally } from "@main/pronunciation/local-assessment";
 
 const THIRTY_SECONDS = 30 * 1000;
 const activeAssessments = new Set<AbortController>();
@@ -112,27 +121,44 @@ class PronunciationAssessmentsHandler {
       if (controller.signal.aborted) {
         throw new Error("Pronunciation assessment was cancelled.");
       }
-      const credentials = await getAzureSpeechCredentials();
-      const azure = new AzureSpeechSdk(
-        credentials.subscriptionKey,
-        credentials.region
-      );
-      const request = {
-        filePath: enjoyUrlToPath(wavUrl),
-        reference: reference || undefined,
-        language,
-        signal: controller.signal,
+      let result: {
+        pronunciationScore: number;
+        accuracyScore: number;
+        completenessScore: number;
+        fluencyScore: number;
+        prosodyScore: number | null;
+        contentAssessmentResult?: PronunciationAssessmentResult["contentAssessmentResult"];
+        detailResult?: PronunciationAssessmentResult["detailResult"];
       };
-      const result =
-        recording.duration < THIRTY_SECONDS
-          ? await azure.pronunciationAssessment(request)
-          : await azure.continuousPronunciationAssessment(request);
-      const detail = camelcaseKeys(
-        JSON.parse(JSON.stringify(result.detailResult)),
-        { deep: true }
-      ) as Record<string, any>;
-      detail.provider = "azure";
-      detail.duration = recording.duration;
+      let detail: Record<string, any>;
+      if ((await getAzureSpeechConfig()).configured) {
+        const credentials = await getAzureSpeechCredentials();
+        const azure = new AzureSpeechSdk(
+          credentials.subscriptionKey,
+          credentials.region
+        );
+        const request = {
+          filePath: enjoyUrlToPath(wavUrl),
+          reference: reference || undefined,
+          language,
+          signal: controller.signal,
+        };
+        result =
+          recording.duration < THIRTY_SECONDS
+            ? await azure.pronunciationAssessment(request)
+            : await azure.continuousPronunciationAssessment(request);
+        detail = camelcaseKeys(
+          JSON.parse(JSON.stringify(result.detailResult)),
+          { deep: true }
+        ) as Record<string, any>;
+        detail.provider = "azure";
+        detail.duration = recording.duration;
+      } else {
+        ({ scores: result, detail } = await this.assessLocally(
+          enjoyUrlToPath(wavUrl), reference, language, recording.duration, controller.signal
+        ));
+        detail.duration = recording.duration;
+      }
 
       if (
         controller.signal.aborted ||
@@ -182,6 +208,52 @@ class PronunciationAssessmentsHandler {
     }
   }
 
+  private async assessLocally(
+    wavPath: string,
+    reference: string | undefined,
+    language: string,
+    durationMs: number,
+    signal: AbortSignal
+  ) {
+    if (!reference) {
+      throw new Error(t("pronunciationAssessments.localReferenceRequired"));
+    }
+    const saved = await UserSetting.get(UserSettingKeyEnum.LOCAL_ASR_SERVER);
+    const clean = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+    try {
+      return await assessLocally({
+        wavPath,
+        reference,
+        language,
+        durationSeconds: durationMs / 1000,
+        localServer: {
+          baseUrl: clean(saved?.baseUrl) || LOCAL_ASR_SERVER_DEFAULTS.baseUrl,
+          model: clean(saved?.model) || LOCAL_ASR_SERVER_DEFAULTS.model,
+        },
+        align: async (filePath, transcript) =>
+          (
+            await echogarden.align(filePath, transcript, {
+              language,
+              crop: false,
+              engine: "dtw",
+              dtw: { phoneAlignmentMethod: "dtw" },
+            })
+          ).wordTimeline,
+        signal,
+      });
+    } catch (error) {
+      if (error instanceof LearningAsrError) {
+        const key = {
+          asr_local_server_unavailable: "learningAsrLocalServerUnavailable",
+          asr_no_speech: "learningAsrNoSpeech",
+          asr_timeout: "learningAsrTimeoutError",
+        }[error.code as string];
+        if (key) throw new Error(t(key));
+      }
+      throw error;
+    }
+  }
+
   private async update(
     _event: IpcMainEvent,
     id: string,
@@ -216,7 +288,8 @@ class PronunciationAssessmentsHandler {
     ipcMain.handle("pronunciation-assessments-find-all", this.findAll);
     ipcMain.handle("pronunciation-assessments-find-one", this.findOne);
     ipcMain.handle("pronunciation-assessments-create", this.create);
-    ipcMain.handle("pronunciation-assessments-assess", this.assess);
+    // assess() calls this.assessLocally, so it needs the instance bound.
+    ipcMain.handle("pronunciation-assessments-assess", this.assess.bind(this));
     ipcMain.handle("pronunciation-assessments-update", this.update);
     ipcMain.handle("pronunciation-assessments-destroy", this.destroy);
   }

@@ -12,6 +12,9 @@ use std::process::Command;
 
 /// `FFMPEG_CONVERT_WAV_OPTIONS` (`src/constants`).
 const CONVERT_WAV_OPTIONS: [&str; 6] = ["-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le"];
+/// `h264_videotoolbox -q:v`, picked by measurement against libx264 `-crf 30 -preset
+/// superfast` (ADR-025).
+const VIDEOTOOLBOX_QUALITY: u32 = 45;
 const LOCAL_PROTOCOLS: [&str; 2] = ["-protocol_whitelist", "file,pipe"];
 
 pub struct Ffmpeg {
@@ -177,40 +180,38 @@ impl Ffmpeg {
         Ok(output)
     }
 
+    /// H.264 from the Apple hardware encoder (ADR-025). `-q:v` is its constant-quality
+    /// scale, 1 to 100, higher is better; libx264's `-crf` and `-preset` do nothing there.
     pub fn compress_video(&self, input: &str, output: &str) -> Result<String, String> {
-        const OPTIONS: [&str; 14] = [
+        let quality = VIDEOTOOLBOX_QUALITY.to_string();
+        let options = [
             "-c:v",
-            "libx264",
+            "h264_videotoolbox",
+            "-q:v",
+            &quality,
             "-tag:v",
             "avc1",
             "-movflags",
             "faststart",
-            "-crf",
-            "30",
-            "-preset",
-            "superfast",
             "-c:a",
             "aac",
             "-b:a",
             "128k",
         ];
-        self.convert_to(input, output, &OPTIONS)
+        // No libx264 to fall back on: a session the hardware refuses (a frame too big, say) ends
+        // the import with this message, in under a second.
+        self.convert_to(input, output, &options).map_err(|error| {
+            format!("The hardware H.264 encoder (h264_videotoolbox) failed: {error}")
+        })
     }
 
+    /// No `-preset` (the old argv had one for libx264): the build has no encoder with that
+    /// option, so ffmpeg refuses it, and the mp3 encoder never read it (ADR-025).
     pub fn compress_audio(&self, input: &str, output: &str) -> Result<String, String> {
         self.convert_to(
             input,
             output,
-            &[
-                "-ar",
-                "16000",
-                "-b:a",
-                "32000",
-                "-ac",
-                "1",
-                "-preset",
-                "superfast",
-            ],
+            &["-ar", "16000", "-b:a", "32000", "-ac", "1"],
         )
     }
 

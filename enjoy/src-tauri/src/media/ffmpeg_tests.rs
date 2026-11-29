@@ -164,6 +164,12 @@ fn run(ffmpeg: &Ffmpeg, method: &str, args: &Value) -> Result<Value, String> {
 fn spawns_the_argv_fluent_ffmpeg_spawned() {
     let cases = lines("args.jsonl");
     assert!(cases.len() >= 15);
+    // Intended differences from the recording, each with its reason (ADR-025).
+    let known: std::collections::HashMap<String, Value> = lines("known-diffs.jsonl")
+        .into_iter()
+        .inspect(|diff| assert!(!diff["reason"].as_str().unwrap().is_empty()))
+        .map(|diff| (diff["name"].as_str().unwrap().to_string(), diff))
+        .collect();
     for case in cases {
         let name = case["name"].as_str().unwrap();
         let rig = Rig::new();
@@ -182,7 +188,10 @@ fn spawns_the_argv_fluent_ffmpeg_spawned() {
         };
         assert_eq!(got[0], got[1], "{name}");
         // `ffmpeg -encoders` is fluent-ffmpeg probing its own capabilities; it changes nothing.
-        let expected: Vec<(String, Vec<String>)> = case["calls"]
+        let calls = known
+            .get(name)
+            .map_or(&case["calls"], |diff| &diff["calls"]);
+        let expected: Vec<(String, Vec<String>)> = calls
             .as_array()
             .unwrap()
             .iter()
@@ -209,7 +218,10 @@ fn metadata_has_the_shape_and_types_fluent_ffmpeg_stored() {
             .real()
             .generate_metadata(input.as_str().unwrap())
             .unwrap();
-        assert_eq!(metadata, rig.fill(&case["metadata"]), "{}", case["name"]);
+        let (mut metadata, mut recorded) = (metadata, rig.fill(&case["metadata"]));
+        crate::replay::without_ffprobe_drift(&mut metadata);
+        crate::replay::without_ffprobe_drift(&mut recorded);
+        assert_eq!(metadata, recorded, "{}", case["name"]);
     }
 }
 
@@ -287,10 +299,8 @@ fn makes_a_real_cover_and_a_real_crop() {
         .into_owned();
     assert_eq!(ffmpeg.generate_cover(&clip, &cover).unwrap(), cover);
     assert_eq!(&fs::read(&cover).unwrap()[..8], b"\x89PNG\r\n\x1a\n");
-    assert_eq!(
-        ffmpeg.generate_metadata(&cover).unwrap()["streams"][0]["width"],
-        640
-    );
+    // The build has no image demuxer, so ffprobe cannot read a picture; the width is in the IHDR.
+    assert_eq!(&fs::read(&cover).unwrap()[16..20], 640_u32.to_be_bytes());
     let wav = root
         .join("fixtures/two-seconds.wav")
         .to_string_lossy()
@@ -301,4 +311,29 @@ fn makes_a_real_cover_and_a_real_crop() {
         .as_f64()
         .unwrap();
     assert!((seconds - 0.5).abs() < 0.01, "{seconds}");
+}
+
+#[test]
+fn compresses_a_real_video_to_h264_and_aac() {
+    let rig = Rig::new();
+    let ffmpeg = rig.real();
+    let root = rig.root();
+    let clip = root
+        .join("fixtures/tiny.mp4")
+        .to_string_lossy()
+        .into_owned();
+    let output = root
+        .join("out/compressed.mp4")
+        .to_string_lossy()
+        .into_owned();
+    ffmpeg.compress_video(&clip, &output).unwrap();
+    let metadata = ffmpeg.generate_metadata(&output).unwrap();
+    let codecs: Vec<&str> = metadata["streams"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|stream| stream["codec_name"].as_str().unwrap())
+        .collect();
+    assert_eq!(codecs, ["h264", "aac"]);
+    assert_eq!(metadata["streams"][0]["codec_tag_string"], "avc1");
 }

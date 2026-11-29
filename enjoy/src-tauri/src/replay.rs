@@ -240,6 +240,47 @@ impl Normalizer {
     }
 }
 
+/// The recordings hold ffprobe 6.0's JSON; the bundled ffprobe is 9.1 (ADR-025). These are
+/// every field that differs on the recorded media, removed from both sides so any other
+/// difference still fails: 9.1 adds `format.nb_stream_groups`, `disposition.multilayer` and
+/// `non_diegetic`, `mime_codec_string`, `seek_preroll`, and an audio `level` of -99; it drops
+/// `closed_captions`, `film_grain`, `refs` and `tags.vendor_id`; AAC's `initial_padding` is
+/// now 1024 where 6.0 printed 0.
+pub(crate) fn without_ffprobe_drift(value: &mut Value) {
+    match value {
+        Value::Array(items) => items.iter_mut().for_each(without_ffprobe_drift),
+        Value::Object(map) => {
+            if map.contains_key("codec_type") {
+                for key in [
+                    "closed_captions",
+                    "film_grain",
+                    "refs",
+                    "mime_codec_string",
+                    "seek_preroll",
+                    "initial_padding",
+                ] {
+                    map.remove(key);
+                }
+                if map["codec_type"] == "audio" {
+                    map.remove("level");
+                }
+                if let Some(Value::Object(tags)) = map.get_mut("tags") {
+                    tags.remove("vendor_id");
+                }
+                if let Some(Value::Object(disposition)) = map.get_mut("disposition") {
+                    disposition.remove("multilayer");
+                    disposition.remove("non_diegetic");
+                }
+            }
+            if map.contains_key("format_name") {
+                map.remove("nb_stream_groups");
+            }
+            map.values_mut().for_each(without_ffprobe_drift);
+        }
+        _ => {}
+    }
+}
+
 fn is_uuid(text: &str) -> bool {
     text.len() == 36
         && text.char_indices().all(|(i, c)| {
@@ -405,19 +446,22 @@ async fn replay(namespace: &str) -> Vec<String> {
         if let Ok(value) = &result {
             run.results.insert(name.clone(), value.clone());
         }
-        let actual = actual_norm.normalize(&outcome(&result, events), None);
-        let wanted = match known.get(&name) {
-            Some(approved) => expected_norm.normalize(approved, None),
-            None => {
-                let recorded_result = if expected["ok"] == true {
-                    Ok(expected["result"].clone())
-                } else {
-                    Err(expected["error"].as_str().unwrap_or_default().to_string())
-                };
-                let recorded_events = expected["events"].as_array().cloned().unwrap_or_default();
-                expected_norm.normalize(&outcome(&recorded_result, recorded_events), None)
-            }
+        let mut actual = actual_norm.normalize(&outcome(&result, events), None);
+        without_ffprobe_drift(&mut actual);
+        let recorded_result = if expected["ok"] == true {
+            Ok(expected["result"].clone())
+        } else {
+            Err(expected["error"].as_str().unwrap_or_default().to_string())
         };
+        let recorded_events = expected["events"].as_array().cloned().unwrap_or_default();
+        // The recording's ids are numbered even when an approved value replaces it, so
+        // the cases after it keep their numbers.
+        let recorded = expected_norm.normalize(&outcome(&recorded_result, recorded_events), None);
+        let mut wanted = match known.get(&name) {
+            Some(approved) => expected_norm.normalize(approved, None),
+            None => recorded,
+        };
+        without_ffprobe_drift(&mut wanted);
         if actual != wanted {
             failures.push(format!(
                 "{namespace}/{name} ({channel})\n  expected: {wanted}\n  actual:   {actual}"

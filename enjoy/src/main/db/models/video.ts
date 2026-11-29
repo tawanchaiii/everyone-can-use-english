@@ -32,6 +32,7 @@ import { v5 as uuidv5 } from "uuid";
 import FfmpegWrapper from "@main/ffmpeg";
 
 const logger = log.scope("db/models/video");
+const coversInFlight = new Set<string>();
 
 @Table({
   modelName: "Video",
@@ -216,9 +217,32 @@ export class Video extends Model<Video> {
     return output;
   }
 
+  get coverFilePath(): string {
+    return path.join(settings.userDataPath(), "videos", `${this.getDataValue("md5")}.jpg`);
+  }
+
+  // Local files have no cover; grab a frame so cards and the home page show one.
+  async ensureCover(): Promise<void> {
+    if (this.coverUrl || !this.filePath || coversInFlight.has(this.id)) return;
+    coversInFlight.add(this.id);
+    try {
+      if (!fs.existsSync(this.coverFilePath)) {
+        await new FfmpegWrapper().generateCover(this.filePath, this.coverFilePath);
+      }
+      await this.update({
+        coverUrl: `enjoy://${path.posix.join("library", "videos", path.basename(this.coverFilePath))}`,
+      });
+    } catch (error) {
+      logger.warn("Failed to generate video cover:", this.id, error);
+    } finally {
+      coversInFlight.delete(this.id);
+    }
+  }
+
   @AfterCreate
   static notifyForCreate(video: Video) {
     this.notify(video, "create");
+    video.ensureCover();
   }
 
   @AfterUpdate
@@ -236,6 +260,7 @@ export class Video extends Model<Video> {
     if (video.filePath) {
       fs.remove(video.filePath);
     }
+    fs.remove(video.coverFilePath);
     Recording.destroy({
       where: {
         targetId: video.id,

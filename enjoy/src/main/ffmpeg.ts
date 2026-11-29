@@ -86,6 +86,7 @@ export default class FfmpegWrapper {
         .inputOptions(...FFMPEG_LOCAL_PROTOCOL_OPTIONS)
         .thumbnail({
           count: 1,
+          size: "640x?",
           filename: path.basename(output),
           folder: path.dirname(output),
         })

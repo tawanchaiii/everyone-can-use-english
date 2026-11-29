@@ -40,6 +40,8 @@ class VideosHandler {
     if (!videos) {
       return [];
     }
+    // Backfill covers for videos imported before covers were generated.
+    videos.forEach((video) => video.ensureCover());
     return videos.map((video) => video.toJSON());
   }
 

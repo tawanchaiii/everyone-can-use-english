@@ -93,6 +93,9 @@ pub async fn dispatch_backend(
     if let Some(result) = commands::ffmpeg::handle(backend, channel, args).await {
         return Some(result);
     }
+    if let Some(result) = commands::local_study::handle(backend, channel, args).await {
+        return Some(result);
+    }
     None
 }
 

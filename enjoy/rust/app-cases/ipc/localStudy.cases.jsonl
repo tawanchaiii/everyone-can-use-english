@@ -1,0 +1,132 @@
+{"name": "seed-foreign-story", "channel": "@sql", "args": ["INSERT INTO local_stories (id, profile_id, source_key, title, content, created_at, updated_at) VALUES ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'other', 'https://foreign.example/a', 'Foreign story', 'foreign content', '2026-01-01 00:00:00.000 +00:00', '2026-01-01 00:00:00.000 +00:00')"]}
+{"name": "seed-foreign-meaning", "channel": "@sql", "args": ["INSERT INTO local_meanings (id, profile_id, lookup_key, word, created_at, updated_at) VALUES ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'other', 'foreign-key', 'foreign', '2026-01-01 00:00:00.000 +00:00', '2026-01-01 00:00:00.000 +00:00')"]}
+{"name": "list-only-foreign-exist", "channel": "local-study-stories-list", "args": []}
+{"name": "list-meanings-only-foreign-exist", "channel": "local-study-meanings-list", "args": []}
+{"name": "get-foreign", "channel": "local-study-stories-get", "args": ["bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"]}
+{"name": "review-foreign-meaning", "channel": "local-study-reviews-set", "args": ["cccccccc-cccc-4ccc-8ccc-cccccccccccc", {"status": "known", "dueAt": null}]}
+{"name": "create-foreign-duplicate-source", "channel": "local-study-stories-create", "args": [{"title": "Mine", "content": "c", "url": "https://foreign.example/a"}]}
+{"name": "create-minimal", "channel": "local-study-stories-create", "args": [{"title": "  Minimal  ", "content": "Some text"}]}
+{"name": "create-full", "channel": "local-study-stories-create", "args": [{"id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "title": "Full story", "content": "Hello world. Visit https://example.com/page now.", "url": "https://example.com:443/path/to/story/#frag", "html": "<p>Hello</p>", "metadata": {"author": "Ann", "lang": "en"}, "extraction": {"words": ["hello", " world ", "hello", ""], "idioms": ["a b"]}, "extracted": true, "starred": true, "provenance": {"source": "import", "sourceId": "s-1"}}]}
+{"name": "create-duplicate-source", "channel": "local-study-stories-create", "args": [{"title": "Dup", "content": "other", "url": "https://example.com/path/to/story?"}]}
+{"name": "create-duplicate-source-trailing-slashes", "channel": "local-study-stories-create", "args": [{"title": "Dup2", "content": "other", "url": "HTTPS://EXAMPLE.com/path/to/story//"}]}
+{"name": "create-query-keeps", "channel": "local-study-stories-create", "args": [{"title": "Query", "content": "q", "url": "https://example.com/search?q=1&b=2#x"}]}
+{"name": "create-not-a-url", "channel": "local-study-stories-create", "args": [{"title": "Plain", "content": "p", "url": "  not a url  "}]}
+{"name": "create-not-a-url-again", "channel": "local-study-stories-create", "args": [{"title": "Plain again", "content": "p2", "url": "not a url"}]}
+{"name": "create-file-url", "channel": "local-study-stories-create", "args": [{"title": "File", "content": "f", "url": "file:///tmp/a.txt"}]}
+{"name": "create-retired-url", "channel": "local-study-stories-create", "args": [{"title": "Retired", "content": "See https://enjoy.bot/x and https://api.getenjoyapp.com/y and https://ok.example/z (https://cdn.enjoy.bot/q.png).", "url": "https://enjoy.bot/stories/1", "html": "<img src=\"https://enjoy-storage.baizhiheizi.com/a.png\"><a href=\"https://keep.example/\">k</a>", "metadata": {"image": "https://x.enjoy.bot/i.png", "note": "fine"}}]}
+{"name": "create-retired-with-provenance", "channel": "local-study-stories-create", "args": [{"title": "Retired 2", "content": "c https://enjoy.bot/k", "url": "https://api.enjoy.bot/s", "provenance": {"source": "website", "sourceUrl": "https://given.example/", "blockedResourceUrls": ["https://zzz.enjoy.bot/"]}}]}
+{"name": "create-no-title", "channel": "local-study-stories-create", "args": [{"title": "   ", "content": "x"}]}
+{"name": "create-no-content", "channel": "local-study-stories-create", "args": [{"title": "t", "content": ""}]}
+{"name": "create-missing-fields", "channel": "local-study-stories-create", "args": [{}]}
+{"name": "create-extraction-empty-object", "channel": "local-study-stories-create", "args": [{"title": "Ext", "content": "e", "extraction": {}}]}
+{"name": "create-starred-a", "channel": "local-study-stories-create", "args": [{"title": "Alpha starred", "content": "needle in content", "starred": true}]}
+{"name": "create-percent", "channel": "local-study-stories-create", "args": [{"title": "100% sure", "content": "under_score"}]}
+{"name": "list-all", "channel": "local-study-stories-list", "args": []}
+{"name": "list-empty-params", "channel": "local-study-stories-list", "args": [{}]}
+{"name": "list-page-1-items-2", "channel": "local-study-stories-list", "args": [{"page": 1, "items": 2}]}
+{"name": "list-page-2-items-2", "channel": "local-study-stories-list", "args": [{"page": 2, "items": 2}]}
+{"name": "list-page-beyond", "channel": "local-study-stories-list", "args": [{"page": 99, "items": 2}]}
+{"name": "list-items-0", "channel": "local-study-stories-list", "args": [{"items": 0}]}
+{"name": "list-items-1000", "channel": "local-study-stories-list", "args": [{"items": 1000, "page": 1}]}
+{"name": "list-page-negative", "channel": "local-study-stories-list", "args": [{"page": -3, "items": 3}]}
+{"name": "list-page-fractional", "channel": "local-study-stories-list", "args": [{"page": 2.9, "items": 2.7}]}
+{"name": "list-query-title", "channel": "local-study-stories-list", "args": [{"query": "alpha"}]}
+{"name": "list-query-content", "channel": "local-study-stories-list", "args": [{"query": "  NEEDLE "}]}
+{"name": "list-query-percent", "channel": "local-study-stories-list", "args": [{"query": "100%"}]}
+{"name": "list-query-wildcard", "channel": "local-study-stories-list", "args": [{"query": "under_score"}]}
+{"name": "list-query-blank", "channel": "local-study-stories-list", "args": [{"query": "   "}]}
+{"name": "list-query-none", "channel": "local-study-stories-list", "args": [{"query": "zzzzzz"}]}
+{"name": "list-starred-true", "channel": "local-study-stories-list", "args": [{"starred": true}]}
+{"name": "list-starred-false", "channel": "local-study-stories-list", "args": [{"starred": false, "items": 3}]}
+{"name": "list-starred-and-query", "channel": "local-study-stories-list", "args": [{"starred": true, "query": "story"}]}
+{"name": "get", "channel": "local-study-stories-get", "args": ["$result:create-full:id"]}
+{"name": "get-by-fixed-id", "channel": "local-study-stories-get", "args": ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"]}
+{"name": "get-missing", "channel": "local-study-stories-get", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "update-title", "channel": "local-study-stories-update", "args": ["$result:create-minimal:id", {"title": "  Renamed  "}]}
+{"name": "update-same-values", "channel": "local-study-stories-update", "args": ["$result:create-minimal:id", {"title": "Renamed"}]}
+{"name": "update-metadata-merge", "channel": "local-study-stories-update", "args": ["$result:create-full:id", {"metadata": {"lang": "th", "extra": "1"}}]}
+{"name": "update-extraction", "channel": "local-study-stories-update", "args": ["$result:create-full:id", {"extraction": {"words": ["x", "x"], "idioms": [" y "]}, "extracted": false}]}
+{"name": "update-extraction-null", "channel": "local-study-stories-update", "args": ["$result:create-full:id", {"extraction": null}]}
+{"name": "update-keeps-extraction-null", "channel": "local-study-stories-update", "args": ["$result:create-full:id", {"title": "Full story v2"}]}
+{"name": "update-url", "channel": "local-study-stories-update", "args": ["$result:create-full:id", {"url": "https://example.com/other/"}]}
+{"name": "update-url-to-duplicate-key", "channel": "local-study-stories-update", "args": ["$result:create-query-keeps:id", {"url": "https://example.com/other"}]}
+{"name": "update-url-empty", "channel": "local-study-stories-update", "args": ["$result:create-full:id", {"url": ""}]}
+{"name": "update-keeps-source-key", "channel": "local-study-stories-update", "args": ["$result:create-not-a-url:id", {"content": "changed content"}]}
+{"name": "update-retired", "channel": "local-study-stories-update", "args": ["$result:create-minimal:id", {"content": "now https://enjoy.bot/new here", "metadata": {"m": "https://enjoy.bot/m"}}]}
+{"name": "update-retired-again", "channel": "local-study-stories-update", "args": ["$result:create-minimal:id", {"content": "clean text again", "provenance": {"sourceId": "z"}}]}
+{"name": "update-provenance", "channel": "local-study-stories-update", "args": ["$result:create-file-url:id", {"provenance": {"source": "manual", "importedAt": "2026-01-01T00:00:00.000Z"}}]}
+{"name": "update-empty-title", "channel": "local-study-stories-update", "args": ["$result:create-minimal:id", {"title": ""}]}
+{"name": "update-empty-content", "channel": "local-study-stories-update", "args": ["$result:create-minimal:id", {"content": "  "}]}
+{"name": "update-whitespace-content-ok", "channel": "local-study-stories-update", "args": ["$result:create-minimal:id", {"content": "  kept  "}]}
+{"name": "update-missing", "channel": "local-study-stories-update", "args": ["00000000-0000-4000-8000-000000000000", {"title": "x"}]}
+{"name": "update-foreign", "channel": "local-study-stories-update", "args": ["bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", {"title": "x"}]}
+{"name": "update-starred-flag", "channel": "local-study-stories-update", "args": ["$result:create-percent:id", {"starred": true, "extracted": true}]}
+{"name": "set-starred-true", "channel": "local-study-stories-set-starred", "args": ["$result:create-minimal:id", true]}
+{"name": "set-starred-true-again", "channel": "local-study-stories-set-starred", "args": ["$result:create-minimal:id", true]}
+{"name": "set-starred-false", "channel": "local-study-stories-set-starred", "args": ["$result:create-minimal:id", false]}
+{"name": "set-starred-truthy", "channel": "local-study-stories-set-starred", "args": ["$result:create-minimal:id", 1]}
+{"name": "set-starred-missing", "channel": "local-study-stories-set-starred", "args": ["00000000-0000-4000-8000-000000000000", true]}
+{"name": "upsert-no-story", "channel": "local-study-meanings-upsert", "args": [{"lookup": {"word": "Run", "context": "I run daily.", "meaning": {"definition": "  move fast ", "translation": " วิ่ง ", "pos": "verb", "lemma": "run", "pronunciation": "/rʌn/"}}}]}
+{"name": "upsert-with-story", "channel": "local-study-meanings-upsert", "args": [{"storyId": "$result:create-full:id", "lookup": {"id": "lk-1", "word": "hello", "context": "Hello world.", "contextTranslation": "สวัสดีชาวโลก", "status": "completed", "createdAt": "2026-01-01T00:00:00.000Z", "updatedAt": "2026-01-02T00:00:00.000Z", "meaning": {"id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd", "word": "hello", "definition": "a greeting", "translation": "สวัสดี"}}}]}
+{"name": "upsert-existing-lookup", "channel": "local-study-meanings-upsert", "args": [{"storyId": "$result:create-full:id", "lookup": {"word": "HELLO", "context": "Hello world.", "meaning": {"word": "Hello", "definition": "updated greeting", "translation": "หวัดดี", "lemma": "  "}}}]}
+{"name": "upsert-existing-no-change", "channel": "local-study-meanings-upsert", "args": [{"lookup": {"word": "HELLO", "context": "Hello world.", "meaning": {"word": "Hello", "definition": "updated greeting", "translation": "หวัดดี", "lemma": "  "}}}]}
+{"name": "upsert-same-story-twice", "channel": "local-study-meanings-upsert", "args": [{"storyId": "$result:create-full:id", "lookup": {"word": "hello", "context": "Hello world.", "meaning": {"definition": "third"}}}]}
+{"name": "upsert-second-story", "channel": "local-study-meanings-upsert", "args": [{"storyId": "$result:create-percent:id", "lookup": {"word": "hello", "context": "Hello world.", "meaning": {"definition": "shared across stories"}}}]}
+{"name": "upsert-other-context", "channel": "local-study-meanings-upsert", "args": [{"storyId": "$result:create-percent:id", "lookup": {"word": "world", "context": "  Hello world. ", "meaning": {"word": "", "definition": "", "translation": ""}}}]}
+{"name": "upsert-meaning-word-fallback", "channel": "local-study-meanings-upsert", "args": [{"lookup": {"word": "  Cat ", "context": "A cat.", "meaning": {}}}]}
+{"name": "upsert-no-word", "channel": "local-study-meanings-upsert", "args": [{"lookup": {"word": "  ", "context": "c", "meaning": {"definition": "d"}}}]}
+{"name": "upsert-no-context", "channel": "local-study-meanings-upsert", "args": [{"lookup": {"word": "w", "context": "", "meaning": {"definition": "d"}}}]}
+{"name": "upsert-no-meaning", "channel": "local-study-meanings-upsert", "args": [{"lookup": {"word": "w", "context": "c"}}]}
+{"name": "upsert-null-meaning", "channel": "local-study-meanings-upsert", "args": [{"lookup": {"word": "w", "context": "c", "meaning": null}}]}
+{"name": "upsert-string-meaning", "channel": "local-study-meanings-upsert", "args": [{"lookup": {"word": "w", "context": "c", "meaning": "nope"}}]}
+{"name": "upsert-no-lookup", "channel": "local-study-meanings-upsert", "args": [{}]}
+{"name": "upsert-missing-story", "channel": "local-study-meanings-upsert", "args": [{"storyId": "00000000-0000-4000-8000-000000000000", "lookup": {"word": "w", "context": "c", "meaning": {"definition": "d"}}}]}
+{"name": "upsert-foreign-story", "channel": "local-study-meanings-upsert", "args": [{"storyId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "lookup": {"word": "w", "context": "c", "meaning": {"definition": "d"}}}]}
+{"name": "list-meanings", "channel": "local-study-meanings-list", "args": []}
+{"name": "list-meanings-page", "channel": "local-study-meanings-list", "args": [{"items": 2, "page": 2}]}
+{"name": "list-meanings-query-word", "channel": "local-study-meanings-list", "args": [{"query": "hel"}]}
+{"name": "list-meanings-query-translation", "channel": "local-study-meanings-list", "args": [{"query": "วิ่ง"}]}
+{"name": "list-meanings-query-definition", "channel": "local-study-meanings-list", "args": [{"query": "SHARED"}]}
+{"name": "list-meanings-story", "channel": "local-study-meanings-list", "args": [{"storyId": "$result:create-full:id"}]}
+{"name": "list-meanings-story-shared", "channel": "local-study-meanings-list", "args": [{"storyId": "$result:create-percent:id"}]}
+{"name": "list-meanings-story-none", "channel": "local-study-meanings-list", "args": [{"storyId": "$result:create-minimal:id"}]}
+{"name": "list-meanings-story-foreign", "channel": "local-study-meanings-list", "args": [{"storyId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"}]}
+{"name": "review-set-learning", "channel": "local-study-reviews-set", "args": ["$result:upsert-no-story:id", {"status": "learning", "dueAt": "2026-03-01T10:00:00.000Z"}]}
+{"name": "review-set-same", "channel": "local-study-reviews-set", "args": ["$result:upsert-no-story:id", {"status": "learning", "dueAt": "2026-03-01T10:00:00.000Z"}]}
+{"name": "review-set-same-instant-other-spelling", "channel": "local-study-reviews-set", "args": ["$result:upsert-no-story:id", {"status": "learning", "dueAt": "2026-03-01T17:00:00.000+07:00"}]}
+{"name": "review-set-known-no-due", "channel": "local-study-reviews-set", "args": ["$result:upsert-with-story:id", {"status": "known", "dueAt": null}]}
+{"name": "review-set-new-due", "channel": "local-study-reviews-set", "args": ["$result:upsert-second-story:id", {"status": "new", "dueAt": "2026-02-01T00:00:00.000Z"}]}
+{"name": "review-set-date-only", "channel": "local-study-reviews-set", "args": ["$result:upsert-meaning-word-fallback:id", {"status": "learning", "dueAt": "2026-04-01"}]}
+{"name": "review-invalid-status", "channel": "local-study-reviews-set", "args": ["$result:upsert-no-story:id", {"status": "mastered", "dueAt": null}]}
+{"name": "review-missing-meaning", "channel": "local-study-reviews-set", "args": ["00000000-0000-4000-8000-000000000000", {"status": "new", "dueAt": null}]}
+{"name": "review-invalid-date", "channel": "local-study-reviews-set", "args": ["$result:upsert-no-story:id", {"status": "new", "dueAt": "garbage"}]}
+{"name": "review-invalid-status-beats-missing", "channel": "local-study-reviews-set", "args": ["00000000-0000-4000-8000-000000000000", {"status": "x", "dueAt": null}]}
+{"name": "list-meanings-status-learning", "channel": "local-study-meanings-list", "args": [{"status": "learning"}]}
+{"name": "list-meanings-status-new", "channel": "local-study-meanings-list", "args": [{"status": "new"}]}
+{"name": "list-meanings-status-known", "channel": "local-study-meanings-list", "args": [{"status": "known"}]}
+{"name": "list-meanings-due-before", "channel": "local-study-meanings-list", "args": [{"dueBefore": "2026-03-15T00:00:00.000Z"}]}
+{"name": "list-meanings-due-before-early", "channel": "local-study-meanings-list", "args": [{"dueBefore": "2026-01-01T00:00:00.000Z"}]}
+{"name": "list-meanings-status-and-due", "channel": "local-study-meanings-list", "args": [{"status": "learning", "dueBefore": "2026-03-15T00:00:00.000Z"}]}
+{"name": "list-meanings-status-and-story", "channel": "local-study-meanings-list", "args": [{"status": "known", "storyId": "$result:create-full:id"}]}
+{"name": "list-meanings-all-after-reviews", "channel": "local-study-meanings-list", "args": []}
+{"name": "replace-story", "channel": "local-study-meanings-replace-story", "args": ["$result:create-full:id", {"extraction": {"words": ["run", "hello"], "idioms": []}, "lookups": [{"word": "run", "context": "I run daily.", "meaning": {"definition": "run def v2"}}, {"word": "fresh", "context": "Fresh bread.", "meaning": {"definition": "new", "translation": "สด", "pos": "adj"}}]}]}
+{"name": "list-meanings-after-replace", "channel": "local-study-meanings-list", "args": [{"storyId": "$result:create-full:id"}]}
+{"name": "list-meanings-all-after-replace", "channel": "local-study-meanings-list", "args": []}
+{"name": "replace-story-same", "channel": "local-study-meanings-replace-story", "args": ["$result:create-full:id", {"extraction": {"words": ["run", "hello"], "idioms": []}, "lookups": [{"word": "run", "context": "I run daily.", "meaning": {"definition": "run def v2"}}, {"word": "fresh", "context": "Fresh bread.", "meaning": {"definition": "new", "translation": "สด", "pos": "adj"}}]}]}
+{"name": "replace-story-empty", "channel": "local-study-meanings-replace-story", "args": ["$result:create-percent:id", {"extraction": {"words": [" a "], "idioms": ["a", "a"]}, "lookups": []}]}
+{"name": "list-meanings-after-empty-replace", "channel": "local-study-meanings-list", "args": [{"storyId": "$result:create-percent:id"}]}
+{"name": "replace-story-invalid-lookup", "channel": "local-study-meanings-replace-story", "args": ["$result:create-full:id", {"extraction": {"words": [], "idioms": []}, "lookups": [{"word": "ok", "context": "c", "meaning": {"definition": "d"}}, {"word": "", "context": "c", "meaning": {}}]}]}
+{"name": "replace-story-missing", "channel": "local-study-meanings-replace-story", "args": ["00000000-0000-4000-8000-000000000000", {"extraction": {"words": [], "idioms": []}, "lookups": []}]}
+{"name": "replace-story-invalid-beats-missing", "channel": "local-study-meanings-replace-story", "args": ["00000000-0000-4000-8000-000000000000", {"extraction": {"words": [], "idioms": []}, "lookups": [{"word": "", "context": "c", "meaning": {}}]}]}
+{"name": "replace-story-null-extraction", "channel": "local-study-meanings-replace-story", "args": ["$result:create-percent:id", {"extraction": null, "lookups": []}]}
+{"name": "get-after-replace", "channel": "local-study-stories-get", "args": ["$result:create-full:id"]}
+{"name": "destroy-story-with-shared-meaning", "channel": "local-study-stories-destroy", "args": ["$result:create-full:id"]}
+{"name": "get-destroyed", "channel": "local-study-stories-get", "args": ["$result:create-full:id"]}
+{"name": "list-meanings-after-destroy", "channel": "local-study-meanings-list", "args": []}
+{"name": "destroy-story-last-owner", "channel": "local-study-stories-destroy", "args": ["$result:create-percent:id"]}
+{"name": "list-meanings-after-last-destroy", "channel": "local-study-meanings-list", "args": []}
+{"name": "destroy-missing", "channel": "local-study-stories-destroy", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "destroy-foreign", "channel": "local-study-stories-destroy", "args": ["bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"]}
+{"name": "destroy-twice", "channel": "local-study-stories-destroy", "args": ["$result:create-full:id"]}
+{"name": "list-final", "channel": "local-study-stories-list", "args": [{"items": 100}]}
+{"name": "review-after-meaning-gone", "channel": "local-study-reviews-set", "args": ["$result:upsert-second-story:id", {"status": "known", "dueAt": null}]}

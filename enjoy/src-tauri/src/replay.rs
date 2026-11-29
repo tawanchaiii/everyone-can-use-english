@@ -35,6 +35,7 @@ const REPLAYED: &[&str] = &[
     "chatAgents",
     "chatMembers",
     "chatMessages",
+    "localStudy",
 ];
 
 fn cases_dir() -> PathBuf {
@@ -292,6 +293,18 @@ async fn seed_audio(run: &Run, args: &[Value], audio: &Value) {
     .unwrap();
 }
 
+/// The recorder's `@sql` case: one statement straight on the database, no replacements, no result.
+async fn seed_sql(backend: &Backend, sql: &str) -> Result<Value, String> {
+    let connected = backend.connected().await?;
+    connected
+        .db
+        .conn()?
+        .execute(sql, ())
+        .await
+        .map_err(|error| error.to_string())?;
+    Ok(Value::Null)
+}
+
 async fn replay(namespace: &str) -> Vec<String> {
     let dir = cases_dir();
     let cases = read_jsonl(&dir.join(format!("{namespace}.cases.jsonl")));
@@ -330,18 +343,27 @@ async fn replay(namespace: &str) -> Vec<String> {
             Value::Array(args) => args,
             _ => Vec::new(),
         };
-        let (result, events) = match dispatch_backend(&run.backend, channel, &args).await {
-            Some(result) => (result, std::mem::take(&mut *run.events.lock().unwrap())),
-            // Setup the audios unit has not ported yet: seed what the recording says it made.
-            None if channel == "audios-create" && expected["ok"] == true => {
-                seed_audio(&run, &args, &expected["result"]).await;
-                (
-                    Ok(expected["result"].clone()),
-                    expected["events"].as_array().cloned().unwrap_or_default(),
-                )
+        let (result, events) = if channel == "@sql" {
+            (
+                seed_sql(&run.backend, args[0].as_str().unwrap()).await,
+                Vec::new(),
+            )
+        } else {
+            match dispatch_backend(&run.backend, channel, &args).await {
+                Some(result) => (result, std::mem::take(&mut *run.events.lock().unwrap())),
+                // Setup the audios unit has not ported yet: seed what the recording says it made.
+                None if channel == "audios-create" && expected["ok"] == true => {
+                    seed_audio(&run, &args, &expected["result"]).await;
+                    (
+                        Ok(expected["result"].clone()),
+                        expected["events"].as_array().cloned().unwrap_or_default(),
+                    )
+                }
+                None => (Err(crate::ipc::not_ported(channel)), Vec::new()),
             }
-            None => (Err(crate::ipc::not_ported(channel)), Vec::new()),
         };
+        // The recorder waits between cases, so rows ordered by `updatedAt` never tie on one millisecond.
+        tokio::time::sleep(std::time::Duration::from_millis(2)).await;
         if let Ok(value) = &result {
             run.results.insert(name.clone(), value.clone());
         }

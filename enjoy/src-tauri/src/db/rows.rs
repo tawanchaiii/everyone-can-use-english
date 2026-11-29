@@ -11,13 +11,6 @@ pub enum Kind {
     Text,
     Integer,
     Real,
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "no ported table has a boolean column yet; documents and learning do"
-        )
-    )]
     Bool,
     Json,
     Date,

@@ -13,6 +13,7 @@ pub mod conversations;
 pub mod db;
 pub mod documents;
 pub mod ffmpeg;
+pub mod local_study;
 pub mod messages;
 pub mod notes;
 pub mod segments;

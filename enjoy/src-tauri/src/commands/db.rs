@@ -98,6 +98,8 @@ pub async fn disconnect(backend: &Backend, connection_id: Option<&str>) -> Resul
         return Ok(());
     }
     *slot = None;
+    // A profile change ends its agent requests (`registerCancellation` of the profile scope).
+    backend.acp.close().await;
     Ok(())
 }
 

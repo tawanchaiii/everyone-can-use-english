@@ -3,6 +3,7 @@
 
 mod legacy_dicts;
 
+pub mod acp;
 pub mod app;
 pub mod app_data;
 pub mod app_settings;

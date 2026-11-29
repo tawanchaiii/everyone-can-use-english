@@ -28,7 +28,7 @@ md-5 = "0.10"
 base64 = "0.22"
 sha2 = "0.11"
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "multipart"] }
-tokio = { version = "1", features = ["sync", "time", "macros", "process", "io-util"] }
+tokio = { version = "1", features = ["sync", "time", "macros", "process", "io-util", "rt", "net"] }
 flate2 = "1"
 encoding_rs = "0.8"
 ripemd = "0.1"
@@ -36,6 +36,12 @@ regex = "1"
 zip = { version = "7.3", default-features = false, features = ["deflate"] }
 libc = "0.2"
 scraper = "0.29.0"
+agent-client-protocol = { version = "5.6.1" }
+rmcp = { version = "3.12.0", features = ["server", "transport-streamable-http-server"] }
+axum = "0.8"
+tokio-util = { version = "0.7.20", features = ["compat", "rt"] }
+futures = "0.3.34"
+tower-service = "0.3.3"
 
 [dev-dependencies]
 tempfile = "3.27"

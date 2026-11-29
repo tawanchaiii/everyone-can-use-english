@@ -75,7 +75,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 | Unit | Covers | State |
 |---|---|---|
 | W6.1 learning | learning namespace (studio, lessons, assets) | open |
-| W6.2 acp | acp namespace with installed CLIs (ADR-004) | open, waits for research/acp.md |
+| W6.2 acp | acp namespace with installed CLIs (ADR-004) | done (2026-11-29): `src-tauri/src/acp`: process group + caps, ACP client on `agent-client-protocol` 5.6.1 (own process layer, so no `process` feature), deny-by-default policy, discovery for opencode/gemini and claude/codex adapters, `TextService`, six `enjoy.*` MCP tools on rmcp with bearer grants (401/413/429). Channels `acp-status/invoke/cancel` + `acp-update`. Proof: Rust ports of check-acp-client and check-acp-text-service on the Node fixture agent; live `opencode acp` call (status, answer, model switch). Left: renderer provider list (`AcpProvider` is codex/claude only, so opencode/gemini need a renderer entry), MCP payload schemas validated by W6.1's application, tool-name format of opencode untested (denied by policy until seen) |
 
 ### Wave 7: cut-over
 

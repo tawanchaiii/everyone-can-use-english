@@ -1,6 +1,7 @@
 //! Rust backend of the Enjoy desktop app. It replaces the Electron main process:
 //! the renderer's unchanged preload calls `ipc_invoke` with the same channel names.
 
+pub mod acp;
 mod asr;
 mod backend;
 mod commands;

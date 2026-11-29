@@ -9912,5 +9912,10 @@
     "source": "Open vocabulary",
     "target": "เปิดคำศัพท์",
     "problems": []
+  },
+  "wordLookup.aiMeaningLoading": {
+    "source": "Asking the AI for the meaning…",
+    "target": "กำลังขอความหมายจาก AI…",
+    "problems": []
   }
 }

@@ -1625,7 +1625,8 @@
     "askAi": "Ask AI",
     "askAiPrompt": "Explain “{{word}}” in this sentence: {{sentence}}",
     "savedToVocabularyToast": "\"{{word}}\" was added to your vocabulary.",
-    "openVocabulary": "Open vocabulary"
+    "openVocabulary": "Open vocabulary",
+    "aiMeaningLoading": "Asking the AI for the meaning…"
   },
   "briefForm": {
     "fields": {

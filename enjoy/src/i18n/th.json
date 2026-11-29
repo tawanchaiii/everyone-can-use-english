@@ -1625,7 +1625,8 @@
     "askAi": "ขอความช่วยเหลือจาก AI",
     "askAiPrompt": "อธิบาย “{{word}}” ในประโยคนี้: {{sentence}}",
     "savedToVocabularyToast": "\"{{word}}\" ถูกเพิ่มเข้าไปในคำศัพท์ของคุณ",
-    "openVocabulary": "เปิดคำศัพท์"
+    "openVocabulary": "เปิดคำศัพท์",
+    "aiMeaningLoading": "กำลังขอความหมายจาก AI…"
   },
   "briefForm": {
     "fields": {

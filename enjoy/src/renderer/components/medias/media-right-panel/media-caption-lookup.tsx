@@ -38,6 +38,10 @@ export type LookupAnchor = {
 
 const VIEWPORT_MARGIN = 8;
 
+// Caption tokens keep their punctuation ("index.", "“Hello"); strip it at both ends only, so "don't" stays whole.
+const trimWordPunctuation = (text: string) =>
+  text.trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+
 const TONE_TEXT: Record<string, string> = {
   ok: "text-ej-ok",
   warn: "text-ej-warn",
@@ -86,13 +90,17 @@ export const MediaCaptionLookup = (props: {
   pane: HTMLElement | null;
   onClose: () => void;
 }) => {
-  const { anchor, word, ipa, isPhrase, score, pane, onClose } = props;
+  const { anchor, ipa, isPhrase, score, pane, onClose } = props;
+  const word = trimWordPunctuation(props.word);
   const { EnjoyApp, learningLanguage, nativeLanguage } = useContext(AppSettingsProviderContext);
   const { caption } = useContext(MediaShadowProviderContext);
   const { lookupWord } = useAiCommand();
   const navigate = useNavigate();
 
   const [entries, setEntries] = useState<BilingualEntry[]>();
+  // AI meaning for learners without an offline dictionary: undefined = loading, null = failed.
+  const [aiMeaning, setAiMeaning] = useState<MeaningType | null>();
+  const usesAiMeaning = !isPhrase && !hasBilingualDictionary(nativeLanguage);
   const [saving, setSaving] = useState<boolean>(false);
   const [saved, setSaved] = useState<boolean>(false);
 
@@ -101,13 +109,26 @@ export const MediaCaptionLookup = (props: {
   useEffect(() => {
     setSaved(false);
     setEntries(undefined);
-    if (isPhrase || !word.trim()) return;
-    if (!hasBilingualDictionary(nativeLanguage)) {
-      setEntries([]);
-      return;
-    }
+    setAiMeaning(undefined);
+    if (isPhrase || !word) return;
 
     let cancelled = false;
+    if (!hasBilingualDictionary(nativeLanguage)) {
+      setEntries([]);
+      // lookupWord caches by word + sentence, so "Add to vocabulary" reuses this result.
+      lookupWord({ word, context }).then(
+        (lookup) => {
+          if (!cancelled) setAiMeaning(lookup?.meaning ?? null);
+        },
+        () => {
+          if (!cancelled) setAiMeaning(null);
+        }
+      );
+      return () => {
+        cancelled = true;
+      };
+    }
+
     EnjoyApp.bilingual.lookup("en-vi", word).then(
       (found: BilingualEntry[]) => {
         if (!cancelled) setEntries(found ?? []);
@@ -120,14 +141,17 @@ export const MediaCaptionLookup = (props: {
     return () => {
       cancelled = true;
     };
-  }, [word, isPhrase, nativeLanguage]);
+  }, [word, isPhrase, nativeLanguage, context]);
 
   const entry = entries?.[0];
-  const meaning = entry?.senses
-    ?.flatMap((sense) => sense.glosses)
-    .filter(Boolean)
-    .slice(0, 3)
-    .join("; ");
+  const meaning =
+    entry?.senses
+      ?.flatMap((sense) => sense.glosses)
+      .filter(Boolean)
+      .slice(0, 3)
+      .join("; ") || aiMeaning?.translation;
+  const pos = entry?.pos || aiMeaning?.pos;
+  const loadingMeaning = entries === undefined || (usesAiMeaning && aiMeaning === undefined);
 
   const handleSpeak = () => {
     if (!speakText(word, learningLanguage)) {
@@ -182,7 +206,7 @@ export const MediaCaptionLookup = (props: {
       pane.removeEventListener("scroll", place);
       window.removeEventListener("resize", place);
     };
-  }, [anchor, pane, word, entries, saved]);
+  }, [anchor, pane, word, entries, aiMeaning, saved]);
   const above = position?.above ?? false;
 
   return createPortal(
@@ -231,17 +255,17 @@ export const MediaCaptionLookup = (props: {
           </button>
         </div>
 
-        {!isPhrase && entry?.pos && (
+        {!isPhrase && pos && (
           <div className="mt-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ej-accent-ink">
-            {t(`bilingual.pos.${entry.pos}`, { defaultValue: entry.pos })}
+            {t(`bilingual.pos.${pos}`, { defaultValue: pos })}
           </div>
         )}
 
         <p className="mt-1.5 select-text text-[12.5px] leading-[1.55] text-ej-ink2">
           {isPhrase
             ? t("wordLookup.phraseHint")
-            : entries === undefined
-              ? t("bilingual.loading")
+            : loadingMeaning
+              ? t(usesAiMeaning ? "wordLookup.aiMeaningLoading" : "bilingual.loading")
               : meaning || t("wordLookup.notInDictionary")}
         </p>
 

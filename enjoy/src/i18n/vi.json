@@ -1619,7 +1619,8 @@
     "askAi": "Hỏi AI",
     "askAiPrompt": "Giải thích “{{word}}” trong câu: {{sentence}}",
     "savedToVocabularyToast": "\"{{word}}\" đã được thêm vào vốn từ của bạn.",
-    "openVocabulary": "Mở từ vựng"
+    "openVocabulary": "Mở từ vựng",
+    "aiMeaningLoading": "Đang hỏi AI nghĩa của từ…"
   },
   "briefForm": {
     "fields": {

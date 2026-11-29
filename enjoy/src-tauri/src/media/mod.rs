@@ -6,5 +6,6 @@ pub mod audiowaveform;
 pub mod binaries;
 pub mod ffmpeg;
 pub mod paths;
+pub mod pitch;
 pub mod wav;
 pub mod waveform;

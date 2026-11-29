@@ -94,6 +94,15 @@ pub async fn dispatch_backend(
         return Some(result);
     }
     if let Some(result) = commands::local_study::handle(backend, channel, args).await {
+        if let Some(result) = commands::translation_engine::handle(backend, channel, args).await {
+            return Some(result);
+        }
+        if let Some(result) = commands::learning_asr::handle(backend, channel, args).await {
+            return Some(result);
+        }
+        return Some(result);
+    }
+    if let Some(result) = commands::cloudflare_transcribe::handle(backend, channel, args).await {
         return Some(result);
     }
     None

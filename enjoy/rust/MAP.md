@@ -57,9 +57,9 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 
 | Unit | Covers | State |
 |---|---|---|
-| W4.1 translation-engine | translationEngine (Hy-MT3 server) | open |
-| W4.2 learning-asr | learningAsr (local nemotron server, MAI, Cloudflare), cloudflareTranscribe | open |
-| W4.3 speech | local TTS server engine | open |
+| W4.1 translation-engine | translationEngine (Hy-MT3 server) | done: `commands/translation_engine.rs`, same request as the lmstudio client (one user message, temperature 0.7, no auth header), 4 tests on a mock server, live Hy-MT3 call OK. Left: SDK-style retries; English names come from a fixed ISO 639-1 table, not `Intl.DisplayNames` |
+| W4.2 learning-asr | learningAsr (local nemotron server, MAI, Cloudflare), cloudflareTranscribe | partial: providers (`src/asr.rs`: local_server, MAI, Cloudflare, OpenAI; Azure answers `asr_auth`) with status/refused/limit mapping, `learning-asr-start` (validation, profile check, trusted cache WAV, one whole-WAV request, progress events) and `-cancel`, `cloudflare-transcribe-config-get`; 16 tests; live nemotron call OK. Not ported: after the provider answers, `align_and_build_timeline` in `commands/learning_asr.rs` answers `not_ported:learning-asr-align` (echogarden word alignment, speech-gap repair, study timeline: W5.1), so start ends there; windowing for WAV over 25 MB; Cloudflare token (`learning-asr-start:cloudflare_token`, `cloudflare-transcribe-config-set`: Electron safeStorage Keychain blob) |
+| W4.3 speech | local TTS server engine | partial: `src/tts.rs` (`synthesize_local`, `generate` picks local_server/azure-not-configured), 6 tests, live Kokoro call OK. No IPC channel claimed: `speeches-generate` and `messages-create-speech` also write the `speeches` row and file, which is W2.4; it calls `tts::generate` |
 | W4.4 dictionaries | dict, mdict, bilingual (no en-vi data, ADR-004) | open |
 | W4.5 providers | providers, view (TED, Audible, YouTube pages) | open |
 

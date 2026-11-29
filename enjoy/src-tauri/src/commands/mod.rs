@@ -6,3 +6,4 @@ pub mod app_settings;
 pub mod db;
 pub mod system;
 pub mod user_settings;
+pub mod window;

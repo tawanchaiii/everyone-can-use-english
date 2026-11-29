@@ -20,6 +20,9 @@ async fn dispatch(app: &AppHandle, channel: &str, args: &[Value]) -> IpcResult {
     if let Some(result) = commands::app::handle(app, channel, args) {
         return result;
     }
+    if let Some(result) = commands::window::handle(app, channel, args).await {
+        return result;
+    }
     let backend = app.state::<Backend>();
     dispatch_backend(&backend, channel, args)
         .await

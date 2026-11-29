@@ -6,6 +6,7 @@ mod commands;
 mod db;
 mod i18n;
 mod ipc;
+mod network_policy;
 mod profile;
 mod protocol;
 #[cfg(test)]
@@ -19,6 +20,12 @@ use tauri::{Emitter, Manager};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let result = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .on_window_event(|window, event| {
+            if let Some(webview) = window.app_handle().get_webview_window(window.label()) {
+                commands::window::emit_window_change(&webview, event);
+            }
+        })
         .setup(|app| {
             app.manage(create_backend(app.handle())?);
             Ok(())

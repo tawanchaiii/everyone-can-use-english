@@ -16,9 +16,15 @@
         "title": "Enjoy",
         "url": "tauri.html",
         "width": 1280,
-        "height": 800,
-        "minWidth": 720,
-        "minHeight": 600
+        "height": 720,
+        "minWidth": 800,
+        "minHeight": 600,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": {
+          "x": 10,
+          "y": 8
+        }
       }
     ],
     "security": {
@@ -27,7 +33,12 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["app"],
-    "icon": ["icons/icon.png", "icons/icon.icns"]
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.icns"
+    ]
   }
 }

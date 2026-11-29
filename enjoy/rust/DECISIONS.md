@@ -121,3 +121,9 @@ Status: accepted (2026-11-29), chosen by the user ("ซ่อมใน Rust เ�
 Context: The Rust alignment matches echogarden's DTW within 0.001 ms, but on 6 of 7 recorded clips the DTW words fail the study checks (a zero-length word, or the last word ending past its block). Electron then retried with echogarden's whisper engine, which the Rust port does not have (ADR-004).
 Decision: When a block's DTW words fail the checks, `alignment::study::repair_word_ranges` clamps each word into the block, makes the words monotonic, and gives a zero-length word 20 ms from a neighbour that can spare it; the result is checked again. The answer's `validation.repairedAlignmentWindows` counts the repaired blocks. This is an intended difference from Electron (ADR-007).
 Consequences: 6 of the 7 clips now give a study timeline (5 repaired). A transcript whose words echogarden itself rewrites (kokoro-numbers: "$5 million") still answers `asr_review_required`, because the text check fails before timing matters.
+
+## ADR-022: Tauri is the primary app
+Status: accepted (2026-11-30), user request "ใช้ Tauri เป็นหลัก"
+Context: 189 of 190 Electron IPC channels answer in Rust (only print-as-pdf is left), the release bundle runs on a copy of the real library, and a smoke run over 13 routes shows no errors.
+Decision: `yarn start`, `dev`, `package`, `make` and `test` run the Tauri app; the Electron commands move to `electron:start`, `electron:dev`, `electron:package`, `electron:make`, `electron:publish` and `electron:test`. The Electron code (`src/main`, forge config, Electron dependencies) stays as the reference and as the recorder's subject until the user asks to delete it. Supersedes the part of ADR-003 that kept Electron as the daily app.
+Consequences: The root `enjoy:start`, `enjoy:make` and `enjoy:package` scripts, and the CI workflows that call them, now build the Tauri app; CI targets other than macOS arm64 are untested (ADR-008).

@@ -2,7 +2,7 @@
 
 Goal: a Tauri 2 desktop app whose backend is pure Rust, with the React renderer unchanged and existing user data opening as is. The Electron app stays the reference until cut-over.
 
-Read first: [DECISIONS.md](DECISIONS.md) (ADR-001 to ADR-021), then [HANDOFF.md](HANDOFF.md) when it exists, [GLOSSARY.md](GLOSSARY.md) and [RULES.md](RULES.md).
+Read first: [DECISIONS.md](DECISIONS.md) (ADR-001 to ADR-022), then [HANDOFF.md](HANDOFF.md) when it exists, [GLOSSARY.md](GLOSSARY.md) and [RULES.md](RULES.md).
 Intent and preflight: `analysis/enjoy/INTENT.md`, `analysis/enjoy/PREFLIGHT.md` at the repo root.
 
 ## Research
@@ -81,7 +81,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 
 | Unit | Covers | State |
 |---|---|---|
-| W7.1 cutover | delete Electron, forge, `src/main`, preload; packaging for macOS arm64; e2e on Tauri | partial (2026-11-30): `yarn tauri:build` produces Enjoy.app (163 MiB: 76 MiB app, ffmpeg and ffprobe sidecars; the Electron build shipped about 1.4 GB of payload per the assessment). The release app opened a copy of the real library and rendered the home page with media, covers and the Thai font. A debug smoke run (`ENJOY_SMOKE_ROUTES`) covers 13 routes with no errors. Left: eSpeak-ng and yt-dlp shipping (ADR-017, ADR-020: dev uses Homebrew/system installs), code signing and notarization, the updater (no feed, like Electron), print-as-pdf, making Tauri the default `start`/`make`, then deleting Electron only after the user agrees (`src/preload.ts` stays: the Tauri bridge is built from it) |
+| W7.1 cutover | delete Electron, forge, `src/main`, preload; packaging for macOS arm64; e2e on Tauri | partial (2026-11-30): Tauri is the default `start`/`make`/`test` (ADR-022). `yarn tauri:build` produces Enjoy.app (163 MiB: 76 MiB app, ffmpeg and ffprobe sidecars; the Electron build shipped about 1.4 GB of payload per the assessment). The release app opened a copy of the real library and rendered the home page with media, covers and the Thai font. A debug smoke run (`ENJOY_SMOKE_ROUTES`) covers 13 routes with no errors. Left: eSpeak-ng and yt-dlp shipping (ADR-017, ADR-020: dev uses Homebrew/system installs), code signing and notarization, the updater (no feed, like Electron), print-as-pdf, then deleting Electron only after the user agrees (`src/preload.ts` stays: the Tauri bridge is built from it) |
 
 ## Out of scope
 

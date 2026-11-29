@@ -2,31 +2,24 @@
 
 For a fresh session continuing the Enjoy to Tauri and Rust port. Points to files; read them, do not trust this summary over them.
 
-## Where the port stands (2026-11-29)
+## Where the port stands (2026-11-30)
 
-- Plan, units and states: [MAP.md](MAP.md). Decisions: [DECISIONS.md](DECISIONS.md) ADR-001 to ADR-013 (ADR-014 may be added by the ffmpeg unit).
-- The Tauri app (`enjoy/src-tauri`) runs the unchanged renderer: `enjoy/src/tauri-renderer.ts` loads `src/preload.ts` with `electron` aliased to `src/renderer/platform/electron-shim.ts`, so every IPC channel reaches `ipc_invoke` in `src-tauri/src/ipc.rs`.
-- Working in Rust: settings.json and local profiles, app basics, proxy settings, the Turso database (open, backup, restore, schema, SequelizeMeta check), userSettings, `enjoy://` media with byte ranges (seek verified on macOS).
-- Proof harness: `node scripts/ipc-record.mjs [namespace...]` records Electron results into `rust/app-cases/ipc/`; `cargo test` in `src-tauri` replays the namespaces listed in `REPLAYED` (`src-tauri/src/replay.rs`).
-
-## In progress when this was written
-
-Merged and replayed against Electron (13 namespaces, 327 cases): userSettings, documents, conversations, messages, cacheObjects, transcriptions, segments, notes, chats, chatAgents, chatMembers, chatMessages, localStudy. Also ported: ffmpeg/waveform (argv proven equal to fluent-ffmpeg), window/shell/dialog, enjoy:// protocol, set-user.
-
-Running as subagents in worktrees (merge one at a time, `cargo test` after each): audios/videos (W2.3), recordings/pronunciationAssessments/speeches (W2.4), translation/ASR/TTS providers (W4.1-4.3), dictionaries and decompress (W4.4, W3.3). Agents share `CARGO_TARGET_DIR=enjoy/src-tauri/target` because each worktree target took about 5 GB and the disk filled up.
-
-Merge conflicts recur only in `commands/mod.rs`, the `dispatch_backend` chain in `ipc.rs`, `REPLAYED` in `replay.rs`, `Cargo.toml` and MAP.md rows. Lesson: do not mark shared helpers `expect(dead_code)` for future callers; every merge then trips `unfulfilled_lint_expectations`.
+- Tauri is the primary app (ADR-022): `yarn start`, `dev`, `make`, `test`. Electron stays as the reference under `electron:*` until the user asks to delete it.
+- 189 of 190 Electron IPC channels answer in Rust; `rust/app-cases/unported-channels.txt` lists the rest (print-as-pdf) and the coverage test in `src-tauri/src/ipc.rs` fails if routing regresses.
+- Proof: replay of recorded Electron results for 18 database namespaces plus learning (`src-tauri/src/replay.rs`), recorded ffmpeg argv, echogarden alignment (within 0.001 ms), mdict, providers, learning contract (2036 cases), pronunciation (rust-anything gate 718/718), and a debug smoke run over 13 routes (`ENJOY_SMOKE_ROUTES`).
+- `yarn make` builds Enjoy.app (163 MiB) with ffmpeg/ffprobe sidecars; it ran on a copy of the real library.
+- Decisions: [DECISIONS.md](DECISIONS.md) ADR-001 to ADR-022 (ADR-018 is unused). Open questions and unit states: [MAP.md](MAP.md).
 
 ## How to run
 
-- Rust: `cd enjoy/src-tauri && cargo test && cargo clippy --all-targets -- -D warnings` (toolchain pinned to 1.99.0 for turso).
-- App: start the Tauri Vite server `cd enjoy && yarn vite --config vite.tauri.config.ts` (port 1420), then `cd src-tauri && cargo build && ./target/debug/enjoy`. Debug builds print `[ipc] not ported: <channel>` for each channel the renderer still needs.
-- Never point the Tauri app at the real library while testing: set `SETTINGS_PATH` to a folder whose `settings.json` has `library` on a copy (ADR-012: Turso converts the database to WAL for good).
+- `cd enjoy && yarn test`: Rust tests (toolchain pinned to 1.99.0 for turso) and the localization check. Clippy: `cd src-tauri && cargo clippy --all-targets -- -D warnings`.
+- `yarn dev` runs the app against `enjoy/tmp`; `yarn start` against the real library. While testing, point `SETTINGS_PATH` at a folder whose `settings.json` has `library` on a copy: Turso converts a database to WAL for good (ADR-012). Debug builds print `[ipc] not ported: <channel>`.
+- Parallel units: give each its own worktree, merge one at a time, then run `python3 enjoy/scripts/resolve-port-merge.py` for the registry conflicts. Incremental builds are off (`src-tauri/.cargo/config.toml`) because their caches filled the disk.
 
 ## Next
 
-1. Merge the four running units; ask the user about any case left failing as a proposed known difference (ADR-007).
-2. Then: downloads (W3.3 youtube/yt-dlp), providers and view (W4.5), alignment (W5.1, port echogarden DTW per research/alignment.md) and local pronunciation (W5.2), learning (W6.1), acp (W6.2), app leftovers (disk usage, reset, updater, network diagnostics, proxy refresh, media access, set-library).
-3. Cut-over (W7.1): externalBin for ffmpeg (ADR-014), packaging, e2e on Tauri, delete Electron.
+1. OpenCode learning generation with Code Mode off (a unit was running when this was written; merge it, ADR to come).
+2. Ship eSpeak-ng and yt-dlp inside the bundle (ADR-017, ADR-020), code signing and notarization, print-as-pdf.
+3. Delete Electron only when the user asks (`src/preload.ts` must stay: the Tauri bridge is built from it; the recorders under `scripts/*-record.mjs` need `src/main` to re-record).
 
 Skill to load next: rust-anything (whole-app guide), with poteto-mode.

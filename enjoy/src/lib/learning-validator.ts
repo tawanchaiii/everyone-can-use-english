@@ -290,7 +290,7 @@ function splitSentences(text: string): string[] {
 }
 
 function storyLanguageAssessment(text: string): {
-  clearlyVietnamese: boolean;
+  clearlyNotEnglish: boolean;
   uncertain: boolean;
 } {
   const tokens = (normalizeMatchText(text).match(WORD_PATTERN) ?? []);
@@ -301,9 +301,14 @@ function storyLanguageAssessment(text: string): {
     && diacriticCount >= 2
     && vietnameseFunctionCount >= 1
     && englishFunctionCount === 0;
-  const uncertain = !clearlyVietnamese
+  // Thai has no spaces between words, so count script letters instead of tokens.
+  const thaiLetters = (text.match(/\p{Script=Thai}/gu) ?? []).length;
+  const latinLetters = (text.match(/\p{Script=Latin}/gu) ?? []).length;
+  const clearlyThai = thaiLetters >= 8 && thaiLetters > latinLetters;
+  const clearlyNotEnglish = clearlyVietnamese || clearlyThai;
+  const uncertain = !clearlyNotEnglish
     && (englishFunctionCount === 0 || (diacriticCount > 0 && vietnameseFunctionCount > 0));
-  return { clearlyVietnamese, uncertain };
+  return { clearlyNotEnglish, uncertain };
 }
 
 function targetIdentity(target: LearningTarget): string {
@@ -610,11 +615,11 @@ function addLanguageIssues(
   warnings: ContractValidationIssue[],
 ): void {
   const assessment = storyLanguageAssessment(storyText);
-  if (assessment.clearlyVietnamese) {
+  if (assessment.clearlyNotEnglish) {
     issues.push(issue(
       "story_language_mismatch",
       ["draft", "sections"],
-      "story has strong Vietnamese language signals and is not sufficiently English",
+      "story has strong Vietnamese or Thai language signals and is not sufficiently English",
     ));
   } else if (assessment.uncertain) {
     warnings.push(issue(

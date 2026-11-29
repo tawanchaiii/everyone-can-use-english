@@ -23,6 +23,7 @@ import { UserSettingKeyEnum } from "../../types/enums";
 import { getChatModelRequestPolicy } from "../../lib/chat-model";
 import { normalizeProviderConfig } from "../../lib/ai-providers";
 import { resolveAzureLearningModel } from "../../lib/learning-azure-config";
+import { translationLanguageInstruction } from "../../lib/learner-language";
 import type {
   LearningGenerationProvider,
   LearningNativeCapability,
@@ -282,7 +283,10 @@ async function configuredAzureLearningText(): Promise<AzureLearningTextConfig | 
   };
 }
 
-function generationPrompt(resourceType: GenerateInput["resourceType"]): string {
+const learnerTranslationRule = async (): Promise<string> =>
+  translationLanguageInstruction(await UserSetting.get(UserSettingKeyEnum.NATIVE_LANGUAGE) as string | undefined);
+
+function generationPrompt(resourceType: GenerateInput["resourceType"], translationRule: string): string {
   const submitTool = resourceType === "lesson"
     ? "enjoy.submit_lesson_draft"
     : "enjoy.submit_mindmap";
@@ -317,6 +321,7 @@ function generationPrompt(resourceType: GenerateInput["resourceType"]): string {
     "Use context.rubric explicitly for the required word range and maximum sentence length.",
     `Create one ${payloadName} that satisfies the MCP tool schema and all application validators.`,
     ...validatorRules,
+    translationRule,
     `Call ${submitTool} with schemaVersion 1, the exact jobId, stageId, and attemptId from context, and set expectedRevisionId to context.revisionId.`,
     "If the tool returns accepted false, correct the reported validation issues and resubmit within the allowed limit.",
     "The task is complete only when the submit tool returns accepted true.",
@@ -480,7 +485,7 @@ export class NativeLearningGeneration {
               workspace: directories.workspace,
               privateHome: directories.privateHome,
               model: input.model,
-              prompt: generationPrompt(input.resourceType),
+              prompt: generationPrompt(input.resourceType, await learnerTranslationRule()),
               mcp,
               timeoutMs: NATIVE_TIMEOUT_MS,
               signal,
@@ -800,7 +805,7 @@ export class NativeLearningGeneration {
         workspace: directories.workspace,
         privateHome: directories.privateHome,
         model,
-        prompt: generationPrompt(job.resourceType),
+        prompt: generationPrompt(job.resourceType, await learnerTranslationRule()),
         mcp,
         timeoutMs: NATIVE_TIMEOUT_MS,
         signal,
@@ -830,6 +835,7 @@ export class NativeLearningGeneration {
           resourceType: job.resourceType,
           config,
           signal,
+          translationRule: await learnerTranslationRule(),
         });
       },
     );

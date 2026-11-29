@@ -17,6 +17,7 @@ import {
   VideoIcon,
 } from "lucide-react";
 import { AppSettingsProviderContext } from "@renderer/context";
+import { hasBilingualDictionary } from "@/constants/bilingual-dictionaries";
 import { Dialog, DialogContent, DialogTitle } from "@renderer/components/ui";
 import { GradientCover } from "@renderer/components/enjoy";
 import { cn } from "@renderer/lib/utils";
@@ -58,7 +59,7 @@ export const CommandPalette = (props: {
 }) => {
   const { open, onOpenChange } = props;
   const { t } = useTranslation();
-  const { EnjoyApp } = useContext(AppSettingsProviderContext);
+  const { EnjoyApp, nativeLanguage } = useContext(AppSettingsProviderContext);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [media, setMedia] = useState<PaletteEntry[]>([]);
@@ -106,7 +107,8 @@ export const CommandPalette = (props: {
   }, [open]);
 
   const results = useMemo(() => {
-    const all = [...ROUTES.map((route) => ({ ...route, title: t(route.title), kind: t(route.kind) })), ...media];
+    const routes = hasBilingualDictionary(nativeLanguage) ? ROUTES : ROUTES.filter((route) => route.href !== "/dictionary");
+    const all = [...routes.map((route) => ({ ...route, title: t(route.title), kind: t(route.kind) })), ...media];
     const keyword = query.trim().toLowerCase();
     if (!keyword) return all.slice(0, MAX_RESULTS);
     return all
@@ -116,7 +118,7 @@ export const CommandPalette = (props: {
           .includes(keyword)
       )
       .slice(0, MAX_RESULTS);
-  }, [query, media, t]);
+  }, [query, media, t, nativeLanguage]);
 
   useEffect(() => setActiveIndex(0), [query]);
 

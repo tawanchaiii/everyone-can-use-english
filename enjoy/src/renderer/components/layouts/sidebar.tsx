@@ -39,6 +39,7 @@ import {
 } from "@renderer/context";
 import { useContext, useEffect } from "react";
 import { cn } from "@renderer/lib/utils";
+import { hasBilingualDictionary } from "@/constants/bilingual-dictionaries";
 
 type NavEntry = {
   href: string;
@@ -54,7 +55,8 @@ type NavGroup = {
   items: NavEntry[];
 };
 
-const navGroups = (): NavGroup[] => [
+// The offline dictionary page is English-Vietnamese only.
+const navGroups = (showDictionary: boolean): NavGroup[] => [
   {
     items: [
       { href: "/", label: t("sidebar.home"), Icon: HomeIcon, exact: true },
@@ -97,11 +99,9 @@ const navGroups = (): NavGroup[] => [
         Icon: BookMarkedIcon,
       },
       { href: "/notes", label: t("sidebar.notes"), Icon: NotebookPenIcon },
-      {
-        href: "/dictionary",
-        label: t("sidebar.dictionary"),
-        Icon: LanguagesIcon,
-      },
+      ...(showDictionary
+        ? [{ href: "/dictionary", label: t("sidebar.dictionary"), Icon: LanguagesIcon }]
+        : []),
     ],
   },
 ];
@@ -113,7 +113,7 @@ export const Sidebar = (props: {
   const { setIsCollapsed } = props;
   const location = useLocation();
   const activeTab = location.pathname;
-  const { EnjoyApp, displayPreferences, setDisplayPreferences } =
+  const { EnjoyApp, displayPreferences, setDisplayPreferences, nativeLanguage } =
     useContext(AppSettingsProviderContext);
   const { forceRail } = useContext(LayoutProviderContext);
 
@@ -165,7 +165,7 @@ export const Sidebar = (props: {
         <SidebarHeader isCollapsed={isCollapsed} />
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 pb-3">
-          {navGroups().map((group, index) => (
+          {navGroups(hasBilingualDictionary(nativeLanguage)).map((group, index) => (
             <div key={group.label ?? `group-${index}`} className="mb-1.5">
               {group.label && !isCollapsed && (
                 <div className="ej-label px-2.5 pt-3 pb-1.5">{group.label}</div>

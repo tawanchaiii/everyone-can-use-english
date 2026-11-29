@@ -44,9 +44,9 @@ export const ProfileNameSettings = () => {
   return (
     <SettingGroup>
       <div className="flex items-start justify-between gap-6 rounded-ej border border-ej-line bg-ej-surface px-4 py-3.5">
-        <div className="flex min-w-0 items-start gap-3">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
           <GradientAvatar name={name} id={user.id} size={48} square />
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <div className="text-[13px] font-semibold text-ej-ink">
               {t("settings.yourName")}
             </div>

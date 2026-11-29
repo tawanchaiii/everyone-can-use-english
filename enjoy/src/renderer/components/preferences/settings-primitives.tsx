@@ -54,7 +54,7 @@ export const SettingRow = (props: {
       props.className
     )}
   >
-    <div className="min-w-0">
+    <div className="min-w-0 flex-1">
       <div className="text-[13px] font-semibold text-ej-ink">{props.label}</div>
       {props.description && (
         <div className="mt-0.5 text-xs leading-[1.5] text-ej-muted">

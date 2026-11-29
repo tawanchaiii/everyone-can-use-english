@@ -40,7 +40,7 @@
     "test:dictionaries": "node scripts/download-dictionaries.mjs && node scripts/check-bilingual-dictionaries.mjs",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "node scripts/prepare-tauri-binaries.mjs && tauri build --config src-tauri/tauri.bundle.conf.json"
   },
   "keywords": [],
   "author": {

@@ -106,7 +106,7 @@ async fn delete(connected: &Connected, key: Option<&str>) -> Result<(), String> 
 
 /// `getCloudflareTranscribeConfig()`: the base URL, and whether a token is saved,
 /// never the token itself.
-async fn cloudflare_transcribe_config(connected: &Connected) -> IpcResult {
+pub async fn cloudflare_transcribe_config(connected: &Connected) -> IpcResult {
     let raw = get(connected, CLOUDFLARE_TRANSCRIBE).await?;
     let clean = |field: &str| {
         raw.get(field)

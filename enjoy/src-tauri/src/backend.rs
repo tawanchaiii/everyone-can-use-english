@@ -30,6 +30,8 @@ pub struct Backend {
     pub events: SharedEventSink,
     /// Zip extractions in flight (`src/main/decompresser.ts`).
     pub decompress: crate::commands::decompress::Tasks,
+    /// Text requests to installed ACP agents; cancelled when the profile database disconnects.
+    pub acp: crate::acp::TextService,
     /// Parsed MDX/MDD files, so a lookup does not parse the whole index again.
     pub mdict_readers: crate::commands::mdict::Readers,
     /// `db-on-transaction` events Electron delivers after the call that caused them
@@ -62,6 +64,7 @@ impl Backend {
             documents_dir,
             events: events.into(),
             decompress: Default::default(),
+            acp: crate::acp::TextService::new(),
             mdict_readers: Default::default(),
             late_events: std::sync::Mutex::new(Vec::new()),
             db: RwLock::new(None),

@@ -1,8 +1,5 @@
 # Electron IPC channels the Rust backend does not answer yet. Regenerate with
 # UPDATE_UNPORTED=1 cargo test every_routed_channel_stays_routed
-acp-cancel
-acp-invoke
-acp-status
 app-check-for-updates
 app-create-issue
 app-disk-free

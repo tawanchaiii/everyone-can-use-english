@@ -3,7 +3,7 @@ import type { PracticeGrade } from "../lib/practice-grading";
 import type { GenerationJobAttributes, GenerationStageAttributes, StageAttemptAttributes, PracticeAttemptAttributes } from "../main/db/learning-models";
 
 export type LearningContext = Readonly<{ profileId: string; connectionId: string }>;
-export type LearningGenerationProvider = "codex" | "claude" | "azure-openai";
+export type LearningGenerationProvider = "codex" | "claude" | "opencode" | "azure-openai";
 export type LearningNativeCapability = Readonly<{
   provider: LearningGenerationProvider;
   text: boolean;

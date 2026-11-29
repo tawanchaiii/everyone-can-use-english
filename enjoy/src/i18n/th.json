@@ -1157,10 +1157,10 @@
     "recentEmpty": "ยังไม่มีคำใดถูกพูดขึ้นมาเลย",
     "installed": "พจนานุกรมที่ติดตั้งแล้ว",
     "addMdx": "เพิ่มพจนานุกรม MDX",
-    "addToVocabulary": "เพิ่มเข้าไปในคำศัพท์",
+    "addToVocabulary": "เพิ่มเข้าคลังคำศัพท์",
     "savedToVocabulary": "บันทึกแล้ว",
     "savedToVocabularyToast": "เพิ่ม \"{{word}}\" ไปยังคำศัพท์ของคุณแล้ว",
-    "saveFailed": "ไม่สามารถบันทึกคำนี้เข้าสู่วลีของคุณได้",
+    "saveFailed": "ไม่สามารถบันทึกคำนี้ลงในคำศัพท์ของคุณได้",
     "speak": "พูด",
     "noSpeechVoice": "ยังไม่มีเสียงระบบติดตั้งสำหรับภาษานี้",
     "related": "ที่เกี่ยวข้อง",
@@ -1620,10 +1620,12 @@
     "notInDictionary": "ไม่มีในพจนานุกรมออฟไลน์ กดฟังเพื่อได้ยิน หรือส่งไปให้ AI assistant",
     "pronunciation": "การออกเสียง {{score}} · {{label}}",
     "listen": "ฟัง",
-    "addToVocabulary": "เพิ่มเข้าถังคำศัพท์",
+    "addToVocabulary": "เพิ่มเข้าคลังคำศัพท์",
     "savedToVocabulary": "เก็บไว้",
     "askAi": "ขอความช่วยเหลือจาก AI",
-    "askAiPrompt": "อธิบาย “{{word}}” ในประโยคนี้: {{sentence}}"
+    "askAiPrompt": "อธิบาย “{{word}}” ในประโยคนี้: {{sentence}}",
+    "savedToVocabularyToast": "\"{{word}}\" ถูกเพิ่มเข้าไปในคำศัพท์ของคุณ",
+    "openVocabulary": "เปิดคำศัพท์"
   },
   "briefForm": {
     "fields": {

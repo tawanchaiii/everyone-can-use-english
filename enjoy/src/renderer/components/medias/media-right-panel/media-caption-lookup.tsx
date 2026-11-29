@@ -1,4 +1,6 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { createPortal } from "react-dom";
 import { t } from "i18next";
 import { hasBilingualDictionary } from "@/constants/bilingual-dictionaries";
 import {
@@ -20,6 +22,7 @@ import { useAiCommand } from "@renderer/hooks";
 import { speakText } from "@renderer/lib/speak";
 import { cn } from "@renderer/lib/utils";
 import { scoreTone } from "./caption-words";
+import type { LocalStudyLookup } from "@/types/local-study-api";
 
 export type LookupAnchor = {
   /** Centre of the popover, in pixels from the left edge of the scroll pane. */
@@ -29,7 +32,11 @@ export type LookupAnchor = {
   width: number;
   /** Caret offset inside the popover, so it points back at the word. */
   caret: number;
+  /** Top edge of the word in scrolled content, used when the popover flips above it. */
+  wordTop: number;
 };
+
+const VIEWPORT_MARGIN = 8;
 
 const TONE_TEXT: Record<string, string> = {
   ok: "text-ej-ok",
@@ -75,12 +82,15 @@ export const MediaCaptionLookup = (props: {
   ipa?: string;
   isPhrase: boolean;
   score?: number;
+  /** The caption scroll pane the anchor coordinates are relative to. */
+  pane: HTMLElement | null;
   onClose: () => void;
 }) => {
-  const { anchor, word, ipa, isPhrase, score, onClose } = props;
+  const { anchor, word, ipa, isPhrase, score, pane, onClose } = props;
   const { EnjoyApp, learningLanguage, nativeLanguage } = useContext(AppSettingsProviderContext);
   const { caption } = useContext(MediaShadowProviderContext);
   const { lookupWord } = useAiCommand();
+  const navigate = useNavigate();
 
   const [entries, setEntries] = useState<BilingualEntry[]>();
   const [saving, setSaving] = useState<boolean>(false);
@@ -130,9 +140,14 @@ export const MediaCaptionLookup = (props: {
 
     setSaving(true);
     lookupWord({ word, context })
-      .then((lookup) => {
+      .then(async (lookup) => {
         if (!lookup?.meaning) throw new Error(t("lookupFailed"));
+        // The vocabulary page lists local-study meanings, not cached lookups.
+        await EnjoyApp.localStudy.meanings.upsert({ lookup: lookup as LocalStudyLookup });
         setSaved(true);
+        toast.success(t("wordLookup.savedToVocabularyToast", { word }), {
+          action: { label: t("wordLookup.openVocabulary"), onClick: () => navigate("/vocabulary") },
+        });
       })
       .catch((err) => toast.error(err.message))
       .finally(() => setSaving(false));
@@ -140,22 +155,58 @@ export const MediaCaptionLookup = (props: {
 
   const tone = typeof score === "number" ? scoreTone(score) : null;
 
-  return (
+  // Render in a fixed portal so the scroll pane (overflow-y: auto) cannot clip
+  // the popover. Position it from the word's on-screen rect, flip above the word
+  // when there is no room below (Thai labels make it taller), keep it inside the
+  // window, and follow the word while the pane scrolls.
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState<{ top: number; left: number; caret: number; above: boolean }>();
+  useLayoutEffect(() => {
+    const popover = popoverRef.current;
+    if (!popover || !pane) return;
+    const place = () => {
+      const paneRect = pane.getBoundingClientRect();
+      const height = popover.offsetHeight;
+      const below = paneRect.top + anchor.top - pane.scrollTop;
+      const wordTop = paneRect.top + anchor.wordTop - pane.scrollTop;
+      const above = below + height > window.innerHeight - VIEWPORT_MARGIN && wordTop - 10 - height >= VIEWPORT_MARGIN;
+      const wanted = paneRect.left + anchor.left;
+      const half = anchor.width / 2;
+      const left = Math.min(Math.max(wanted, half + VIEWPORT_MARGIN), window.innerWidth - half - VIEWPORT_MARGIN);
+      setPosition({ top: above ? wordTop - 10 : below, left, caret: anchor.caret + (wanted - left), above });
+    };
+    place();
+    pane.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", place);
+    return () => {
+      pane.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+    };
+  }, [anchor, pane, word, entries, saved]);
+  const above = position?.above ?? false;
+
+  return createPortal(
     <div
-      className="absolute z-[6] animate-rise"
+      ref={popoverRef}
+      className="fixed z-50"
       style={{
-        left: anchor.left,
-        top: anchor.top,
+        left: position?.left ?? anchor.left,
+        top: position?.top ?? anchor.top,
         width: anchor.width,
         boxSizing: "border-box",
-        transform: "translateX(-50%)",
+        transform: above ? "translate(-50%, -100%)" : "translateX(-50%)",
+        visibility: position ? "visible" : "hidden",
       }}
       onClick={(event) => event.stopPropagation()}
     >
-      <div className="relative rounded-[14px] border border-ej-line bg-ej-surface px-3.5 py-3 shadow-ej">
+      {/* animate-rise animates transform, so it must not sit on the element that is translated into place. */}
+      <div className="relative animate-rise rounded-[14px] border border-ej-line bg-ej-surface px-3.5 py-3 shadow-ej">
         <span
-          className="absolute size-[11px] rotate-45 border-l border-t border-ej-line bg-ej-surface"
-          style={{ top: -6, left: anchor.caret }}
+          className={cn(
+            "absolute size-[11px] rotate-45 border-ej-line bg-ej-surface",
+            above ? "border-b border-r" : "border-l border-t"
+          )}
+          style={above ? { bottom: -6, left: position?.caret ?? anchor.caret } : { top: -6, left: position?.caret ?? anchor.caret }}
         />
 
         <div className="relative flex items-start gap-2">
@@ -242,6 +293,7 @@ export const MediaCaptionLookup = (props: {
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

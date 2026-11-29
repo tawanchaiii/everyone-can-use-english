@@ -40,8 +40,6 @@ import {
 
 const POPOVER_MAX_WIDTH = 300;
 const POPOVER_MARGIN = 12;
-/** Rough height of the popover, used to decide whether the pane must scroll. */
-const POPOVER_HEIGHT = 200;
 
 const DOT_TONE: Record<string, string> = {
   ok: "bg-ej-ok",
@@ -164,6 +162,7 @@ export const MediaRightPanel = (props: {
       top,
       width,
       caret: center - (left - width / 2) - 6,
+      wordTop: rect.top - paneRect.top + pane.scrollTop,
     };
   };
 
@@ -186,16 +185,8 @@ export const MediaRightPanel = (props: {
     }
 
     setSelectedIndices(indices);
+    // MediaCaptionLookup measures itself and keeps the popover visible.
     setAnchor(anchorTo(element));
-
-    // Keep the popover inside the visible part of the pane.
-    const pane = paneRef.current;
-    const rect = element.getBoundingClientRect();
-    const paneRect = pane.getBoundingClientRect();
-    const overflow = rect.bottom + POPOVER_HEIGHT - paneRect.bottom;
-    if (overflow > 0) {
-      pane.scrollTo({ top: pane.scrollTop + overflow, behavior: "smooth" });
-    }
   };
 
   const handleSpeakSentence = () => {
@@ -559,6 +550,7 @@ export const MediaRightPanel = (props: {
                 ? wordScores.get(selectedIndices[0])
                 : undefined
             }
+            pane={paneRef.current}
             onClose={closeLookup}
           />
         )}

@@ -5478,7 +5478,7 @@
   },
   "bilingual.addToVocabulary": {
     "source": "Add to vocabulary",
-    "target": "เพิ่มเข้าไปในคำศัพท์",
+    "target": "เพิ่มเข้าคลังคำศัพท์",
     "problems": []
   },
   "bilingual.savedToVocabulary": {
@@ -5493,7 +5493,7 @@
   },
   "bilingual.saveFailed": {
     "source": "Could not save this word to your vocabulary.",
-    "target": "ไม่สามารถบันทึกคำนี้เข้าสู่วลีของคุณได้",
+    "target": "ไม่สามารถบันทึกคำนี้ลงในคำศัพท์ของคุณได้",
     "problems": []
   },
   "bilingual.speak": {
@@ -7488,7 +7488,7 @@
   },
   "wordLookup.addToVocabulary": {
     "source": "Add to vocabulary",
-    "target": "เพิ่มเข้าถังคำศัพท์",
+    "target": "เพิ่มเข้าคลังคำศัพท์",
     "problems": []
   },
   "wordLookup.savedToVocabulary": {
@@ -9901,6 +9901,16 @@
   "learningStudio.generationError.speechLocalServerUnavailable": {
     "source": "The local speech server is not running. Start it, then retry.",
     "target": "เซิร์ฟเวอร์การพูดในเครื่องไม่ได้ทำงานอยู่ ให้เริ่มมัน จากนั้นลองใหม่",
+    "problems": []
+  },
+  "wordLookup.savedToVocabularyToast": {
+    "source": "\"{{word}}\" was added to your vocabulary.",
+    "target": "\"{{word}}\" ถูกเพิ่มเข้าไปในคำศัพท์ของคุณ",
+    "problems": []
+  },
+  "wordLookup.openVocabulary": {
+    "source": "Open vocabulary",
+    "target": "เปิดคำศัพท์",
     "problems": []
   }
 }

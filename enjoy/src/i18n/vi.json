@@ -1617,7 +1617,9 @@
     "addToVocabulary": "Thêm vào từ vựng",
     "savedToVocabulary": "Đã lưu",
     "askAi": "Hỏi AI",
-    "askAiPrompt": "Giải thích “{{word}}” trong câu: {{sentence}}"
+    "askAiPrompt": "Giải thích “{{word}}” trong câu: {{sentence}}",
+    "savedToVocabularyToast": "\"{{word}}\" đã được thêm vào vốn từ của bạn.",
+    "openVocabulary": "Mở từ vựng"
   },
   "briefForm": {
     "fields": {

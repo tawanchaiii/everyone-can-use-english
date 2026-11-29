@@ -147,6 +147,7 @@ mod tests {
             db,
             connection_id: "c".into(),
             profile_id: "local".into(),
+            learning: crate::commands::learning::LearningRuntime::new(dir.to_path_buf()),
         }
     }
 

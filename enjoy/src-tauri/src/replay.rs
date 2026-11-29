@@ -41,6 +41,7 @@ const REPLAYED: &[&str] = &[
     "recordings",
     "pronunciationAssessments",
     "speeches",
+    "learning",
 ];
 
 fn cases_dir() -> PathBuf {
@@ -136,6 +137,8 @@ impl Run {
                 Value::Array(items.iter().map(|item| self.resolve(item)).collect())
             }
             Value::Object(map) if map.contains_key("$base64") => value.clone(),
+            // A Uint8Array in Electron; the Tauri bridge sends every byte array as `$base64`.
+            Value::Object(map) if map.contains_key("$uint8") => json!({"$base64": map["$uint8"]}),
             Value::Object(map) => Value::Object(
                 map.iter()
                     .map(|(k, v)| (k.clone(), self.resolve(v)))
@@ -270,11 +273,47 @@ fn outcome(result: &Result<Value, String>, events: Vec<Value>) -> Value {
     }
 }
 
-/// The recorder's `@sql` pseudo-channel for statements that return nothing: `args[0]` runs as is.
-async fn run_sql(run: &Run, sql: &str) {
+/// The recorder's `@sql` pseudo-channel for statements that return nothing: `args[0]` runs
+/// with `args[1]`'s named replacements inlined, as Sequelize's `replacements` does.
+async fn run_sql(run: &Run, sql: &str, replacements: Option<&Value>) {
     let connected = run.backend.connected().await.unwrap();
     let conn = connected.db.conn().unwrap();
-    crate::db::rows::execute(&conn, sql, vec![]).await.unwrap();
+    let sql = inline_replacements(sql, replacements.and_then(Value::as_object));
+    crate::db::rows::execute(&conn, &sql, vec![]).await.unwrap();
+}
+
+/// `:name` outside string literals becomes the value quoted as a SQL string.
+fn inline_replacements(sql: &str, replacements: Option<&Map<String, Value>>) -> String {
+    let Some(replacements) = replacements else {
+        return sql.to_string();
+    };
+    let (mut out, mut in_string) = (String::new(), false);
+    let mut chars = sql.char_indices().peekable();
+    while let Some((index, c)) = chars.next() {
+        if c == '\'' {
+            in_string = !in_string;
+        }
+        let name: String = sql[index + c.len_utf8()..]
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+            .collect();
+        let value = (c == ':' && !in_string && !name.starts_with(|c: char| c.is_ascii_digit()))
+            .then(|| replacements.get(&name))
+            .flatten();
+        match value {
+            Some(value) => {
+                let text = value
+                    .as_str()
+                    .map_or_else(|| value.to_string(), str::to_string);
+                out.push_str(&format!("'{}'", text.replace('\'', "''")));
+                for _ in 0..name.chars().count() {
+                    chars.next();
+                }
+            }
+            None => out.push(c),
+        }
+    }
+    out
 }
 
 /// The recorder waits after each case for fire-and-forget model hooks. The Rust one is the
@@ -326,7 +365,7 @@ async fn replay(namespace: &str) -> Vec<String> {
         let dispatched = match channel {
             "@wait" => Some(Ok(Value::Null)),
             "@sql" => {
-                run_sql(&run, args[0].as_str().unwrap()).await;
+                run_sql(&run, args[0].as_str().unwrap(), args.get(1)).await;
                 Some(Ok(Value::Null))
             }
             _ => dispatch_backend(&run.backend, channel, &args).await,

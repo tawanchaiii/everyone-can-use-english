@@ -75,14 +75,23 @@ fn serve_enjoy_url(
     request: &tauri::http::Request<Vec<u8>>,
 ) -> tauri::http::Response<Vec<u8>> {
     let uri = request.uri().to_string();
-    if protocol::is_learning_asset(&uri) {
-        return protocol::learning_asset_unavailable();
-    }
     let backend = app.state::<Backend>();
     let range = request
         .headers()
         .get("range")
         .and_then(|value| value.to_str().ok());
+    if protocol::is_learning_asset(&uri) {
+        return tauri::async_runtime::block_on(async {
+            let connected = backend.db.read().await.clone();
+            commands::learning::serve_asset(
+                connected.as_deref(),
+                &uri,
+                request.method().as_str(),
+                range,
+            )
+            .await
+        });
+    }
     match backend.library_path() {
         Ok(library) => match protocol::resolve_path(
             &uri,

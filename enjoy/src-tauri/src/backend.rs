@@ -125,7 +125,7 @@ impl Backend {
         ))
     }
 
-    fn persist_local_profile_pointer(
+    pub fn persist_local_profile_pointer(
         &self,
         profile: &LocalProfile,
         ids_to_backup: &[String],

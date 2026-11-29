@@ -120,7 +120,7 @@ const stubPlugin = {
 // One bundle per script run; each run imports a fresh copy so db singleton state (shuttingDown) starts clean.
 async function bundle(dest) {
   await build({
-    stdin: { contents: `export { default as db } from './src/main/db/index'; export { ipcMain } from 'electron'; export { registerLearningIpc } from './src/main/learning/ipc';`, resolveDir: root, loader: "ts" },
+    stdin: { contents: `export { default as db } from './src/main/db/index'; export { ipcMain } from 'electron'; export { registerLearningIpc } from './src/main/learning/ipc'; export { NativeLearningGeneration } from './src/main/learning/native-generation';`, resolveDir: root, loader: "ts" },
     bundle: true, platform: "node", format: "esm", outfile: dest, packages: "external", logLevel: "error", tsconfig: path.join(root, "tsconfig.json"),
     plugins: [stubPlugin],
   });
@@ -167,6 +167,27 @@ const toRenderer = (value) => {
   return json === undefined ? undefined : JSON.parse(json);
 };
 
+// learningGeneration: every native agent plays the conversation of fixtures/learning-generation.json, the same one the
+// Rust replay's fixture ACP agent plays (scripts/fixtures/acp/learning-conversation.mjs), through the real MCP server.
+// No speech is configured, so narration stages fail with speech_not_configured on both sides.
+async function useFixtureAgents(runtime, NativeLearningGeneration) {
+  const { learningConversation } = await import(pathToFileURL(path.join(root, "scripts/fixtures/acp/learning-conversation.mjs")).href);
+  const script = JSON.parse(await readFile(path.join(casesDir, "fixtures/learning-generation.json"), "utf8"));
+  const agent = (provider) => ({
+    async run(request) {
+      await learningConversation({ url: request.mcp.url, headers: { Authorization: `Bearer ${request.mcp.token}` }, script, signal: request.signal });
+      return { provider, text: "fixture", images: [], model: null };
+    },
+  });
+  const probe = async (provider) => ({ provider, executable: { path: "/fixture-agent" }, version: "1", authenticated: true, text: true, image: false, reason: null });
+  runtime.generation = new NativeLearningGeneration(runtime, {
+    probe,
+    adapters: { codex: agent("codex"), claude: agent("claude") },
+    imageProbe: async (provider) => ({ ...(await probe(provider)), text: false }),
+    speechProviderFactory: async () => null,
+  });
+}
+
 async function runNamespace(ns, bundleFile, runIndex) {
   const cases = (await readFile(path.join(casesDir, `${ns}.cases.jsonl`), "utf8")).split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
   const tmp = await realpath(await mkdtemp(path.join(os.tmpdir(), "ipc-record-")));
@@ -204,7 +225,7 @@ async function runNamespace(ns, bundleFile, runIndex) {
       paths: { userData, documents: tmp, temp: tmp, downloads: tmp, appData: tmp, logs: tmp },
       sendEvent: (channel, ...args) => events.push({ channel, args }),
     };
-    const { db, registerLearningIpc } = await import(pathToFileURL(path.join(work, "subject.mjs")).href + `?run=${runIndex}`);
+    const { db, registerLearningIpc, NativeLearningGeneration } = await import(pathToFileURL(path.join(work, "subject.mjs")).href + `?run=${runIndex}`);
     db.registerIpcHandlers();
     // The renderer's main frame, as window.ts pins it for the learning guard.
     const mainFrameUrl = "http://localhost:1420/";
@@ -214,6 +235,7 @@ async function runNamespace(ns, bundleFile, runIndex) {
     registerLearningIpc({ webContents: sender }, mainFrameUrl, () => db.learning);
     const connected = await globalThis.__ipc.handlers.get("db-connect")({});
     if (connected.state !== "connected") throw new Error(`db-connect failed: ${connected.error}`);
+    if (ns === "learningGeneration") await useFixtureAgents(db.learning, NativeLearningGeneration);
     events = [];
 
     const results = new Map();

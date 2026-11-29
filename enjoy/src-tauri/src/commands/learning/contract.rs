@@ -1084,9 +1084,66 @@ pub fn validate_mindmap_graph(graph: &Value) -> Vec<Issue> {
     issues
 }
 
+/// `validateGeneratedMindmapGraph`: a valid graph and brief, plus study groups, IPA on every
+/// nonroot node and, for an illustrated brief, an illustration on every group.
+pub fn validate_generated_mindmap_graph(graph: &Value, brief: &Value) -> Vec<Issue> {
+    let mut issues = validate_mindmap_graph(graph);
+    if !map_brief(brief) {
+        issues.push(schema_issue("brief"));
+    }
+    if !issues.is_empty() {
+        return issues;
+    }
+    if graph.get("studyGroups").is_none_or(Value::is_null) {
+        issues.push(issue(
+            "missing_study_groups",
+            path!["graph", "studyGroups"],
+            "newly generated mindmaps require study groups".into(),
+        ));
+    }
+    for (index, node) in graph["nodes"].as_array().into_iter().flatten().enumerate() {
+        let empty = node["ipa"].as_str().is_none_or(str::is_empty);
+        if node["id"] != graph["rootNodeId"] && empty {
+            issues.push(issue(
+                "missing_ipa",
+                path!["graph", "nodes", index, "ipa"],
+                format!(
+                    "newly generated nonroot node requires IPA: {}",
+                    node["id"].as_str().unwrap_or_default()
+                ),
+            ));
+        }
+    }
+    if brief["illustrations"] == true {
+        let groups = graph["studyGroups"].as_array().into_iter().flatten();
+        for (index, group) in groups.enumerate() {
+            if group.get("illustration").is_none_or(Value::is_null) {
+                issues.push(issue(
+                    "missing_illustration",
+                    path!["graph", "studyGroups", index, "illustration"],
+                    format!(
+                        "illustrated map group requires an illustration: {}",
+                        group["id"].as_str().unwrap_or_default()
+                    ),
+                ));
+            }
+        }
+    }
+    issues
+}
+
 // ---------------------------------------------------------------------------------------------
 // CEFR rubric
 // ---------------------------------------------------------------------------------------------
+
+/// `getCefrRubric` as the job context sends it.
+pub fn rubric_json(level: &str, length: &str) -> Value {
+    let rubric = rubric(level, length);
+    serde_json::json!({
+        "wordRange": [rubric.words.0, rubric.words.1],
+        "maxSentenceWords": rubric.max_sentence_words,
+    })
+}
 
 struct Rubric {
     words: (usize, usize),

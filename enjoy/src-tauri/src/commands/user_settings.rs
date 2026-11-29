@@ -147,7 +147,12 @@ mod tests {
             db,
             connection_id: "c".into(),
             profile_id: "local".into(),
-            learning: crate::commands::learning::LearningRuntime::new(dir.to_path_buf()),
+            learning: crate::commands::learning::LearningRuntime::new(
+                dir.to_path_buf(),
+                Box::new(crate::commands::learning::AcpGeneration::new(
+                    std::sync::Arc::new(|_: &str| Err("native_unavailable".to_string())),
+                )),
+            ),
         }
     }
 

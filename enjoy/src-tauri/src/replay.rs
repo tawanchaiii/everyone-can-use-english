@@ -22,7 +22,13 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 /// Namespaces whose Rust port is complete enough to replay. Add a namespace when its domain lands.
-const REPLAYED: &[&str] = &["userSettings"];
+const REPLAYED: &[&str] = &[
+    "userSettings",
+    "chats",
+    "chatAgents",
+    "chatMembers",
+    "chatMessages",
+];
 
 fn cases_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../rust/app-cases/ipc")
@@ -159,14 +165,20 @@ impl Normalizer {
                 }
             }
             Value::Array(items) => {
-                let mut out: Vec<Value> = items
-                    .iter()
-                    .map(|item| self.normalize(item, None))
-                    .collect();
+                // Sort by content before numbering uuids, so the numbers do not depend on the
+                // order the items came back in. Each item is keyed on its own, with fresh numbers.
+                let mut ordered: Vec<&Value> = items.iter().collect();
                 if matches!(key, Some("events" | "members")) {
-                    out.sort_by_key(|item| item.to_string());
+                    ordered.sort_by_cached_key(|item| {
+                        Normalizer::new(&self.tmp).normalize(item, None).to_string()
+                    });
                 }
-                Value::Array(out)
+                Value::Array(
+                    ordered
+                        .into_iter()
+                        .map(|item| self.normalize(item, None))
+                        .collect(),
+                )
             }
             Value::Object(map) => Value::Object(
                 map.iter()

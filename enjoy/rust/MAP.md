@@ -42,6 +42,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 | W2.3 media-records | audios, videos, transcriptions, segments, waveforms | open |
 | W2.4 practice-records | recordings, pronunciationAssessments, speeches, notes | open |
 | W2.5 conversations | conversations, messages, chats, chatAgents, chatMembers, chatMessages | open |
+| W2.5b chats | chats, chatAgents, chatMembers, chatMessages | done for recorded cases (2026-11-29): 89 of 89 replay cases pass (chats 29, chatAgents 18, chatMembers 22, chatMessages 20). Left: messages with a recording or speech answer `not_ported` (needs W2.4), and `recordingUrl` stops at the missing-file error |
 | W2.6 documents-study | documents, localStudy | open |
 
 ### Wave 3: media tools

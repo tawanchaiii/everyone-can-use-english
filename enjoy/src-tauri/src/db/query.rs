@@ -1,10 +1,6 @@
 //! SELECTs built from the plain Sequelize `FindOptions` the renderer sends
 //! (`where` equality, `order`, `limit`, `offset`). Attribute names are checked
 //! against the model, so renderer input never reaches the SQL text.
-#![expect(
-    dead_code,
-    reason = "the data domains ported from W2.3 on build their queries with it"
-)]
 
 use crate::db::rows::{self, Model, Row};
 use serde_json::Value;

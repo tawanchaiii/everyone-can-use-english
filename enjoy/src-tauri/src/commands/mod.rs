@@ -3,6 +3,11 @@
 
 pub mod app;
 pub mod app_settings;
+pub mod chat_agents;
+pub mod chat_common;
+pub mod chat_members;
+pub mod chat_messages;
+pub mod chats;
 pub mod db;
 pub mod system;
 pub mod user_settings;

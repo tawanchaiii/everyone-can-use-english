@@ -47,6 +47,18 @@ pub async fn dispatch_backend(
     if let Some(result) = commands::db::handle(backend, channel, args).await {
         return Some(result);
     }
+    if let Some(result) = commands::chats::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::chat_agents::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::chat_members::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::chat_messages::handle(backend, channel, args).await {
+        return Some(result);
+    }
     commands::user_settings::handle(backend, channel, args).await
 }
 

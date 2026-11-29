@@ -46,6 +46,7 @@ fn review(message: &str) -> AsrError {
         code: "asr_review_required",
         message: message.into(),
         retry_after_ms: None,
+        range: None,
     }
 }
 
@@ -574,6 +575,7 @@ pub fn align_study_window(
             code: "asr_invalid_audio",
             message: "Alignment audio is empty.".into(),
             retry_after_ms: None,
+            range: None,
         });
     }
     if !offset_seconds.is_finite()
@@ -585,6 +587,7 @@ pub fn align_study_window(
             code: "asr_invalid_audio",
             message: "Alignment window bounds are invalid.".into(),
             retry_after_ms: None,
+            range: None,
         });
     }
     if lexical_units(text).is_empty() {

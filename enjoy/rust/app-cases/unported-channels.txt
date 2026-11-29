@@ -30,8 +30,6 @@ echogarden-get-packages-dir
 echogarden-recognize
 echogarden-transcode
 echogarden-word-to-sentence-timeline
-learning-context
-learning-request
 print-as-pdf
 system-preferences-media-access
 system-proxy-refresh

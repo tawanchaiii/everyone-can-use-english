@@ -1275,6 +1275,7 @@ dependencies = [
  "chrono",
  "encoding_rs",
  "flate2",
+ "icu_normalizer",
  "md-5",
  "mime_guess",
  "regex",

@@ -1,7 +1,7 @@
 //! `db` namespace: connect, disconnect, backup and restore (`src/main/db/index.ts`).
 
 use crate::backend::{Backend, Connected};
-use crate::commands::user_settings;
+use crate::commands::{learning, user_settings};
 use crate::db::Db;
 use crate::ipc::{IpcResult, json};
 use serde_json::{Value, json as value};
@@ -73,11 +73,19 @@ async fn connect_internal(backend: &Backend) -> Result<Arc<Connected>, String> {
         Some(Value::Number(id)) => id.to_string(),
         _ => return Err("Database profile is not ready".into()),
     };
+    // The learning asset root lives under the canonical profile folder (`fs.realpath`), because
+    // the asset store refuses symlinked path components.
+    let user_data = backend
+        .user_data_path()?
+        .ok_or("Database profile is not ready")?;
+    let user_data = fs::canonicalize(&user_data).map_err(|error| error.to_string())?;
     let connected = Arc::new(Connected {
         db,
         connection_id: uuid::Uuid::new_v4().to_string(),
         profile_id,
+        learning: learning::LearningRuntime::new(user_data),
     });
+    learning::open(&connected).await?;
     *backend.db.write().await = Some(connected.clone());
     if let Err(error) = backup(backend, false).await {
         eprintln!("[db] daily backup failed: {error}");
@@ -97,7 +105,12 @@ pub async fn disconnect(backend: &Backend, connection_id: Option<&str>) -> Resul
     }) {
         return Ok(());
     }
-    *slot = None;
+    let closing = slot.take();
+    drop(slot);
+    // Learning writes in flight finish on the old connection before it goes away.
+    if let Some(connected) = closing {
+        connected.learning.close().await;
+    }
     Ok(())
 }
 

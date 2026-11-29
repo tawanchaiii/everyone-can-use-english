@@ -53,6 +53,8 @@ pub struct Connected {
     pub db: Db,
     pub connection_id: String,
     pub profile_id: String,
+    /// The learning studio bound to this connection (`db.learning` in Electron).
+    pub learning: crate::commands::learning::LearningRuntime,
 }
 
 impl Backend {

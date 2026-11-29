@@ -36,7 +36,7 @@ pub fn is_learning_asset(uri: &str) -> bool {
         .starts_with("library/learning-assets/")
 }
 
-/// The learning runtime answers its own assets; until it is ported (W6.1) this is
+/// The learning runtime answers its own assets (`commands::learning::serve_asset`); this is
 /// Electron's answer when `db.learning` is not open.
 pub fn learning_asset_unavailable() -> Response<Vec<u8>> {
     Response::builder()

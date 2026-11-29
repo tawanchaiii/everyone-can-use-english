@@ -86,6 +86,7 @@ pub async fn dispatch_backend(
         recordings,
         pronunciation_assessments,
         speeches,
+        learning,
     );
     if let Some(result) = commands::dict::handle(backend, channel, args).await {
         return Some(result);

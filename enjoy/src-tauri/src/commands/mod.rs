@@ -21,6 +21,7 @@ pub mod decompress;
 pub mod dict;
 pub mod documents;
 pub mod ffmpeg;
+pub mod learning;
 pub mod learning_asr;
 pub mod local_study;
 pub mod mdict;

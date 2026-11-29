@@ -1,0 +1,39 @@
+{"name": "create-compressed", "channel": "audios-create", "args": ["$TMP/fixtures/one-second.wav", {"name": "Tone"}]}
+{"name": "create-raw", "channel": "audios-create", "args": ["$TMP/fixtures/two-seconds.wav", {"name": "Tone Two", "compressing": false}]}
+{"name": "create-default-name", "channel": "audios-create", "args": ["$TMP/fixtures/my_audio-clip2.wav", {"compressing": false, "coverUrl": "https://example.com/cover.png", "originalText": "hello there"}]}
+{"name": "create-duplicate", "channel": "audios-create", "args": ["$TMP/fixtures/one-second.wav", {"name": "Other name"}]}
+{"name": "create-duplicate-no-params", "channel": "audios-create", "args": ["$TMP/fixtures/two-seconds.wav"]}
+{"name": "create-missing", "channel": "audios-create", "args": ["$TMP/fixtures/missing.wav"]}
+{"name": "create-unsupported", "channel": "audios-create", "args": ["$TMP/fixtures/unsupported.xyz"]}
+{"name": "create-broken", "channel": "audios-create", "args": ["$TMP/fixtures/broken.mp3"]}
+{"name": "create-video", "channel": "audios-create", "args": ["$TMP/fixtures/tiny.mp4", {"name": "Tiny clip", "compressing": false}]}
+{"name": "wait-cover", "channel": "@wait", "args": [2000]}
+{"name": "find-all", "channel": "audios-find-all", "args": [{}]}
+{"name": "find-all-query", "channel": "audios-find-all", "args": [{"query": "tone"}]}
+{"name": "find-all-query-over-where", "channel": "audios-find-all", "args": [{"query": "Two", "where": {"name": "ignored"}}]}
+{"name": "find-all-where", "channel": "audios-find-all", "args": [{"where": {"id": "$result:create-raw:id"}}]}
+{"name": "find-all-where-none", "channel": "audios-find-all", "args": [{"where": {"name": "nothing"}}]}
+{"name": "find-all-order", "channel": "audios-find-all", "args": [{"order": [["name", "DESC"]]}]}
+{"name": "find-all-page", "channel": "audios-find-all", "args": [{"order": [["name", "ASC"]], "limit": 1, "offset": 1}]}
+{"name": "find-one-id", "channel": "audios-find-one", "args": [{"id": "$result:create-raw:id"}]}
+{"name": "find-one-md5", "channel": "audios-find-one", "args": [{"md5": "$result:create-compressed:md5"}]}
+{"name": "find-one-none", "channel": "audios-find-one", "args": [{"name": "nothing"}]}
+{"name": "update-fields", "channel": "audios-update", "args": ["$result:create-compressed:id", {"name": "Tone Renamed", "description": "A tone", "language": "en", "coverUrl": "https://example.com/new.png", "source": "https://example.com/a.wav"}]}
+{"name": "update-same", "channel": "audios-update", "args": ["$result:create-compressed:id", {"name": "Tone Renamed"}]}
+{"name": "update-metadata", "channel": "audios-update", "args": ["$result:create-raw:id", {"metadata": {"extname": ".wav", "duration": 5}}]}
+{"name": "update-missing", "channel": "audios-update", "args": ["00000000-0000-4000-8000-000000000000", {"name": "x"}]}
+{"name": "find-all-after-update", "channel": "audios-find-all", "args": [{}]}
+{"name": "crop", "channel": "audios-crop", "args": ["$result:create-compressed:id", {"startTime": 0.1, "endTime": 0.6}]}
+{"name": "crop-raw", "channel": "audios-crop", "args": ["$result:create-raw:id", {"startTime": 0, "endTime": 1}]}
+{"name": "crop-missing", "channel": "audios-crop", "args": ["00000000-0000-4000-8000-000000000000", {"startTime": 0, "endTime": 1}]}
+{"name": "crop-no-params", "channel": "audios-crop", "args": ["$result:create-raw:id", {}]}
+{"name": "destroy-with-transcription", "channel": "audios-destroy", "args": ["$result:create-default-name:id"]}
+{"name": "destroy-missing", "channel": "audios-destroy", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "recreate", "channel": "audios-create", "args": ["$TMP/fixtures/my_audio-clip2.wav", {"compressing": false}]}
+{"name": "transcription-after-recreate", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Audio", "targetId": "$result:recreate:id"}]}
+{"name": "lose-file", "channel": "@sql", "args": ["UPDATE audios SET md5 = 'lost' WHERE name = 'Tone Two'"]}
+{"name": "clean-up", "channel": "audios-clean-up", "args": []}
+{"name": "find-all-after-clean-up", "channel": "audios-find-all", "args": [{}]}
+{"name": "destroy", "channel": "audios-destroy", "args": ["$result:create-compressed:id"]}
+{"name": "find-one-after-destroy", "channel": "audios-find-one", "args": [{"id": "$result:create-compressed:id"}]}
+{"name": "crop-after-destroy", "channel": "audios-crop", "args": ["$result:create-compressed:id", {"startTime": 0, "endTime": 1}]}

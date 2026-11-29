@@ -6,6 +6,7 @@
 //! `Model::to_json` produces and `rows::encode` accepts, so a map that was just
 //! inserted is also the `toJSON()` of a freshly created instance.
 
+use crate::backend::Backend;
 use crate::db::query::Find;
 use crate::db::rows::{self, Column, Kind, Model};
 use serde_json::{Map, Value};
@@ -125,6 +126,28 @@ pub async fn update(
 /// compare by value, objects and arrays always count as changed.
 pub fn changed(old: Option<&Value>, new: &Value) -> bool {
     matches!(new, Value::Object(_) | Value::Array(_)) || old != Some(new)
+}
+
+/// JavaScript truthiness of a JSON value.
+pub fn truthy(value: &Value) -> bool {
+    match value {
+        Value::Null => false,
+        Value::Bool(flag) => *flag,
+        Value::Number(n) => n.as_f64().is_some_and(|n| n != 0.0),
+        Value::String(text) => !text.is_empty(),
+        _ => true,
+    }
+}
+
+/// `uuidv5(`${userId}/${md5}`, uuidv5.URL)`: the id a library file gets, the same on every machine.
+pub fn content_id(backend: &Backend, md5: &str) -> Result<String, String> {
+    let user_id = match backend.settings.get("user.id")? {
+        Some(Value::String(id)) => id,
+        Some(other) => other.to_string(),
+        None => "undefined".into(),
+    };
+    let name = format!("{user_id}/{md5}");
+    Ok(uuid::Uuid::new_v5(&uuid::Uuid::NAMESPACE_URL, name.as_bytes()).to_string())
 }
 
 pub fn text(value: Option<&Value>) -> &str {

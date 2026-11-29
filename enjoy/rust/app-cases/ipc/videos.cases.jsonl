@@ -1,0 +1,44 @@
+{"name": "create-compressed", "channel": "videos-create", "args": ["$TMP/fixtures/tiny.mp4", {"name": "Tiny"}]}
+{"name": "wait-cover", "channel": "@wait", "args": [2000]}
+{"name": "create-raw", "channel": "videos-create", "args": ["$TMP/fixtures/tiny2.mp4", {"compressing": false, "coverUrl": "https://example.com/c.png", "description": "desc", "md5": "ignored"}]}
+{"name": "create-duplicate", "channel": "videos-create", "args": ["$TMP/fixtures/tiny.mp4", {"name": "Other name"}]}
+{"name": "create-duplicate-no-params", "channel": "videos-create", "args": ["$TMP/fixtures/tiny2.mp4"]}
+{"name": "create-audio", "channel": "videos-create", "args": ["$TMP/fixtures/one-second.wav", {"name": "Tone", "compressing": false}]}
+{"name": "create-missing", "channel": "videos-create", "args": ["$TMP/fixtures/missing.mp4"]}
+{"name": "create-unsupported", "channel": "videos-create", "args": ["$TMP/fixtures/unsupported.xyz"]}
+{"name": "create-broken", "channel": "videos-create", "args": ["$TMP/fixtures/broken.mp4"]}
+{"name": "find-all", "channel": "videos-find-all", "args": [{}]}
+{"name": "find-all-query", "channel": "videos-find-all", "args": [{"query": "tiny"}]}
+{"name": "find-all-query-over-where", "channel": "videos-find-all", "args": [{"query": "Tiny 2", "where": {"name": "ignored"}}]}
+{"name": "find-all-where", "channel": "videos-find-all", "args": [{"where": {"id": "$result:create-raw:id"}}]}
+{"name": "find-all-where-none", "channel": "videos-find-all", "args": [{"where": {"name": "nothing"}}]}
+{"name": "find-all-order", "channel": "videos-find-all", "args": [{"order": [["name", "DESC"]]}]}
+{"name": "find-all-page", "channel": "videos-find-all", "args": [{"order": [["name", "ASC"]], "limit": 1, "offset": 1}]}
+{"name": "find-one-id", "channel": "videos-find-one", "args": [{"id": "$result:create-raw:id"}]}
+{"name": "find-one-md5", "channel": "videos-find-one", "args": [{"md5": "$result:create-compressed:md5"}]}
+{"name": "find-one-none", "channel": "videos-find-one", "args": [{"name": "nothing"}]}
+{"name": "lose-cover", "channel": "@sql", "args": ["UPDATE videos SET cover_url = NULL WHERE name = 'Tiny'"]}
+{"name": "find-all-backfill", "channel": "videos-find-all", "args": [{}]}
+{"name": "wait-backfill", "channel": "@wait", "args": [2000]}
+{"name": "find-all-backfilled", "channel": "videos-find-all", "args": [{}]}
+{"name": "update-fields", "channel": "videos-update", "args": ["$result:create-compressed:id", {"name": "Tiny Renamed", "description": "A clip", "language": "en", "source": "https://example.com/a.mp4"}]}
+{"name": "update-same", "channel": "videos-update", "args": ["$result:create-compressed:id", {"name": "Tiny Renamed"}]}
+{"name": "update-metadata", "channel": "videos-update", "args": ["$result:create-raw:id", {"metadata": {"extname": ".mp4", "duration": 5}}]}
+{"name": "update-missing", "channel": "videos-update", "args": ["00000000-0000-4000-8000-000000000000", {"name": "x"}]}
+{"name": "find-all-after-update", "channel": "videos-find-all", "args": [{}]}
+{"name": "transcription", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Video", "targetId": "$result:create-compressed:id"}]}
+{"name": "transcription-finished", "channel": "transcriptions-update", "args": ["$result:transcription:id", {"result": {"originalText": "hi", "timeline": []}, "state": "finished"}]}
+{"name": "find-all-transcribed", "channel": "videos-find-all", "args": [{}]}
+{"name": "crop", "channel": "videos-crop", "args": ["$result:create-compressed:id", {"startTime": 0.1, "endTime": 0.6}]}
+{"name": "crop-raw", "channel": "videos-crop", "args": ["$result:create-raw:id", {"startTime": 0, "endTime": 0.5}]}
+{"name": "crop-missing", "channel": "videos-crop", "args": ["00000000-0000-4000-8000-000000000000", {"startTime": 0, "endTime": 1}]}
+{"name": "crop-no-params", "channel": "videos-crop", "args": ["$result:create-raw:id", {}]}
+{"name": "destroy", "channel": "videos-destroy", "args": ["$result:create-compressed:id"]}
+{"name": "destroy-missing", "channel": "videos-destroy", "args": ["00000000-0000-4000-8000-000000000000"]}
+{"name": "recreate", "channel": "videos-create", "args": ["$TMP/fixtures/tiny.mp4", {"name": "Tiny"}]}
+{"name": "wait-recreate", "channel": "@wait", "args": [2000]}
+{"name": "transcription-after-recreate", "channel": "transcriptions-find-or-create", "args": [{"targetType": "Video", "targetId": "$result:recreate:id"}]}
+{"name": "lose-file", "channel": "@sql", "args": ["UPDATE videos SET md5 = 'lost' WHERE name = 'Tiny 2'"]}
+{"name": "clean-up", "channel": "videos-clean-up", "args": []}
+{"name": "find-all-after-clean-up", "channel": "videos-find-all", "args": [{}]}
+{"name": "find-one-after-destroy", "channel": "videos-find-one", "args": [{"id": "$result:create-compressed:id"}]}

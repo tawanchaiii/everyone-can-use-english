@@ -1,11 +1,12 @@
 //! `segments` namespace (`src/main/db/handlers/segments-handler.ts`,
 //! `src/main/db/models/segment.ts`).
 
+use super::media_records::{self as media_records, AUDIO, Media, VIDEO};
 use super::sequelize::{self, NULL_LENGTH, col, find_by_pk as find_row, now_iso, stamped, text};
 use super::transcriptions;
 use crate::backend::Backend;
 use crate::db::query::Find;
-use crate::db::rows::{Column, Kind, Model};
+use crate::db::rows::{Kind, Model};
 use crate::ipc::IpcResult;
 use md5::{Digest, Md5};
 use serde_json::{Map, Value};
@@ -28,33 +29,6 @@ pub const MODEL: Model = Model {
         col("createdAt", "created_at", Kind::Date),
         col("updatedAt", "updated_at", Kind::Date),
     ],
-};
-
-const MEDIA_COLUMNS: &[Column] = &[
-    col("id", "id", Kind::Text),
-    col("language", "language", Kind::Text),
-    col("source", "source", Kind::Text),
-    col("md5", "md5", Kind::Text),
-    col("name", "name", Kind::Text),
-    col("description", "description", Kind::Text),
-    col("metadata", "metadata", Kind::Json),
-    col("coverUrl", "cover_url", Kind::Text),
-    col("recordingsCount", "recordings_count", Kind::Integer),
-    col("recordingsDuration", "recordings_duration", Kind::Integer),
-    col("syncedAt", "synced_at", Kind::Date),
-    col("uploadedAt", "uploaded_at", Kind::Date),
-    col("createdAt", "created_at", Kind::Date),
-    col("updatedAt", "updated_at", Kind::Date),
-];
-// The audios and videos namespaces will own these models; segments only reads them
-// for `target` and for the file to crop.
-const AUDIO: Model = Model {
-    table: "audios",
-    columns: MEDIA_COLUMNS,
-};
-const VIDEO: Model = Model {
-    table: "videos",
-    columns: MEDIA_COLUMNS,
 };
 
 pub async fn handle(backend: &Backend, channel: &str, args: &[Value]) -> Option<IpcResult> {
@@ -122,68 +96,20 @@ async fn find_all(backend: &Backend, conn: &Connection, params: &Value) -> IpcRe
         let values = MODEL.to_json(&row);
         let target_id = values.get("targetId").cloned().unwrap_or(Value::Null);
         let media = match text(values.get("targetType")) {
-            "Audio" => Some((AUDIO, "audios")),
-            "Video" => Some((VIDEO, "videos")),
+            "Audio" => Some(&AUDIO),
+            "Video" => Some(&VIDEO),
             _ => None,
         };
         let mut segment = to_json(user_data.as_deref(), values);
-        if let Some((model, folder)) = media
-            && let Some(target) = find_row(conn, &model, &target_id).await?
+        if let Some(m) = media
+            && let Some(target) = find_row(conn, &m.model, &target_id).await?
         {
-            let target = media_json(user_data.as_deref(), folder, target)?;
+            let target = media_records::to_json(user_data.as_deref(), m, &target, None)?;
             segment.insert("target".into(), Value::Object(target));
         }
         out.push(Value::Object(segment));
     }
     Ok(Value::Array(out))
-}
-
-/// `audio.toJSON()` / `video.toJSON()` as `target`; the transcription is not loaded, so
-/// `transcribing` and `transcribed` are false.
-fn media_json(
-    user_data: Option<&Path>,
-    folder: &str,
-    mut values: Map<String, Value>,
-) -> Result<Map<String, Value>, String> {
-    let video = folder == "videos";
-    let md5 = text(values.get("md5")).to_string();
-    let metadata = values.get("metadata").cloned().unwrap_or(Value::Null);
-    let extname = extname(&values);
-    let exists = |name: String| user_data.is_some_and(|dir| dir.join(folder).join(&name).exists());
-    let compressed = format!("{md5}.compressed.{}", if video { "mp4" } else { "mp3" });
-    let original = format!("{md5}{extname}");
-    let src = if exists(compressed.clone()) {
-        Value::String(format!("enjoy://library/{folder}/{compressed}"))
-    } else if exists(original.clone()) {
-        Value::String(format!("enjoy://library/{folder}/{original}"))
-    } else {
-        Value::Null
-    };
-    if metadata.is_null() {
-        return Err("Cannot read properties of null (reading 'duration')".into());
-    }
-    let mut out = Map::new();
-    out.insert("isSynced".into(), stamped(&values, "syncedAt").into());
-    out.insert(
-        "isUploaded".into(),
-        values
-            .get("uploadedAt")
-            .is_some_and(|at| !at.is_null())
-            .into(),
-    );
-    out.insert("transcribing".into(), false.into());
-    out.insert("transcribed".into(), false.into());
-    out.insert("src".into(), src);
-    if let Some(duration) = metadata.get("duration") {
-        out.insert("duration".into(), duration.clone());
-    }
-    out.insert(
-        "mediaType".into(),
-        Value::String(if video { "Video" } else { "Audio" }.into()),
-    );
-    out.insert("filename".into(), Value::String(original));
-    out.append(&mut values);
-    Ok(out)
 }
 
 /// `Segment.generate`: crop the caption's span out of the media with ffmpeg, name the
@@ -199,12 +125,12 @@ async fn create(
         field("targetType"),
         field("segmentIndex"),
     );
-    let (model, folder) = match target_type.as_str() {
-        Some("Video") => (VIDEO, "videos"),
-        Some("Audio") => (AUDIO, "audios"),
+    let m: &Media = match target_type.as_str() {
+        Some("Video") => &VIDEO,
+        Some("Audio") => &AUDIO,
         _ => return Err("Invalid targetType".into()),
     };
-    let target = find_row(conn, &model, &target_id).await?;
+    let target = find_row(conn, &m.model, &target_id).await?;
     let transcription = transcriptions::find_by_target(backend, conn, &target_id, &target_type)
         .await?
         .ok_or("Transcription not found")?;
@@ -229,7 +155,7 @@ async fn create(
     let target = target.ok_or("Cannot read properties of null (reading 'md5')")?;
     let target_md5 = text(target.get("md5"));
     let user_data = backend.user_data_path()?;
-    let input = media_file(user_data.as_deref(), folder, &target)
+    let input = media_records::file_path(user_data.as_deref(), m, &target)
         .ok_or("The media file of the segment's target does not exist")?;
     let number = |attr: &str| caption.get(attr).and_then(Value::as_f64);
     let (Some(start), Some(end)) = (number("startTime"), number("endTime")) else {
@@ -287,36 +213,6 @@ async fn create(
 
 fn field_of(object: &Value, attr: &str) -> Value {
     object.get(attr).cloned().unwrap_or(Value::Null)
-}
-
-/// `extname`: the metadata's, else the source file's, else none.
-fn extname(media: &Map<String, Value>) -> String {
-    match media
-        .get("metadata")
-        .and_then(|m| m.get("extname")?.as_str())
-    {
-        Some(extname) if !extname.is_empty() => extname.to_string(),
-        _ => Path::new(text(media.get("source")))
-            .extension()
-            .map_or(String::new(), |ext| format!(".{}", ext.to_string_lossy())),
-    }
-}
-
-/// `target.filePath`: the compressed file when it exists, else the original.
-fn media_file(
-    user_data: Option<&Path>,
-    folder: &str,
-    target: &Map<String, Value>,
-) -> Option<PathBuf> {
-    let dir = user_data?.join(folder);
-    let md5 = text(target.get("md5"));
-    let extension = if folder == "videos" { "mp4" } else { "mp3" };
-    [
-        dir.join(format!("{md5}.compressed.{extension}")),
-        dir.join(format!("{md5}{}", extname(target))),
-    ]
-    .into_iter()
-    .find(|file| file.exists())
 }
 
 /// shortcut: finds ffmpeg through `ENJOY_FFMPEG`, then an `ffmpeg-static` in a

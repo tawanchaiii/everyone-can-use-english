@@ -1,7 +1,7 @@
 //! `transcriptions` namespace (`src/main/db/handlers/transcriptions-handler.ts`,
 //! `src/main/db/models/transcription.ts`).
 
-use super::sequelize::{self, changed, col, now_iso, stamped, text};
+use super::sequelize::{self, changed, col, now_iso, stamped, text, truthy};
 use crate::backend::Backend;
 use crate::db::query::Find;
 use crate::db::rows::{self, Kind, Model};
@@ -69,16 +69,6 @@ pub fn to_json(mut values: Map<String, Value>) -> Map<String, Value> {
     out.insert("isSynced".into(), stamped(&values, "syncedAt").into());
     out.append(&mut values);
     out
-}
-
-fn truthy(value: &Value) -> bool {
-    match value {
-        Value::Null => false,
-        Value::Bool(flag) => *flag,
-        Value::Number(n) => n.as_f64().is_some_and(|n| n != 0.0),
-        Value::String(text) => !text.is_empty(),
-        _ => true,
-    }
 }
 
 /// `Transcription.findOne({ where: { targetId, targetType } })`, with the `AfterFind` hook.

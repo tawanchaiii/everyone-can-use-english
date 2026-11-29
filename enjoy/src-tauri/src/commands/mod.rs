@@ -3,6 +3,7 @@
 
 pub mod app;
 pub mod app_settings;
+pub mod audios;
 pub mod cache_objects;
 pub mod chat_agents;
 pub mod chat_common;
@@ -16,6 +17,7 @@ pub mod documents;
 pub mod ffmpeg;
 pub mod learning_asr;
 pub mod local_study;
+pub mod media_records;
 pub mod messages;
 pub mod notes;
 pub mod segments;
@@ -24,5 +26,6 @@ pub mod system;
 pub mod transcriptions;
 pub mod translation_engine;
 pub mod user_settings;
+pub mod videos;
 pub mod waveforms;
 pub mod window;

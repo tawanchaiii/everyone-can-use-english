@@ -10,6 +10,8 @@
 //  - {"$base64": "..."} becomes an ArrayBuffer. Fixtures: $TMP/fixtures/{one-second,two-seconds}.wav, sample.txt, unsupported.xyz.
 //  - channel "@sql" runs args[0] (SQL) with args[1] (named replacements) straight on the database.
 //    It seeds rows no IPC channel can create without ffmpeg/network (segments). Recorded like any case.
+//  - channel "@wait" sleeps args[0] ms, so fire-and-forget work (video cover generation) reports its events in that case.
+//  - Fixtures also include my_audio-clip2.wav, broken.mp3/.mp4 (not media), tiny.mp4 (rust/app-cases/ffmpeg/fixtures) and tiny2.mp4 (tiny.mp4 plus a `free` box, so another md5).
 //  - Recorded output has the temp dir replaced by "$TMP"; nothing else is normalized.
 import { mkdtemp, mkdir, copyFile, readdir, readFile, writeFile, rm, symlink, realpath } from "node:fs/promises";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -160,9 +162,15 @@ async function runNamespace(ns, bundleFile, runIndex) {
     await mkdir(path.join(userData, "backup"), { recursive: true });
     await mkdir(path.join(library, "cache"), { recursive: true });
     // The same bytes go next to the cases, so the Rust replay derives the same content ids.
+    const tinyMp4 = await readFile(path.join(root, "rust/app-cases/ffmpeg/fixtures/tiny.mp4"));
     const fixtures = {
       "one-second.wav": makeWav(),
       "two-seconds.wav": makeWav(2),
+      "my_audio-clip2.wav": makeWav(3),
+      "broken.mp3": "not media\n",
+      "broken.mp4": "not media\n",
+      "tiny.mp4": tinyMp4,
+      "tiny2.mp4": Buffer.concat([tinyMp4, Buffer.from([0, 0, 0, 8, 0x66, 0x72, 0x65, 0x65])]),
       "sample.txt": "Synthetic document for the IPC recorder.\n",
       "unsupported.xyz": "not a document\n",
     };
@@ -198,7 +206,8 @@ async function runNamespace(ns, bundleFile, runIndex) {
       let out;
       try {
         let value;
-        if (c.channel === "@sql") value = await db.connection.query(args[0], { replacements: args[1] ?? {}, type: /^\s*select/i.test(args[0]) ? "SELECT" : undefined }).then((r) => (/^\s*select/i.test(args[0]) ? r : null));
+        if (c.channel === "@wait") { await new Promise((r) => setTimeout(r, args[0])); value = null; }
+        else if (c.channel === "@sql") value = await db.connection.query(args[0], { replacements: args[1] ?? {}, type: /^\s*select/i.test(args[0]) ? "SELECT" : undefined }).then((r) => (/^\s*select/i.test(args[0]) ? r : null));
         else {
           const fn = globalThis.__ipc.handlers.get(c.channel);
           if (!fn) throw new Error(`no handler registered for ${c.channel}`);

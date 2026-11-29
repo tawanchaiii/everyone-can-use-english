@@ -53,9 +53,11 @@ fn render(language: &str, key: &str, vars: &[(&str, &str)]) -> String {
     let template = lookup(language, key)
         .or_else(|| lookup("en", key))
         .unwrap_or(key);
+    // i18next allows spaces inside the braces: `{{ error }}`.
     vars.iter()
         .fold(template.to_string(), |text, (name, value)| {
             text.replace(&format!("{{{{{name}}}}}"), value)
+                .replace(&format!("{{{{ {name} }}}}"), value)
         })
 }
 

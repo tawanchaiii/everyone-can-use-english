@@ -7,8 +7,8 @@ For a fresh session continuing the Enjoy to Tauri and Rust port. Points to files
 - Tauri is the primary app (ADR-022): `yarn start`, `dev`, `make`, `test`. Electron stays as the reference under `electron:*` until the user asks to delete it.
 - 189 of 190 Electron IPC channels answer in Rust; `rust/app-cases/unported-channels.txt` lists the rest (print-as-pdf) and the coverage test in `src-tauri/src/ipc.rs` fails if routing regresses.
 - Proof: replay of recorded Electron results for 18 database namespaces plus learning (`src-tauri/src/replay.rs`), recorded ffmpeg argv, echogarden alignment (within 0.001 ms), mdict, providers, learning contract (2036 cases), pronunciation (rust-anything gate 718/718), and a debug smoke run over 13 routes (`ENJOY_SMOKE_ROUTES`).
-- `yarn make` builds Enjoy.app (163 MiB) with ffmpeg/ffprobe sidecars; it ran on a copy of the real library.
-- Decisions: [DECISIONS.md](DECISIONS.md) ADR-001 to ADR-023 (ADR-018 is unused). Open questions and unit states: [MAP.md](MAP.md).
+- `yarn make` builds Enjoy.app (163 MiB before ADR-025, about 70 MiB less after) with ffmpeg/ffprobe sidecars; it ran on a copy of the real library. The sidecars are built by `yarn ffmpeg:build` (ADR-025): run it once before `yarn make` and before `cargo test`.
+- Decisions: [DECISIONS.md](DECISIONS.md) ADR-001 to ADR-025 (ADR-018 is unused). Open questions and unit states: [MAP.md](MAP.md).
 
 ## How to run
 

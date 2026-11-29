@@ -36,6 +36,8 @@ static UNIT: LazyLock<Regex> =
 pub struct StudyAlignment {
     pub words: Vec<Entry>,
     pub omitted_phone_timings: usize,
+    /// The DTW ranges needed `repair_word_ranges` (ADR-021).
+    pub repaired: bool,
 }
 
 fn review(message: &str) -> AsrError {
@@ -291,6 +293,46 @@ fn validate_word_ranges(
     Ok(())
 }
 
+/// Shortest time a repaired word gets.
+const MIN_REPAIRED_WORD: f64 = 0.02;
+
+/// Fix the word ranges DTW gets wrong without echogarden's whisper fallback, which
+/// the Rust port does not have (ADR-004, ADR-021): clamp every word into the block,
+/// make the words monotonic, and give a zero-length word time from a neighbour that
+/// can spare it. Returns whether anything changed. Children outside a repaired word
+/// are dropped later by `sanitize_children` and counted as omitted phone timings.
+pub fn repair_word_ranges(words: &mut [Entry], start: f64, end: f64) -> bool {
+    let before: Vec<(f64, f64)> = words.iter().map(|w| (w.start_time, w.end_time)).collect();
+    let mut previous_end = start;
+    for word in words.iter_mut() {
+        word.start_time = word.start_time.clamp(start, end).max(previous_end);
+        word.end_time = word.end_time.clamp(word.start_time, end);
+        previous_end = word.end_time;
+    }
+    for index in 0..words.len() {
+        if words[index].end_time - words[index].start_time > TIME_EPSILON {
+            continue;
+        }
+        let spare = |word: &Entry| word.end_time - word.start_time >= 2.0 * MIN_REPAIRED_WORD;
+        if index > 0 && spare(&words[index - 1]) {
+            let boundary = words[index - 1].end_time - MIN_REPAIRED_WORD;
+            words[index - 1].end_time = boundary;
+            words[index].start_time = boundary;
+            words[index].end_time = words[index].end_time.max(boundary + MIN_REPAIRED_WORD);
+        } else if index + 1 < words.len() && spare(&words[index + 1]) {
+            let boundary = words[index + 1].start_time + MIN_REPAIRED_WORD;
+            words[index + 1].start_time = boundary;
+            words[index].end_time = boundary;
+            words[index].start_time = words[index].start_time.min(boundary - MIN_REPAIRED_WORD);
+        }
+    }
+    words
+        .iter()
+        .map(|w| (w.start_time, w.end_time))
+        .collect::<Vec<_>>()
+        != before
+}
+
 /// `validateStudyWords`.
 pub fn validate_study_words(
     words: &[Entry],
@@ -541,11 +583,21 @@ pub fn align_study_window(
     if lexical_units(text).is_empty() {
         return Err(review("Alignment transcript has no lexical words."));
     }
+    let mut repaired = false;
     let converted = align(samples, text, language).ok().and_then(|raw| {
         let raw = normalize_numeric_punctuation(&raw, text, duration_seconds).ok()?;
         match convert_words(&raw, text, duration_seconds) {
             Ok(converted) => Some(converted),
-            Err(_) => repair_zero_duration_words(samples, text, duration_seconds, &raw, language),
+            Err(_) => repair_zero_duration_words(samples, text, duration_seconds, &raw, language)
+                .or_else(|| {
+                    // Electron's next step was echogarden's whisper engine (ADR-004); Rust
+                    // repairs the DTW ranges instead (ADR-021, approved by the user).
+                    let mut fixed = raw.clone();
+                    repaired = repair_word_ranges(&mut fixed, 0.0, duration_seconds);
+                    convert_words(&fixed, text, duration_seconds)
+                        .ok()
+                        .filter(|_| repaired)
+                }),
         }
     });
     let Some((words, omitted)) = converted else {
@@ -566,6 +618,7 @@ pub fn align_study_window(
     Ok(StudyAlignment {
         words,
         omitted_phone_timings: omitted,
+        repaired,
     })
 }
 
@@ -665,4 +718,58 @@ pub fn build_study_timeline(
         }
     }
     Ok(sentences)
+}
+
+#[cfg(test)]
+mod repair_tests {
+    use super::*;
+
+    fn word(text: &str, start: f64, end: f64) -> Entry {
+        Entry {
+            kind: Kind::Word,
+            text: text.into(),
+            start_time: start,
+            end_time: end,
+            timeline: Vec::new(),
+            offsets: None,
+        }
+    }
+
+    fn times(words: &[Entry]) -> Vec<(f64, f64)> {
+        words
+            .iter()
+            .map(|w| {
+                (
+                    (w.start_time * 1000.0).round() / 1000.0,
+                    (w.end_time * 1000.0).round() / 1000.0,
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn repairs_zero_length_words_and_ends_past_the_block() {
+        let mut words = vec![
+            word("at", 1.0, 1.3),
+            word("a", 1.3, 1.3),
+            word("time", 1.3, 2.4),
+        ];
+        assert!(repair_word_ranges(&mut words, 1.0, 2.0));
+        assert_eq!(times(&words), vec![(1.0, 1.28), (1.28, 1.3), (1.3, 2.0)]);
+        assert!(validate_word_ranges(&words, "at a time", 1.0, 2.0).is_ok());
+    }
+
+    #[test]
+    fn borrows_from_the_next_word_when_the_first_is_empty() {
+        let mut words = vec![word("a", 0.5, 0.5), word("cat", 0.5, 0.9)];
+        assert!(repair_word_ranges(&mut words, 0.5, 1.0));
+        assert_eq!(times(&words), vec![(0.5, 0.52), (0.52, 0.9)]);
+        assert!(validate_word_ranges(&words, "a cat", 0.5, 1.0).is_ok());
+    }
+
+    #[test]
+    fn leaves_valid_words_alone() {
+        let mut words = vec![word("good", 0.0, 0.4), word("morning", 0.4, 0.9)];
+        assert!(!repair_word_ranges(&mut words, 0.0, 1.0));
+    }
 }

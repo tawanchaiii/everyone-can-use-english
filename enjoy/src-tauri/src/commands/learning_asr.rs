@@ -262,7 +262,7 @@ async fn align_and_build_timeline(
     };
     let samples = Arc::new(decode_16k_mono(wav, &pcm)?);
     let rate = f64::from(pcm.sample_rate);
-    let (mut words, mut omitted) = (Vec::new(), 0);
+    let (mut words, mut omitted, mut repaired_windows) = (Vec::new(), 0, 0);
     for (index, block) in blocks.iter().enumerate() {
         let percent = 35 + 55 * index / blocks.len();
         progress(
@@ -284,16 +284,23 @@ async fn align_and_build_timeline(
         })
         .await
         .map_err(|e| e.to_string())?;
-        let aligned = match aligned {
+        let mut aligned = match aligned {
             Ok(aligned) => aligned,
             Err(error) => return Ok(Err(error)),
         };
         // `isAligned`: the block's words cover its text and stay inside its range.
-        let inside = aligned
-            .words
-            .iter()
-            .all(|w| w.start_time >= start - 0.001 && w.end_time <= end + 0.001);
-        if !inside || study::validate_study_words(&aligned.words, &block.text, duration).is_err() {
+        let is_aligned = |words: &[alignment::Entry]| {
+            words
+                .iter()
+                .all(|w| w.start_time >= start - 0.001 && w.end_time <= end + 0.001)
+                && study::validate_study_words(words, &block.text, duration).is_ok()
+        };
+        // Electron retried such a block with echogarden's whisper engine; Rust repairs the
+        // DTW ranges instead (ADR-021, an intended difference the user approved).
+        let repaired = !is_aligned(&aligned.words)
+            && study::repair_word_ranges(&mut aligned.words, start, end);
+        repaired_windows += usize::from(repaired || aligned.repaired);
+        if !is_aligned(&aligned.words) {
             return Ok(Err(code(
                 "asr_review_required",
                 "Alignment requires review.",
@@ -326,7 +333,7 @@ async fn align_and_build_timeline(
             "version": 1, "sourceSha256": digest, "sourceSamples": pcm.frames,
             "sampleRate": pcm.sample_rate, "transport": "whole", "requestWindows": 1,
             "resumedWindows": 0, "retries": 0, "repairedSeams": 0, "repairedSpeechGaps": 0,
-            "repairedAlignmentWindows": 0, "omittedPhoneTimings": omitted,
+            "repairedAlignmentWindows": repaired_windows, "omittedPhoneTimings": omitted,
             "sourceCoverage": "complete", "textCoverage": "matched", "timestampChecks": "passed",
             "speechGapCheck": "not-run", "recognitionAccuracy": "not-measured",
         },
@@ -762,11 +769,46 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_word_espeak_speaks_inside_its_neighbor_needs_review_without_whisper() {
-        // eSpeak gives "a" in "at a time" no audio of its own, so DTW maps it to zero length and
-        // the local DTW repair cannot fix it; Electron fell back to the whisper engine (ADR-004).
-        let (_, result) = study_timeline_for("kokoro-questions").await;
-        assert_eq!(result.unwrap_err().code, "asr_review_required");
+    async fn every_recorded_clip_yields_a_study_timeline() {
+        let mut repaired = Vec::new();
+        // kokoro-numbers is checked below: echogarden rewrites "$5 million" into other words, so
+        // the text check fails before timing matters (Electron sent it to whisper; ADR-021).
+        for name in [
+            "video-intro",
+            "video-date",
+            "video-horse",
+            "video-scores",
+            "kokoro-questions",
+            "kokoro-morning",
+        ] {
+            let (_, result) = study_timeline_for(name).await;
+            let result = result.unwrap_or_else(|error| panic!("{name}: {error:?}"));
+            if result["validation"]["repairedAlignmentWindows"]
+                .as_u64()
+                .unwrap_or(0)
+                > 0
+            {
+                repaired.push(name);
+            }
+        }
+        println!("repaired: {repaired:?}");
+        let (_, numbers) = study_timeline_for("kokoro-numbers").await;
+        assert_eq!(numbers.unwrap_err().code, "asr_review_required");
+    }
+
+    #[tokio::test]
+    async fn a_word_espeak_speaks_inside_its_neighbor_is_repaired() {
+        // eSpeak gives "a" in "at a time" no audio of its own, so DTW maps it to zero length.
+        // Electron fell back to the whisper engine (ADR-004); Rust repairs the ranges (ADR-021).
+        let (duration, result) = study_timeline_for("kokoro-questions").await;
+        let result = result.unwrap();
+        assert!(
+            result["validation"]["repairedAlignmentWindows"]
+                .as_u64()
+                .unwrap_or(0)
+                >= 1
+        );
+        assert!(result["duration"].as_f64().unwrap() <= duration + 1e-9);
     }
 
     /// Live check against the local rapid-mlx servers; run with

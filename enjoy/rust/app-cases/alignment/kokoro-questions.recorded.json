@@ -1,0 +1,1530 @@
+{
+ "name": "kokoro-questions",
+ "echogarden": "2.3.5",
+ "options": {
+  "crop": false,
+  "engine": "dtw",
+  "dtw": {
+   "phoneAlignmentMethod": "dtw"
+  },
+  "language": "en"
+ },
+ "language": "en-US",
+ "transcript": "Can you hear me now? Good morning, everyone. Let us practice speaking English together, one sentence at a time.",
+ "reference": {
+  "voice": "gmw/en-US",
+  "samples": 154291,
+  "wordTimeline": [
+   {
+    "type": "word",
+    "text": "Can",
+    "startTime": 0,
+    "endTime": 0.198651,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "kæn",
+      "startTime": 0,
+      "endTime": 0.198651,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 0,
+        "endTime": 0.050651
+       },
+       {
+        "type": "phone",
+        "text": "æ",
+        "startTime": 0.050651,
+        "endTime": 0.135651
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 0.135651,
+        "endTime": 0.198651
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "you",
+    "startTime": 0.198651,
+    "endTime": 0.311651,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "juː",
+      "startTime": 0.198651,
+      "endTime": 0.311651,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "j",
+        "startTime": 0.198651,
+        "endTime": 0.256651
+       },
+       {
+        "type": "phone",
+        "text": "uː",
+        "startTime": 0.256651,
+        "endTime": 0.311651
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "hear",
+    "startTime": 0.324651,
+    "endTime": 0.607651,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "hˈɪɹ",
+      "startTime": 0.324651,
+      "endTime": 0.607651,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "h",
+        "startTime": 0.324651,
+        "endTime": 0.385651
+       },
+       {
+        "type": "phone",
+        "text": "ˈɪɹ",
+        "startTime": 0.385651,
+        "endTime": 0.607651
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "me",
+    "startTime": 0.618651,
+    "endTime": 0.770651,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "mˌiː",
+      "startTime": 0.618651,
+      "endTime": 0.770651,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 0.618651,
+        "endTime": 0.693651
+       },
+       {
+        "type": "phone",
+        "text": "ˌiː",
+        "startTime": 0.693651,
+        "endTime": 0.770651
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "now",
+    "startTime": 0.780651,
+    "endTime": 1.214651,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "nˈaʊ",
+      "startTime": 0.780651,
+      "endTime": 1.214651,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 0.780651,
+        "endTime": 0.937651
+       },
+       {
+        "type": "phone",
+        "text": "ˈaʊ",
+        "startTime": 0.937651,
+        "endTime": 1.214651
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "Good",
+    "startTime": 1.965397,
+    "endTime": 2.175812,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɡˈʊd",
+      "startTime": 1.965397,
+      "endTime": 2.175812,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɡ",
+        "startTime": 1.965397,
+        "endTime": 1.990812
+       },
+       {
+        "type": "phone",
+        "text": "ˈʊ",
+        "startTime": 1.990812,
+        "endTime": 2.100812
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 2.100812,
+        "endTime": 2.175812
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "morning",
+    "startTime": 2.175812,
+    "endTime": 2.696812,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "mˈɔːɹnɪŋ",
+      "startTime": 2.175812,
+      "endTime": 2.696812,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 2.175812,
+        "endTime": 2.274812
+       },
+       {
+        "type": "phone",
+        "text": "ˈɔːɹ",
+        "startTime": 2.274812,
+        "endTime": 2.460812
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 2.460812,
+        "endTime": 2.535812
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 2.535812,
+        "endTime": 2.608812
+       },
+       {
+        "type": "phone",
+        "text": "ŋ",
+        "startTime": 2.608812,
+        "endTime": 2.696812
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "everyone",
+    "startTime": 2.890812,
+    "endTime": 3.565812,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ˈɛvɹɪwˌʌn",
+      "startTime": 2.890812,
+      "endTime": 3.565812,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 2.890812,
+        "endTime": 3.111812
+       },
+       {
+        "type": "phone",
+        "text": "v",
+        "startTime": 3.111812,
+        "endTime": 3.209812
+       },
+       {
+        "type": "phone",
+        "text": "ɹ",
+        "startTime": 3.209812,
+        "endTime": 3.265812
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 3.265812,
+        "endTime": 3.296812
+       },
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 3.296812,
+        "endTime": 3.395812
+       },
+       {
+        "type": "phone",
+        "text": "ˌʌ",
+        "startTime": 3.395812,
+        "endTime": 3.474812
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 3.474812,
+        "endTime": 3.565812
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "Let",
+    "startTime": 4.315465,
+    "endTime": 4.59361,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "lˈɛt",
+      "startTime": 4.315465,
+      "endTime": 4.59361,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "l",
+        "startTime": 4.315465,
+        "endTime": 4.40561
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 4.40561,
+        "endTime": 4.54861
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 4.54861,
+        "endTime": 4.59361
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "us",
+    "startTime": 4.59361,
+    "endTime": 4.78361,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ˌʌs",
+      "startTime": 4.59361,
+      "endTime": 4.78361,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ˌʌ",
+        "startTime": 4.59361,
+        "endTime": 4.68961
+       },
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 4.68961,
+        "endTime": 4.78361
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "practice",
+    "startTime": 4.80661,
+    "endTime": 5.33561,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "pɹˈæktɪs",
+      "startTime": 4.80661,
+      "endTime": 5.33561,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "p",
+        "startTime": 4.80661,
+        "endTime": 4.85261
+       },
+       {
+        "type": "phone",
+        "text": "ɹ",
+        "startTime": 4.85261,
+        "endTime": 4.90461
+       },
+       {
+        "type": "phone",
+        "text": "ˈæ",
+        "startTime": 4.90461,
+        "endTime": 5.02461
+       },
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 5.02461,
+        "endTime": 5.13061
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 5.13061,
+        "endTime": 5.17561
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 5.17561,
+        "endTime": 5.25361
+       },
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 5.25361,
+        "endTime": 5.33561
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "speaking",
+    "startTime": 5.34861,
+    "endTime": 5.77061,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "spˈiːkɪŋ",
+      "startTime": 5.34861,
+      "endTime": 5.77061,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 5.34861,
+        "endTime": 5.42661
+       },
+       {
+        "type": "phone",
+        "text": "p",
+        "startTime": 5.42661,
+        "endTime": 5.46261
+       },
+       {
+        "type": "phone",
+        "text": "ˈiː",
+        "startTime": 5.46261,
+        "endTime": 5.63261
+       },
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 5.63261,
+        "endTime": 5.69461
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 5.69461,
+        "endTime": 5.77061
+       },
+       {
+        "type": "phone",
+        "text": "ŋ",
+        "startTime": 5.77061,
+        "endTime": 5.77061
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "English",
+    "startTime": 5.86961,
+    "endTime": 6.28461,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ˈɪŋɡlɪʃ",
+      "startTime": 5.86961,
+      "endTime": 6.28461,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ˈɪ",
+        "startTime": 5.86961,
+        "endTime": 5.94161
+       },
+       {
+        "type": "phone",
+        "text": "ŋ",
+        "startTime": 5.94161,
+        "endTime": 6.06261
+       },
+       {
+        "type": "phone",
+        "text": "ɡ",
+        "startTime": 6.06261,
+        "endTime": 6.08261
+       },
+       {
+        "type": "phone",
+        "text": "l",
+        "startTime": 6.08261,
+        "endTime": 6.13561
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 6.13561,
+        "endTime": 6.18061
+       },
+       {
+        "type": "phone",
+        "text": "ʃ",
+        "startTime": 6.18061,
+        "endTime": 6.28461
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "together",
+    "startTime": 6.30761,
+    "endTime": 6.89661,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "təɡˈɛðɚ",
+      "startTime": 6.30761,
+      "endTime": 6.89661,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 6.30761,
+        "endTime": 6.35261
+       },
+       {
+        "type": "phone",
+        "text": "ə",
+        "startTime": 6.35261,
+        "endTime": 6.41061
+       },
+       {
+        "type": "phone",
+        "text": "ɡ",
+        "startTime": 6.41061,
+        "endTime": 6.49861
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 6.49861,
+        "endTime": 6.69561
+       },
+       {
+        "type": "phone",
+        "text": "ð",
+        "startTime": 6.69561,
+        "endTime": 6.75661
+       },
+       {
+        "type": "phone",
+        "text": "ɚ",
+        "startTime": 6.75661,
+        "endTime": 6.89661
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "one",
+    "startTime": 7.09061,
+    "endTime": 7.37861,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "wˈʌn",
+      "startTime": 7.09061,
+      "endTime": 7.37861,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 7.09061,
+        "endTime": 7.19861
+       },
+       {
+        "type": "phone",
+        "text": "ˈʌ",
+        "startTime": 7.19861,
+        "endTime": 7.28861
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 7.28861,
+        "endTime": 7.37861
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "sentence",
+    "startTime": 7.39161,
+    "endTime": 7.95161,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "sˈɛntəns",
+      "startTime": 7.39161,
+      "endTime": 7.95161,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 7.39161,
+        "endTime": 7.47261
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 7.47261,
+        "endTime": 7.57461
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 7.57461,
+        "endTime": 7.69761
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 7.69761,
+        "endTime": 7.74261
+       },
+       {
+        "type": "phone",
+        "text": "ə",
+        "startTime": 7.74261,
+        "endTime": 7.80061
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 7.80061,
+        "endTime": 7.86961
+       },
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 7.86961,
+        "endTime": 7.95161
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "at",
+    "startTime": 7.95161,
+    "endTime": 8.13161,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "æɾə",
+      "startTime": 7.95161,
+      "endTime": 8.13161,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "æ",
+        "startTime": 7.95161,
+        "endTime": 8.03261
+       },
+       {
+        "type": "phone",
+        "text": "ɾ",
+        "startTime": 8.03261,
+        "endTime": 8.07361
+       },
+       {
+        "type": "phone",
+        "text": "ə",
+        "startTime": 8.07361,
+        "endTime": 8.13161
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "a",
+    "startTime": 8.13161,
+    "endTime": 8.13161,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "",
+      "startTime": 8.13161,
+      "endTime": 8.13161,
+      "timeline": []
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "time",
+    "startTime": 8.18661,
+    "endTime": 8.64661,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "tˈaɪm",
+      "startTime": 8.18661,
+      "endTime": 8.64661,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 8.18661,
+        "endTime": 8.23161
+       },
+       {
+        "type": "phone",
+        "text": "ˈaɪ",
+        "startTime": 8.23161,
+        "endTime": 8.51261
+       },
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 8.51261,
+        "endTime": 8.64661
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "wordTimeline": [
+  {
+   "type": "word",
+   "text": "Can",
+   "startTime": 0.388,
+   "endTime": 0.54,
+   "startOffsetUtf16": 0,
+   "endOffsetUtf16": 3,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "kæn",
+     "startTime": 0.388,
+     "endTime": 0.54,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "k",
+       "startTime": 0.388,
+       "endTime": 0.42
+      },
+      {
+       "type": "phone",
+       "text": "æ",
+       "startTime": 0.42,
+       "endTime": 0.5
+      },
+      {
+       "type": "phone",
+       "text": "n",
+       "startTime": 0.5,
+       "endTime": 0.54
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "you",
+   "startTime": 0.54,
+   "endTime": 0.629875,
+   "startOffsetUtf16": 4,
+   "endOffsetUtf16": 7,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "juː",
+     "startTime": 0.54,
+     "endTime": 0.629875,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "j",
+       "startTime": 0.54,
+       "endTime": 0.58
+      },
+      {
+       "type": "phone",
+       "text": "uː",
+       "startTime": 0.58,
+       "endTime": 0.629875
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "hear",
+   "startTime": 0.64,
+   "endTime": 0.84,
+   "startOffsetUtf16": 8,
+   "endOffsetUtf16": 12,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "hˈɪɹ",
+     "startTime": 0.64,
+     "endTime": 0.84,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "h",
+       "startTime": 0.64,
+       "endTime": 0.699938
+      },
+      {
+       "type": "phone",
+       "text": "ˈɪɹ",
+       "startTime": 0.700188,
+       "endTime": 0.84
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "me",
+   "startTime": 0.85,
+   "endTime": 1.01,
+   "startOffsetUtf16": 13,
+   "endOffsetUtf16": 15,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "mˌiː",
+     "startTime": 0.85,
+     "endTime": 1.01,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "m",
+       "startTime": 0.85,
+       "endTime": 0.93
+      },
+      {
+       "type": "phone",
+       "text": "ˌiː",
+       "startTime": 0.93,
+       "endTime": 1.01
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "now",
+   "startTime": 1.02,
+   "endTime": 1.320688,
+   "startOffsetUtf16": 16,
+   "endOffsetUtf16": 19,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "nˈaʊ",
+     "startTime": 1.02,
+     "endTime": 1.320688,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "n",
+       "startTime": 1.02,
+       "endTime": 1.17
+      },
+      {
+       "type": "phone",
+       "text": "ˈaʊ",
+       "startTime": 1.17,
+       "endTime": 1.320688
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "Good",
+   "startTime": 1.845313,
+   "endTime": 2.02,
+   "startOffsetUtf16": 21,
+   "endOffsetUtf16": 25,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "ɡˈʊd",
+     "startTime": 1.845313,
+     "endTime": 2.02,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "ɡ",
+       "startTime": 1.845313,
+       "endTime": 1.87
+      },
+      {
+       "type": "phone",
+       "text": "ˈʊ",
+       "startTime": 1.87,
+       "endTime": 1.95
+      },
+      {
+       "type": "phone",
+       "text": "d",
+       "startTime": 1.95,
+       "endTime": 2.02
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "morning",
+   "startTime": 2.02,
+   "endTime": 2.439813,
+   "startOffsetUtf16": 26,
+   "endOffsetUtf16": 33,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "mˈɔːɹnɪŋ",
+     "startTime": 2.02,
+     "endTime": 2.439813,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "m",
+       "startTime": 2.02,
+       "endTime": 2.12
+      },
+      {
+       "type": "phone",
+       "text": "ˈɔːɹ",
+       "startTime": 2.12,
+       "endTime": 2.26
+      },
+      {
+       "type": "phone",
+       "text": "n",
+       "startTime": 2.26,
+       "endTime": 2.32
+      },
+      {
+       "type": "phone",
+       "text": "ɪ",
+       "startTime": 2.32,
+       "endTime": 2.35
+      },
+      {
+       "type": "phone",
+       "text": "ŋ",
+       "startTime": 2.35,
+       "endTime": 2.439813
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "everyone",
+   "startTime": 2.505,
+   "endTime": 3.075938,
+   "startOffsetUtf16": 35,
+   "endOffsetUtf16": 43,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "ˈɛvɹɪwˌʌn",
+     "startTime": 2.505,
+     "endTime": 3.075938,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "ˈɛ",
+       "startTime": 2.505,
+       "endTime": 2.6
+      },
+      {
+       "type": "phone",
+       "text": "v",
+       "startTime": 2.6,
+       "endTime": 2.68
+      },
+      {
+       "type": "phone",
+       "text": "ɹ",
+       "startTime": 2.68,
+       "endTime": 2.73
+      },
+      {
+       "type": "phone",
+       "text": "ɪ",
+       "startTime": 2.73,
+       "endTime": 2.76
+      },
+      {
+       "type": "phone",
+       "text": "w",
+       "startTime": 2.76,
+       "endTime": 2.91
+      },
+      {
+       "type": "phone",
+       "text": "ˌʌ",
+       "startTime": 2.91,
+       "endTime": 2.989188
+      },
+      {
+       "type": "phone",
+       "text": "n",
+       "startTime": 2.992813,
+       "endTime": 3.075938
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "Let",
+   "startTime": 3.493875,
+   "endTime": 3.61,
+   "startOffsetUtf16": 45,
+   "endOffsetUtf16": 48,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "lˈɛt",
+     "startTime": 3.493875,
+     "endTime": 3.61,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "l",
+       "startTime": 3.493875,
+       "endTime": 3.57
+      },
+      {
+       "type": "phone",
+       "text": "ˈɛ",
+       "startTime": 3.57,
+       "endTime": 3.61
+      },
+      {
+       "type": "phone",
+       "text": "t",
+       "startTime": 3.61,
+       "endTime": 3.61
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "us",
+   "startTime": 3.61,
+   "endTime": 3.72,
+   "startOffsetUtf16": 49,
+   "endOffsetUtf16": 51,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "ˌʌs",
+     "startTime": 3.61,
+     "endTime": 3.72,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "ˌʌ",
+       "startTime": 3.61,
+       "endTime": 3.66
+      },
+      {
+       "type": "phone",
+       "text": "s",
+       "startTime": 3.66,
+       "endTime": 3.72
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "practice",
+   "startTime": 3.741188,
+   "endTime": 4.18,
+   "startOffsetUtf16": 52,
+   "endOffsetUtf16": 60,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "pɹˈæktɪs",
+     "startTime": 3.741188,
+     "endTime": 4.18,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "p",
+       "startTime": 3.741188,
+       "endTime": 3.85
+      },
+      {
+       "type": "phone",
+       "text": "ɹ",
+       "startTime": 3.850063,
+       "endTime": 3.9
+      },
+      {
+       "type": "phone",
+       "text": "ˈæ",
+       "startTime": 3.9,
+       "endTime": 4.001437
+      },
+      {
+       "type": "phone",
+       "text": "k",
+       "startTime": 4.079938,
+       "endTime": 4.079938
+      },
+      {
+       "type": "phone",
+       "text": "t",
+       "startTime": 4.084063,
+       "endTime": 4.099938
+      },
+      {
+       "type": "phone",
+       "text": "ɪ",
+       "startTime": 4.100063,
+       "endTime": 4.15
+      },
+      {
+       "type": "phone",
+       "text": "s",
+       "startTime": 4.150062,
+       "endTime": 4.18
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "speaking",
+   "startTime": 4.19,
+   "endTime": 4.6,
+   "startOffsetUtf16": 61,
+   "endOffsetUtf16": 69,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "spˈiːkɪŋ",
+     "startTime": 4.19,
+     "endTime": 4.6,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "s",
+       "startTime": 4.19,
+       "endTime": 4.269688
+      },
+      {
+       "type": "phone",
+       "text": "p",
+       "startTime": 4.270063,
+       "endTime": 4.27475
+      },
+      {
+       "type": "phone",
+       "text": "ˈiː",
+       "startTime": 4.352125,
+       "endTime": 4.461563
+      },
+      {
+       "type": "phone",
+       "text": "k",
+       "startTime": 4.501125,
+       "endTime": 4.54
+      },
+      {
+       "type": "phone",
+       "text": "ɪ",
+       "startTime": 4.54,
+       "endTime": 4.6
+      },
+      {
+       "type": "phone",
+       "text": "ŋ",
+       "startTime": 4.6,
+       "endTime": 4.6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "English",
+   "startTime": 4.69,
+   "endTime": 5.038813,
+   "startOffsetUtf16": 70,
+   "endOffsetUtf16": 77,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "ˈɪŋɡlɪʃ",
+     "startTime": 4.69,
+     "endTime": 5.038813,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "ˈɪ",
+       "startTime": 4.69,
+       "endTime": 4.76
+      },
+      {
+       "type": "phone",
+       "text": "ŋ",
+       "startTime": 4.76,
+       "endTime": 4.879563
+      },
+      {
+       "type": "phone",
+       "text": "ɡ",
+       "startTime": 4.880063,
+       "endTime": 4.9
+      },
+      {
+       "type": "phone",
+       "text": "l",
+       "startTime": 4.9,
+       "endTime": 4.94
+      },
+      {
+       "type": "phone",
+       "text": "ɪ",
+       "startTime": 4.94,
+       "endTime": 4.97
+      },
+      {
+       "type": "phone",
+       "text": "ʃ",
+       "startTime": 4.97,
+       "endTime": 5.038813
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "together",
+   "startTime": 5.074625,
+   "endTime": 5.5,
+   "startOffsetUtf16": 78,
+   "endOffsetUtf16": 86,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "təɡˈɛðɚ",
+     "startTime": 5.074625,
+     "endTime": 5.5,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "t",
+       "startTime": 5.074625,
+       "endTime": 5.1
+      },
+      {
+       "type": "phone",
+       "text": "ə",
+       "startTime": 5.1,
+       "endTime": 5.14
+      },
+      {
+       "type": "phone",
+       "text": "ɡ",
+       "startTime": 5.14,
+       "endTime": 5.209938
+      },
+      {
+       "type": "phone",
+       "text": "ˈɛ",
+       "startTime": 5.210188,
+       "endTime": 5.32
+      },
+      {
+       "type": "phone",
+       "text": "ð",
+       "startTime": 5.32,
+       "endTime": 5.37
+      },
+      {
+       "type": "phone",
+       "text": "ɚ",
+       "startTime": 5.37,
+       "endTime": 5.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "one",
+   "startTime": 5.71,
+   "endTime": 5.94,
+   "startOffsetUtf16": 88,
+   "endOffsetUtf16": 91,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "wˈʌn",
+     "startTime": 5.71,
+     "endTime": 5.94,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "w",
+       "startTime": 5.71,
+       "endTime": 5.81
+      },
+      {
+       "type": "phone",
+       "text": "ˈʌ",
+       "startTime": 5.81,
+       "endTime": 5.85
+      },
+      {
+       "type": "phone",
+       "text": "n",
+       "startTime": 5.85,
+       "endTime": 5.94
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "sentence",
+   "startTime": 5.960063,
+   "endTime": 6.51,
+   "startOffsetUtf16": 92,
+   "endOffsetUtf16": 100,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "sˈɛntəns",
+     "startTime": 5.960063,
+     "endTime": 6.51,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "s",
+       "startTime": 5.960063,
+       "endTime": 6.1
+      },
+      {
+       "type": "phone",
+       "text": "ˈɛ",
+       "startTime": 6.100063,
+       "endTime": 6.16
+      },
+      {
+       "type": "phone",
+       "text": "n",
+       "startTime": 6.16,
+       "endTime": 6.256125
+      },
+      {
+       "type": "phone",
+       "text": "t",
+       "startTime": 6.283813,
+       "endTime": 6.32
+      },
+      {
+       "type": "phone",
+       "text": "ə",
+       "startTime": 6.32,
+       "endTime": 6.36
+      },
+      {
+       "type": "phone",
+       "text": "n",
+       "startTime": 6.36,
+       "endTime": 6.42
+      },
+      {
+       "type": "phone",
+       "text": "s",
+       "startTime": 6.42,
+       "endTime": 6.51
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "at",
+   "startTime": 6.51,
+   "endTime": 6.64,
+   "startOffsetUtf16": 101,
+   "endOffsetUtf16": 103,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "æɾə",
+     "startTime": 6.51,
+     "endTime": 6.64,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "æ",
+       "startTime": 6.51,
+       "endTime": 6.57
+      },
+      {
+       "type": "phone",
+       "text": "ɾ",
+       "startTime": 6.57,
+       "endTime": 6.61
+      },
+      {
+       "type": "phone",
+       "text": "ə",
+       "startTime": 6.61,
+       "endTime": 6.64
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "a",
+   "startTime": 6.64,
+   "endTime": 6.64,
+   "startOffsetUtf16": 104,
+   "endOffsetUtf16": 105,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "",
+     "startTime": 6.64,
+     "endTime": 6.64,
+     "timeline": []
+    }
+   ]
+  },
+  {
+   "type": "word",
+   "text": "time",
+   "startTime": 6.7175,
+   "endTime": 7.07075,
+   "startOffsetUtf16": 106,
+   "endOffsetUtf16": 110,
+   "timeline": [
+    {
+     "type": "token",
+     "text": "tˈaɪm",
+     "startTime": 6.7175,
+     "endTime": 7.07075,
+     "timeline": [
+      {
+       "type": "phone",
+       "text": "t",
+       "startTime": 6.7175,
+       "endTime": 6.76
+      },
+      {
+       "type": "phone",
+       "text": "ˈaɪ",
+       "startTime": 6.76,
+       "endTime": 7.07075
+      },
+      {
+       "type": "phone",
+       "text": "m",
+       "startTime": 7.109938,
+       "endTime": 7.109938
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -5,7 +5,7 @@ use crate::backend::Backend;
 use crate::db::query::Find;
 use crate::db::rows::{self, Column, Kind, Model};
 use crate::i18n::t;
-use crate::ipc::{IpcResult, json, not_ported};
+use crate::ipc::{IpcResult, json};
 use chrono::{DateTime, SecondsFormat, Utc};
 use md5::{Digest, Md5};
 use serde_json::{Map, Value, json as value};
@@ -280,9 +280,16 @@ async fn create(backend: &Backend, conn: &Connection, params: &Value) -> IpcResu
         .get("uri")
         .and_then(Value::as_str)
         .unwrap_or_default();
-    if uri.starts_with("http") {
-        return Err(not_ported("documents-create:download"));
-    }
+    let downloaded;
+    let uri = if uri.starts_with("http") {
+        downloaded = super::downloads::fetch_file(backend, uri)
+            .await?
+            .display()
+            .to_string();
+        downloaded.as_str()
+    } else {
+        uri
+    };
     let path = enjoy_url_to_path(backend, uri)?;
     let shown = path.display().to_string();
     let file = &[("file", shown.as_str())];

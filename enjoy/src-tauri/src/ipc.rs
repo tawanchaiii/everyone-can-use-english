@@ -23,6 +23,9 @@ async fn dispatch(app: &AppHandle, channel: &str, args: &[Value]) -> IpcResult {
     if let Some(result) = commands::window::handle(app, channel, args).await {
         return result;
     }
+    if let Some(result) = commands::views::handle(app, channel, args).await {
+        return result;
+    }
     let backend = app.state::<Backend>();
     dispatch_backend(&backend, channel, args)
         .await
@@ -86,6 +89,7 @@ pub async fn dispatch_backend(
         recordings,
         pronunciation_assessments,
         speeches,
+        downloads,
     );
     if let Some(result) = commands::dict::handle(backend, channel, args).await {
         return Some(result);
@@ -165,6 +169,7 @@ mod coverage {
         [
             "src-tauri/src/commands/app.rs",
             "src-tauri/src/commands/window.rs",
+            "src-tauri/src/commands/views.rs",
         ]
         .iter()
         .flat_map(|file| {

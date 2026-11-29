@@ -30,6 +30,8 @@ pub struct Backend {
     pub events: SharedEventSink,
     /// Zip extractions in flight (`src/main/decompresser.ts`).
     pub decompress: crate::commands::decompress::Tasks,
+    /// HTTP downloads in flight and finished (`src/main/downloader.ts`).
+    pub downloads: crate::commands::downloads::Downloads,
     /// Parsed MDX/MDD files, so a lookup does not parse the whole index again.
     pub mdict_readers: crate::commands::mdict::Readers,
     /// `db-on-transaction` events Electron delivers after the call that caused them
@@ -62,6 +64,7 @@ impl Backend {
             documents_dir,
             events: events.into(),
             decompress: Default::default(),
+            downloads: Default::default(),
             mdict_readers: Default::default(),
             late_events: std::sync::Mutex::new(Vec::new()),
             db: RwLock::new(None),

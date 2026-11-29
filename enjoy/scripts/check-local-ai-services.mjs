@@ -106,6 +106,8 @@ try {
           export const summarizeTopicCommand = (...args) => invoke("unexpected", args);
           export const refineCommand = (...args) => invoke("unexpected", args);
           export const chatSuggestionCommand = (...args) => invoke("chatSuggestionCommand", args);
+          // Translation engine stays disabled here, so translate() keeps using the AI provider.
+          export const resolveTranslationEngine = () => ({ enabled: false, baseUrl: "", model: "" });
         `,
       }),
     ],
@@ -117,6 +119,7 @@ try {
     contexts: {
       app: {
         EnjoyApp: {
+          userSettings: { get: async () => undefined },
           cacheObjects: {
             get: async (key) => cacheValues.get(key),
             set: async (key, value) => {

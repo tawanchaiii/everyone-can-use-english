@@ -36,7 +36,10 @@
     "create-migration": "zx ./src/main/db/create-migration.mjs",
     "download-dictionaries": "zx ./scripts/download-dictionaries.mjs",
     "download": "yarn run download-dictionaries",
-    "test:dictionaries": "node scripts/download-dictionaries.mjs && node scripts/check-bilingual-dictionaries.mjs"
+    "test:dictionaries": "node scripts/download-dictionaries.mjs && node scripts/check-bilingual-dictionaries.mjs",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
   },
   "keywords": [],
   "author": {
@@ -91,6 +94,7 @@
     "@radix-ui/react-toggle": "^1.1.2",
     "@radix-ui/react-tooltip": "^1.1.8",
     "@tailwindcss/typography": "^0.5.16",
+    "@tauri-apps/cli": "2.13.0",
     "@types/autosize": "^4.0.3",
     "@types/command-exists": "^1.2.3",
     "@types/diff": "^7.0.1",
@@ -209,6 +213,7 @@
     "@agentclientprotocol/sdk": "1.4.0",
     "@andrkrn/ffprobe-static": "^5.2.0",
     "@modelcontextprotocol/sdk": "1.30.0",
+    "@tauri-apps/api": "2.13.0",
     "@xyflow/react": "12.11.6",
     "echogarden": "^2.3.5",
     "electron-settings": "^4.0.4",

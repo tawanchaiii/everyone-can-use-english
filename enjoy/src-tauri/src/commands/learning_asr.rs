@@ -6,17 +6,19 @@
 //! trusted-cache audio, one provider request for the whole WAV, error codes, progress
 //! and cancellation.
 //!
-//! Not ported: everything after the provider answers. `createLearningAsrService` windows
-//! long audio, aligns the text to words with echogarden (W5.1), checks speech coverage and
-//! builds the study timeline. [`align_and_build_timeline`] is that seam; it answers
-//! `not_ported:learning-asr-align`, so a successful provider call ends the job there.
+//! After the provider answers, [`align_and_build_timeline`] aligns the transcript to words
+//! with the echogarden port (`crate::alignment`, W5.1) and builds the study timeline.
+//! Not ported: windowed recognition of long audio, the speech-coverage check (voice
+//! activity detection) and the checkpoint store.
 
+use crate::alignment::{self, study};
 use crate::asr::{AsrError, Format, Options, Provider, Transcript};
 use crate::backend::Backend;
 use crate::commands::user_settings;
 use crate::ipc::{IpcResult, json, not_ported};
 use crate::media::paths::MediaPaths;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, LazyLock, Mutex};
@@ -205,12 +207,13 @@ async fn run(
         Ok(wav) => wav,
         Err(error) => return Ok(Err(error)),
     };
-    let Some(duration) = wav_duration(&wav) else {
+    let Some(pcm) = parse_pcm_wav(&wav) else {
         return Ok(Err(code(
             "asr_invalid_audio",
             "A valid PCM WAV is required.",
         )));
     };
+    let duration = pcm.duration();
     progress("preparing", 0, 1, 0);
     progress("recognizing", 0, 1, 3);
     let language = request.language.split('-').next().unwrap_or("en");
@@ -224,18 +227,218 @@ async fn run(
         Err(error) => return Ok(Err(error)),
     };
     progress("aligning", 0, 1, 35);
-    align_and_build_timeline(&provider, &transcript, language, duration).map(Ok)
+    align_and_build_timeline(&provider, &transcript, &wav, language, &progress).await
 }
 
-/// W5.1 seam: word alignment (echogarden replacement), speech-coverage repair and
-/// `buildStudyTimeline`. Until it lands, the transcript the server returned goes no further.
-fn align_and_build_timeline(
-    _provider: &Provider,
-    _transcript: &Transcript,
-    _language: &str,
-    _duration: f64,
-) -> Result<Value, String> {
-    Err(not_ported("learning-asr-align"))
+/// The whole-audio branch of `createLearningAsrService.transcribe` after recognition: align
+/// the transcript in bounded blocks (`planTranscriptAlignment`, `alignStudyWindow`), check
+/// the words cover it, and build the study timeline.
+///
+/// Not ported: the speech-coverage check and its repairs (`findUncoveredSpeech` needs the
+/// webrtc and Silero voice activity detectors), so `speechGapCheck` reads `not-run`; and
+/// the fallback to windowed recognition when the whole transcript cannot be planned.
+async fn align_and_build_timeline(
+    provider: &Provider,
+    transcript: &Transcript,
+    wav: &[u8],
+    language: &str,
+    progress: &impl Fn(&str, u32, u32, u32),
+) -> Result<Result<Value, AsrError>, String> {
+    let Some(pcm) = parse_pcm_wav(wav) else {
+        return Ok(Err(code(
+            "asr_invalid_audio",
+            "A valid PCM WAV is required.",
+        )));
+    };
+    let duration = pcm.duration();
+    if study::lexical_units(&transcript.transcript).is_empty() {
+        return Ok(Err(code(
+            "asr_no_speech",
+            "No usable speech was recognized.",
+        )));
+    }
+    let Some(blocks) = plan_transcript_alignment(transcript, &pcm) else {
+        return Err(not_ported("learning-asr-windows"));
+    };
+    let samples = Arc::new(decode_16k_mono(wav, &pcm)?);
+    let rate = f64::from(pcm.sample_rate);
+    let (mut words, mut omitted) = (Vec::new(), 0);
+    for (index, block) in blocks.iter().enumerate() {
+        let percent = 35 + 55 * index / blocks.len();
+        progress(
+            "aligning",
+            index as u32,
+            blocks.len() as u32,
+            percent as u32,
+        );
+        let (start, end) = (
+            block.start_sample as f64 / rate,
+            block.end_sample as f64 / rate,
+        );
+        let to_16k = |seconds: f64| (seconds * alignment::SAMPLE_RATE as f64).round() as usize;
+        let window = to_16k(start)..to_16k(end).min(samples.len());
+        let (samples, text, language) = (samples.clone(), block.text.clone(), language.to_string());
+        let aligned = tauri::async_runtime::spawn_blocking(move || {
+            let window = samples.get(window).unwrap_or_default();
+            study::align_study_window(window, &text, &language, start, end - start)
+        })
+        .await
+        .map_err(|e| e.to_string())?;
+        let aligned = match aligned {
+            Ok(aligned) => aligned,
+            Err(error) => return Ok(Err(error)),
+        };
+        // `isAligned`: the block's words cover its text and stay inside its range.
+        let inside = aligned
+            .words
+            .iter()
+            .all(|w| w.start_time >= start - 0.001 && w.end_time <= end + 0.001);
+        if !inside || study::validate_study_words(&aligned.words, &block.text, duration).is_err() {
+            return Ok(Err(code(
+                "asr_review_required",
+                "Alignment requires review.",
+            )));
+        }
+        words.extend(aligned.words);
+        omitted += aligned.omitted_phone_timings;
+        let so_far = study::join_word_text(&words);
+        if let Err(error) = study::validate_study_words(&words, &so_far, duration) {
+            return Ok(Err(error));
+        }
+    }
+    progress("validating", 0, 1, 95);
+    let text = &transcript.transcript;
+    let timeline = match study::validate_study_words(&words, text, duration)
+        .and_then(|()| study::build_study_timeline(&words, text, duration))
+    {
+        Ok(timeline) => timeline,
+        Err(error) => return Ok(Err(error)),
+    };
+    let (engine, model) = provider.engine_and_model();
+    let digest: String = Sha256::digest(wav)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    Ok(Ok(json!({
+        "engine": engine, "model": model, "transcript": text, "language": language,
+        "duration": duration, "timeline": timeline,
+        "validation": {
+            "version": 1, "sourceSha256": digest, "sourceSamples": pcm.frames,
+            "sampleRate": pcm.sample_rate, "transport": "whole", "requestWindows": 1,
+            "resumedWindows": 0, "retries": 0, "repairedSeams": 0, "repairedSpeechGaps": 0,
+            "repairedAlignmentWindows": 0, "omittedPhoneTimings": omitted,
+            "sourceCoverage": "complete", "textCoverage": "matched", "timestampChecks": "passed",
+            "speechGapCheck": "not-run", "recognitionAccuracy": "not-measured",
+        },
+    })))
+}
+
+struct Block {
+    start_sample: usize,
+    end_sample: usize,
+    text: String,
+}
+
+/// `planTranscriptAlignment`: merge overlapping provider segments, group them into blocks of
+/// at most 45 s, and pad each block by up to 0.4 s (at most half the gap to a neighbor).
+fn plan_transcript_alignment(result: &Transcript, pcm: &PcmWav<'_>) -> Option<Vec<Block>> {
+    let duration = pcm.duration();
+    let joined: Vec<&str> = result.segments.iter().map(|s| s.text.as_str()).collect();
+    if result.segments.is_empty() || !study::equal_text(&result.transcript, &joined.join(" ")) {
+        return None;
+    }
+    let (mut previous_start, mut previous_end) = (0.0, 0.0);
+    let mut components: Vec<(f64, f64, String)> = Vec::new();
+    for segment in &result.segments {
+        if segment.start < previous_start - 0.03
+            || segment.end < previous_end - 0.03
+            || segment.end > duration + 0.05
+            || segment.end - segment.start > 60.0
+        {
+            return None;
+        }
+        // Overlapping edges stay in one block so their words are still validated strictly.
+        match components.last_mut() {
+            Some(last) if segment.start < last.1 - 0.03 => {
+                last.1 = last.1.max(segment.end);
+                last.2 = format!("{} {}", last.2, segment.text);
+                if last.1 - last.0 > 60.0 {
+                    return None;
+                }
+            }
+            _ => components.push((segment.start, segment.end, segment.text.clone())),
+        }
+        previous_start = segment.start;
+        previous_end = segment.end;
+    }
+    let mut groups: Vec<(f64, f64, String)> = Vec::new();
+    for (start, end, text) in components {
+        match groups.last_mut() {
+            Some(last) if end - last.0 <= 45.0 => {
+                last.1 = end;
+                last.2 = format!("{} {text}", last.2);
+            }
+            _ => groups.push((start, end, text)),
+        }
+    }
+    let rate = f64::from(pcm.sample_rate);
+    let blocks = groups
+        .iter()
+        .enumerate()
+        .map(|(i, (start, end, text))| {
+            let from = match i.checked_sub(1) {
+                Some(previous) => (start - 0.4).max((groups[previous].1 + start) / 2.0),
+                None => (start - 0.4).max(0.0),
+            };
+            let to = match groups.get(i + 1) {
+                Some(next) => (end + 0.4).min((end + next.0) / 2.0),
+                None => duration.min(end + 0.4),
+            };
+            Block {
+                start_sample: (from * rate).round().max(0.0) as usize,
+                end_sample: pcm.frames.min((to * rate).round().max(0.0) as usize),
+                text: text.clone(),
+            }
+        })
+        .collect();
+    Some(blocks)
+}
+
+/// The WAV as 16 kHz mono samples, as echogarden's ffmpeg decode gives them: read directly
+/// when it already is 16 kHz mono, otherwise decoded by ffmpeg.
+fn decode_16k_mono(wav: &[u8], pcm: &PcmWav<'_>) -> Result<Vec<f32>, String> {
+    if pcm.sample_rate == alignment::SAMPLE_RATE as u32 && pcm.channels == 1 {
+        return Ok(pcm
+            .data
+            .chunks_exact(2)
+            .map(|b| f32::from(i16::from_le_bytes([b[0], b[1]])) / 32768.0)
+            .collect());
+    }
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new(crate::media::binaries::ffmpeg()?)
+        .args([
+            "-v", "error", "-i", "pipe:0", "-f", "f32le", "-ac", "1", "-ar", "16000", "pipe:1",
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("ffmpeg: {e}"))?;
+    let mut stdin = child.stdin.take().ok_or("ffmpeg has no stdin")?;
+    let input = wav.to_vec();
+    let writer = std::thread::spawn(move || stdin.write_all(&input));
+    let output = child
+        .wait_with_output()
+        .map_err(|e| format!("ffmpeg: {e}"))?;
+    let _ = writer.join();
+    if !output.status.success() {
+        return Err("ffmpeg could not decode the learning audio".into());
+    }
+    Ok(output
+        .stdout
+        .chunks_exact(4)
+        .map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+        .collect())
 }
 
 async fn provider_for(
@@ -328,36 +531,73 @@ pub fn trusted_audio(paths: &MediaPaths, audio_url: &str) -> Result<Vec<u8>, Asr
     std::fs::read(&file).map_err(|_| invalid("Audio size is unsupported."))
 }
 
-/// Seconds of PCM in a RIFF/WAVE file, from its `fmt ` and `data` chunks.
-pub fn wav_duration(bytes: &[u8]) -> Option<f64> {
+pub struct PcmWav<'a> {
+    pub sample_rate: u32,
+    pub channels: u16,
+    pub frames: usize,
+    /// Interleaved little-endian 16-bit samples.
+    pub data: &'a [u8],
+}
+
+impl PcmWav<'_> {
+    pub fn duration(&self) -> f64 {
+        self.frames as f64 / f64::from(self.sample_rate)
+    }
+}
+
+/// `parsePcmWav`: a RIFF/WAVE file with one `fmt ` (interleaved 16-bit PCM) and one
+/// non-empty, frame-aligned `data` chunk, all inside the RIFF size.
+pub fn parse_pcm_wav(bytes: &[u8]) -> Option<PcmWav<'_>> {
+    let u16_at = |at: usize| Some(u16::from_le_bytes(bytes.get(at..at + 2)?.try_into().ok()?));
+    let u32_at = |at: usize| Some(u32::from_le_bytes(bytes.get(at..at + 4)?.try_into().ok()?));
     if bytes.len() < 12 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
         return None;
     }
-    let (mut offset, mut format) = (12usize, None);
-    while offset + 8 <= bytes.len() {
-        let size = u32::from_le_bytes(bytes[offset + 4..offset + 8].try_into().ok()?) as usize;
-        let body = offset + 8;
-        match &bytes[offset..offset + 4] {
-            b"fmt " if size >= 16 && body + 16 <= bytes.len() => {
-                let tag = u16::from_le_bytes(bytes[body..body + 2].try_into().ok()?);
-                let rate = u32::from_le_bytes(bytes[body + 4..body + 8].try_into().ok()?);
-                let align = u16::from_le_bytes(bytes[body + 12..body + 14].try_into().ok()?);
-                if tag != 1 || rate == 0 || align == 0 {
-                    return None;
-                }
-                format = Some((rate, align as usize));
-            }
-            b"data" => {
-                let (rate, align) = format?;
-                let data = size.min(bytes.len() - body);
-                let frames = data / align;
-                return (frames > 0).then(|| frames as f64 / rate as f64);
-            }
+    let riff_end = (u32_at(4)? as usize).checked_add(8)?;
+    if riff_end < 12 || riff_end > bytes.len() {
+        return None;
+    }
+    let (mut format, mut data, mut cursor) = (None, None, 12);
+    while cursor < riff_end {
+        let body = cursor.checked_add(8).filter(|&b| b <= riff_end)?;
+        let size = u32_at(cursor + 4)? as usize;
+        let padded_end = body.checked_add(size)?.checked_add(size % 2)?;
+        if padded_end > riff_end {
+            return None;
+        }
+        match &bytes[cursor..cursor + 4] {
+            b"fmt " if format.is_none() => format = Some((body, size)),
+            b"data" if data.is_none() => data = Some((body, size)),
+            b"fmt " | b"data" => return None,
             _ => {}
         }
-        offset = body.checked_add(size)?.checked_add(size & 1)?;
+        cursor = padded_end;
     }
-    None
+    let ((format, format_size), (data, data_size)) = (format?, data?);
+    let (tag, channels, sample_rate) = (u16_at(format)?, u16_at(format + 2)?, u32_at(format + 4)?);
+    let (byte_rate, block_align, bits) = (
+        u32_at(format + 8)?,
+        u16_at(format + 12)?,
+        u16_at(format + 14)?,
+    );
+    if format_size < 16
+        || tag != 1
+        || channels < 1
+        || sample_rate < 1
+        || bits != 16
+        || block_align != channels * 2
+        || byte_rate != sample_rate * u32::from(block_align)
+        || data_size == 0
+        || data_size % usize::from(block_align) != 0
+    {
+        return None;
+    }
+    Some(PcmWav {
+        sample_rate,
+        channels,
+        frames: data_size / usize::from(block_align),
+        data: &bytes[data..data + data_size],
+    })
 }
 
 #[cfg(test)]
@@ -374,10 +614,11 @@ mod tests {
 
     #[test]
     fn reads_the_duration_of_the_fixture_wavs() {
-        assert!((wav_duration(&fixture("one-second.wav")).unwrap() - 1.0).abs() < 0.01);
-        assert!((wav_duration(&fixture("two-seconds.wav")).unwrap() - 2.0).abs() < 0.01);
-        assert_eq!(wav_duration(b"RIFF....WAVE"), None);
-        assert_eq!(wav_duration(b"not a wav"), None);
+        let duration = |bytes: &[u8]| parse_pcm_wav(bytes).map(|pcm| pcm.duration());
+        assert!((duration(&fixture("one-second.wav")).unwrap() - 1.0).abs() < 0.01);
+        assert!((duration(&fixture("two-seconds.wav")).unwrap() - 2.0).abs() < 0.01);
+        assert_eq!(duration(b"RIFF....WAVE"), None);
+        assert_eq!(duration(b"not a wav"), None);
     }
 
     #[test]
@@ -444,25 +685,88 @@ mod tests {
         }
     }
 
-    #[tokio::test]
-    async fn the_fixture_goes_through_the_local_server_provider() {
+    /// Runs a recorded speech clip through the local server provider (mocked to answer the
+    /// clip's transcript as one segment) and the align step.
+    async fn study_timeline_for(name: &str) -> (f64, Result<Value, AsrError>) {
         use crate::http::test_http::{MockServer, Reply};
-        let wav = fixture("two-seconds.wav");
-        let reply = Reply::json(
-            200,
-            json!({ "text": "hello", "segments": [{ "start": 0, "end": 1.5, "text": "hello" }] }),
-        );
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../rust/app-cases/alignment");
+        let wav = std::fs::read(dir.join(format!("{name}.wav"))).unwrap();
+        let cases: Value =
+            serde_json::from_slice(&std::fs::read(dir.join("cases.json")).unwrap()).unwrap();
+        let case = cases
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["name"] == name)
+            .unwrap();
+        let text = case["transcript"].as_str().unwrap();
+        let duration = parse_pcm_wav(&wav).unwrap().duration();
+        let segments = json!([{ "start": 0.0, "end": duration, "text": text }]);
+        let reply = Reply::json(200, json!({ "text": text, "segments": segments }));
         let server = MockServer::start(vec![reply]).await;
         let provider = Provider::local_server(&server.base_url("/v1"), "nemotron-asr").unwrap();
         let options = Options {
             format: Format::Wav,
             language: "en",
-            duration: wav_duration(&wav).unwrap(),
+            duration,
         };
         let transcript = provider.transcribe(&wav, &options).await.unwrap();
-        assert_eq!(transcript.transcript, "hello");
-        let aligned = align_and_build_timeline(&provider, &transcript, "en", 2.0);
-        assert_eq!(aligned.unwrap_err(), "not_ported:learning-asr-align");
+        assert_eq!(transcript.transcript, text);
+        let result = align_and_build_timeline(&provider, &transcript, &wav, "en", &|_, _, _, _| {});
+        (duration, result.await.unwrap())
+    }
+
+    #[tokio::test]
+    async fn the_fixture_goes_through_the_local_server_provider_into_a_study_timeline() {
+        let (duration, result) = study_timeline_for("kokoro-morning").await;
+        let result = result.unwrap();
+        assert_eq!(result["engine"], "local_server");
+        assert_eq!(result["validation"]["transport"], "whole");
+        let sentences = result["timeline"].as_array().unwrap();
+        let texts: Vec<&str> = sentences
+            .iter()
+            .map(|s| s["text"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            texts,
+            [
+                "Good morning. ",
+                "Let us practice speaking English together. ",
+                "Reading aloud every day builds confidence."
+            ]
+        );
+        let words: Vec<&Value> = sentences
+            .iter()
+            .flat_map(|s| s["timeline"].as_array().unwrap())
+            .collect();
+        assert_eq!(words.len(), 14);
+        assert_eq!(words[1]["text"], "morning.");
+        // The word times are the ones echogarden recorded for this clip.
+        assert_eq!(
+            (words[1]["startTime"].as_f64().unwrap() * 1e6).round(),
+            450_063.0
+        );
+        let mut previous_end = 0.0;
+        for word in words {
+            let (start, end) = (
+                word["startTime"].as_f64().unwrap(),
+                word["endTime"].as_f64().unwrap(),
+            );
+            assert!(
+                start + 1e-6 >= previous_end && end > start && end <= duration,
+                "{word}"
+            );
+            assert_eq!(word["timeline"][0]["type"], "token", "{word}");
+            previous_end = end;
+        }
+    }
+
+    #[tokio::test]
+    async fn a_word_espeak_speaks_inside_its_neighbor_needs_review_without_whisper() {
+        // eSpeak gives "a" in "at a time" no audio of its own, so DTW maps it to zero length and
+        // the local DTW repair cannot fix it; Electron fell back to the whisper engine (ADR-004).
+        let (_, result) = study_timeline_for("kokoro-questions").await;
+        assert_eq!(result.unwrap_err().code, "asr_review_required");
     }
 
     /// Live check against the local rapid-mlx servers; run with
@@ -491,7 +795,7 @@ mod tests {
 
         let provider = Provider::local_server("http://127.0.0.1:15001/v1", "nemotron-asr").unwrap();
         let wav = fixture("two-seconds.wav");
-        let duration = wav_duration(&wav).unwrap();
+        let duration = parse_pcm_wav(&wav).unwrap().duration();
         let options = Options {
             format: Format::Wav,
             language: "en",
@@ -518,7 +822,7 @@ mod tests {
         let options = Options {
             format: Format::Wav,
             language: "en",
-            duration: wav_duration(&wav).unwrap(),
+            duration: parse_pcm_wav(&wav).unwrap().duration(),
         };
         println!(
             "asr round trip: {:?}",

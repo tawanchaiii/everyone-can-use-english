@@ -103,6 +103,18 @@ pub const MAX_OPENAI_AUDIO_BYTES: usize = 25_000_000;
 const TIMESTAMP_TOLERANCE_SECONDS: f64 = 0.25;
 
 impl Provider {
+    /// The provider's `engine` and `model`, as the result reports them.
+    pub fn engine_and_model(&self) -> (&'static str, &str) {
+        match self {
+            Provider::LocalServer { model, .. } => ("local_server", model),
+            Provider::Mai { .. } => ("mai_transcribe", MAI_MODEL),
+            Provider::Cloudflare { .. } => {
+                ("cloudflare_workers_ai", "@cf/openai/whisper-large-v3-turbo")
+            }
+            Provider::OpenAi { model, .. } => ("openai", model),
+        }
+    }
+
     /// `localServerProvider`: any http(s) base URL, and a model id.
     pub fn local_server(base_url: &str, model: &str) -> AsrResult<Self> {
         let base = normalize_local_server_base_url(base_url)?;

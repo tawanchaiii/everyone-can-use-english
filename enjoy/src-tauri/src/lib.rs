@@ -2,6 +2,7 @@
 //! the renderer's unchanged preload calls `ipc_invoke` with the same channel names.
 
 pub mod acp;
+mod alignment;
 mod asr;
 mod backend;
 mod commands;

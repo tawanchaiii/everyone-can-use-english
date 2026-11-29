@@ -1,0 +1,51 @@
+[
+  {
+    "name": "video-intro",
+    "wav": "video-intro.wav",
+    "language": "en",
+    "transcript": "Last week Google released Gemini four Neon, a mid tier model that outscores the flagship Google announced three weeks ago beats Claude Opus five point five",
+    "source": "videos/885cbbb1d86736a4bf85e0509f023d76.compressed.mp4 0.000-8.320 s, transcript from its finished transcription"
+  },
+  {
+    "name": "video-date",
+    "wav": "video-date.wav",
+    "language": "en",
+    "transcript": "It is November twenty third, twenty twenty six, and you're watching the code report in Neon is Google's new middle model for coding agents knowledge work and science, and one thing we immediately",
+    "source": "videos/885cbbb1d86736a4bf85e0509f023d76.compressed.mp4 64.253-73.330 s, transcript from its finished transcription"
+  },
+  {
+    "name": "video-horse",
+    "wav": "video-horse.wav",
+    "language": "en",
+    "transcript": "Most importantly, they fix their safety and alignment issues because as you can see, this horse doesn't include a giant schedule, which is great because last time I did this prompt on Gemini I had to spend weeks in recovery with my AI therapist. You're safe now the horse can't hurt you",
+    "source": "videos/885cbbb1d86736a4bf85e0509f023d76.compressed.mp4 225.420-238.500 s, transcript from its finished transcription"
+  },
+  {
+    "name": "video-scores",
+    "wav": "video-scores.wav",
+    "language": "en",
+    "transcript": "It scores a sixty one, which is one point above carbon, and that puts it third overall behind claude fable five point two and GPT six point two Astra and on their coding agent index it's actually better than Opus five point five",
+    "source": "videos/885cbbb1d86736a4bf85e0509f023d76.compressed.mp4 101.233-113.640 s, transcript from its finished transcription"
+  },
+  {
+    "name": "kokoro-numbers",
+    "wav": "kokoro-numbers.wav",
+    "language": "en",
+    "transcript": "In 1995, the company earned $5 million. Dr. Smith read the report, and she didn't like it.",
+    "source": "Kokoro af_heart on the local server"
+  },
+  {
+    "name": "kokoro-questions",
+    "wav": "kokoro-questions.wav",
+    "language": "en",
+    "transcript": "Can you hear me now? Good morning, everyone. Let us practice speaking English together, one sentence at a time.",
+    "source": "Kokoro am_michael on the local server"
+  },
+  {
+    "name": "kokoro-morning",
+    "wav": "kokoro-morning.wav",
+    "language": "en",
+    "transcript": "Good morning. Let us practice speaking English together. Reading aloud every day builds confidence.",
+    "source": "Kokoro bf_emma on the local server"
+  }
+]

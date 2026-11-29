@@ -1,0 +1,375 @@
+{
+ "name": "slips",
+ "wav": "../alignment/video-date.wav",
+ "reference": "It is November twenty third, twenty twenty six, and you're watching the code report in Neon is Google's new middle model for coding agents knowledge work and science, and one thing we immediately",
+ "language": "en-US",
+ "durationSeconds": 9.0780625,
+ "recognized": "It is November twenty first, twenty twenty six and you are watching the code report Neon is Google's new middle model for coding agents knowledge work and science and one thing",
+ "model": "nemotron-asr",
+ "requests": [
+  "/v1/audio/transcriptions"
+ ],
+ "result": {
+  "scores": {
+   "pronunciationScore": 90,
+   "accuracyScore": 85,
+   "completenessScore": 91,
+   "fluencyScore": 97,
+   "prosodyScore": null
+  },
+  "detail": {
+   "provider": "local",
+   "model": "nemotron-asr",
+   "display": "It is November twenty first, twenty twenty six and you are watching the code report Neon is Google's new middle model for coding agents knowledge work and science and one thing",
+   "pronunciationAssessment": {
+    "pronunciationScore": 90,
+    "accuracyScore": 85,
+    "completenessScore": 91,
+    "fluencyScore": 97,
+    "prosodyScore": null
+   },
+   "words": [
+    {
+     "word": "It",
+     "offset": 508750,
+     "duration": 791250,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "is",
+     "offset": 1301875,
+     "duration": 1598125,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "November",
+     "offset": 2900000,
+     "duration": 3600000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "twenty",
+     "offset": 7100000,
+     "duration": 2700000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "third",
+     "offset": 9800000,
+     "duration": 2900000,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Mispronunciation"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "twenty",
+     "offset": 12900000,
+     "duration": 2100000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "twenty",
+     "offset": 15000000,
+     "duration": 2700000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "six",
+     "offset": 17900000,
+     "duration": 3600000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "and",
+     "offset": 22800625,
+     "duration": 1799375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "you",
+     "offset": 24600000,
+     "duration": 500000,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Insertion"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "you're",
+     "offset": 25100000,
+     "duration": 1300000,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Mispronunciation"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "watching",
+     "offset": 26500000,
+     "duration": 2700000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "the",
+     "offset": 29300000,
+     "duration": 1096875,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "code",
+     "offset": 30700000,
+     "duration": 1600000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "report",
+     "offset": 32300000,
+     "duration": 5099375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "in",
+     "offset": 37399375,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "Neon",
+     "offset": 37400625,
+     "duration": 3699375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "is",
+     "offset": 43300000,
+     "duration": 1198125,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "Google's",
+     "offset": 44908750,
+     "duration": 3291250,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "new",
+     "offset": 48200000,
+     "duration": 1800000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "middle",
+     "offset": 50100000,
+     "duration": 2000000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "model",
+     "offset": 52300000,
+     "duration": 3600000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "for",
+     "offset": 56000000,
+     "duration": 2600000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "coding",
+     "offset": 59307500,
+     "duration": 2392500,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "agents",
+     "offset": 62801875,
+     "duration": 4125625,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "knowledge",
+     "offset": 67285625,
+     "duration": 3014375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "work",
+     "offset": 70300000,
+     "duration": 2034375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "and",
+     "offset": 72800000,
+     "duration": 935625,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "science",
+     "offset": 73901250,
+     "duration": 5743125,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "and",
+     "offset": 80758750,
+     "duration": 1241250,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "one",
+     "offset": 82000000,
+     "duration": 3899375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "thing",
+     "offset": 86000000,
+     "duration": 4800000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "we",
+     "offset": 90800000,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "immediately",
+     "offset": 90800000,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    }
+   ]
+  }
+ }
+}

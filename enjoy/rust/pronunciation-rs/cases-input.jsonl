@@ -1,0 +1,35 @@
+{"fn": "scoreLocalAssessment", "args": ["The quick brown fox jumps.", "the QUICK brown, fox jumps"]}
+{"fn": "scoreLocalAssessment", "args": ["The quick brown fox jumps.", "the quick brown box jumps"]}
+{"fn": "scoreLocalAssessment", "args": ["The quick brown fox jumps.", "the quick fox jumps"]}
+{"fn": "scoreLocalAssessment", "args": ["The quick brown fox jumps.", "the quick brown fox um jumps"]}
+{"fn": "scoreLocalAssessment", "args": ["Don’t stop", "dont stop"]}
+{"fn": "scoreLocalAssessment", "args": ["one two three four", "one two four", [{"text": "one", "startTime": 0, "endTime": 0.5}, {"text": "two", "startTime": 0.6, "endTime": 1}, {"text": "four", "startTime": 2.5, "endTime": 3}]]}
+{"fn": "scoreLocalAssessment", "args": ["one, two three four", "one two three four", [{"text": "one", "startTime": 0, "endTime": 0.5}, {"text": "two", "startTime": 2.6, "endTime": 3}, {"text": "three", "startTime": 3.1, "endTime": 3.5}, {"text": "four", "startTime": 5, "endTime": 5.4}]]}
+{"fn": "scoreLocalAssessment", "args": ["Good morning. Let us practice speaking English together.", "Good morning let us practice speaking English together", [{"text": "Good", "startTime": 0.32, "endTime": 0.47}, {"text": "morning", "startTime": 0.47, "endTime": 0.88}, {"text": "Let", "startTime": 1.187, "endTime": 1.28}, {"text": "us", "startTime": 1.28, "endTime": 1.425}, {"text": "practice", "startTime": 1.478, "endTime": 1.87}, {"text": "speaking", "startTime": 1.87, "endTime": 2.12}, {"text": "English", "startTime": 2.16, "endTime": 2.549}, {"text": "together", "startTime": 2.575, "endTime": 2.999}]]}
+{"fn": "scoreLocalAssessment", "args": ["ｆｕｌｌ ｗｉｄｔｈ ﬁne", "full width fine"]}
+{"fn": "scoreLocalAssessment", "args": ["Ça va très bien, merci!", "ca va tres bien merci"]}
+{"fn": "scoreLocalAssessment", "args": ["สวัสดี ครับ", "สวัสดี ครับ"]}
+{"fn": "scoreLocalAssessment", "args": ["well-known fact — really", "well known fact really", [{"text": "well", "startTime": 0, "endTime": 0.2}, {"text": "known", "startTime": 0.2, "endTime": 0.5}, {"text": "fact", "startTime": 0.6, "endTime": 0.9}, {"text": "really", "startTime": 1.0, "endTime": 1.4}]]}
+{"fn": "scoreLocalAssessment", "args": ["a b c d e f g", "a x c d y f"]}
+{"fn": "scoreLocalAssessment", "args": ["Hello hello hello", "hello hello", [{"text": "Hello", "startTime": 0, "endTime": 0.4}, {"text": "hello", "startTime": 3, "endTime": 3.4}]]}
+{"fn": "scoreLocalAssessment", "args": ["it's 5 o'clock", "it is five o clock", [{"text": "it's", "startTime": 0, "endTime": 0.2}, {"text": "is", "startTime": 0.2, "endTime": 0.3}, {"text": "five", "startTime": 0.3, "endTime": 0.6}, {"text": "o'clock", "startTime": 0.6, "endTime": 1}]]}
+{"fn": "scoreLocalAssessment", "args": ["...", "hello"]}
+{"fn": "scoreLocalAssessment", "args": ["hello", ""]}
+{"fn": "scoreLocalAssessment", "args": ["hello world", "hello world", []]}
+{"fn": "scoreLocalAssessment", "args": ["İstanbul ΣΑΣ", "i̇stanbul σας"]}
+{"fn": "alignTokens", "args": [["a", "b", "c"], ["a", "c"]]}
+{"fn": "alignTokens", "args": [["a"], []]}
+{"fn": "alignTokens", "args": [[], ["a", "b"]]}
+{"fn": "alignTokens", "args": [["x", "y"], ["y", "x"]]}
+{"fn": "alignTokens", "args": [[], []]}
+{"fn": "alignTokens", "args": [["a", "b", "a", "b"], ["b", "a", "b", "a"]]}
+{"fn": "tokenize", "args": ["Hello, world!"]}
+{"fn": "tokenize", "args": ["  spaced   out "]}
+{"fn": "tokenize", "args": ["well-known — dash"]}
+{"fn": "tokenize", "args": ["“quoted” (text)."]}
+{"fn": "tokenize", "args": [""]}
+{"fn": "tokenize", "args": [". , ;"]}
+{"fn": "tokenize", "args": ["Ünï̈cödé"]}
+{"fn": "tokenize", "args": ["ＡＢＣ１２３"]}
+{"fn": "tokenize", "args": ["a b c"]}
+{"fn": "tokenize", "args": ["x﻿y"]}

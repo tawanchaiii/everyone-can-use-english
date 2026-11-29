@@ -23,6 +23,7 @@ pub mod decompress;
 pub mod dict;
 pub mod documents;
 pub mod downloads;
+pub mod echogarden;
 pub mod ffmpeg;
 pub mod learning;
 pub mod learning_asr;

@@ -7,7 +7,9 @@
 mod dsp;
 mod espeak;
 mod reference;
+mod segments;
 mod text;
+mod vad;
 
 pub mod study;
 
@@ -15,10 +17,12 @@ use dsp::Granularity;
 use serde::{Deserialize, Serialize};
 
 pub use dsp::SAMPLE_RATE;
+pub use segments::{align_full, align_segments, word_timeline_to_segments};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Kind {
+    Segment,
     Sentence,
     Word,
     Token,
@@ -70,6 +74,15 @@ fn default_dialect(language: &str) -> Option<String> {
 /// `samples` is 16 kHz mono audio as ffmpeg decodes it (`s16 / 32768`). Returns the
 /// word timeline, each word holding its eSpeak tokens and phones.
 pub fn align(samples: &[f32], transcript: &str, language: &str) -> Result<Vec<Entry>, String> {
+    align_words(samples, transcript, language).map(|(words, _)| words)
+}
+
+/// [`align`] and the dialect it resolved the language to (`result.language`).
+fn align_words(
+    samples: &[f32],
+    transcript: &str,
+    language: &str,
+) -> Result<(Vec<Entry>, String), String> {
     let mut source = samples.to_vec();
     dsp::normalize(&mut source, -3.0, 30.0);
     source.truncate(source.len() - dsp::ending_silence(&source));
@@ -80,7 +93,23 @@ pub fn align(samples: &[f32], transcript: &str, language: &str) -> Result<Vec<En
     let reference = reference::create(transcript, &language)?;
     let mut timeline = align_using_dtw(&source, &reference.audio, &reference.words, &passes);
     add_text_offsets(&mut timeline, transcript);
-    Ok(timeline)
+    Ok((timeline, language))
+}
+
+/// `ensureRawAudio(raw, 16000, 1)` for decoded channels: average them, then Speex-resample.
+pub fn to_16k_mono(channels: &[Vec<f32>], rate: usize) -> Result<Vec<f32>, String> {
+    let count = channels.first().map_or(0, Vec::len);
+    let mono: Vec<f32> = if channels.len() == 1 {
+        channels[0].clone()
+    } else {
+        (0..count)
+            .map(|i| {
+                (f64::from(channels.iter().map(|c| c[i]).sum::<f32>()) / channels.len() as f64)
+                    as f32
+            })
+            .collect()
+    };
+    dsp::resample(&mono, rate, SAMPLE_RATE)
 }
 
 /// `getDtwWindowGranularitiesAndDurations` without explicit options: (granularity, window seconds) per pass.

@@ -84,6 +84,7 @@ pub async fn dispatch_backend(
         audios,
         videos,
         ffmpeg,
+        echogarden,
         local_study,
         translation_engine,
         learning_asr,

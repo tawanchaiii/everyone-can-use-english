@@ -105,7 +105,7 @@ fn should_break(chars: &[char], position: usize) -> bool {
     }
 }
 
-fn split(text: &str, bounds: impl Iterator<Item = usize>) -> Vec<String> {
+fn split(text: &str, bounds: impl Iterator<Item = usize>, suppress: bool) -> Vec<String> {
     let chars: Vec<char> = text.chars().collect();
     let mut byte_to_char = vec![0usize; text.len() + 1];
     for (index, (byte, _)) in text.char_indices().enumerate() {
@@ -116,7 +116,7 @@ fn split(text: &str, bounds: impl Iterator<Item = usize>) -> Vec<String> {
     let mut start = 0;
     for byte in bounds.filter(|&b| b > 0) {
         let position = byte_to_char[byte];
-        if should_break(&chars, position) {
+        if !suppress || should_break(&chars, position) {
             pieces.push(chars[start..position].iter().collect());
             start = position;
         }
@@ -129,12 +129,27 @@ fn split(text: &str, bounds: impl Iterator<Item = usize>) -> Vec<String> {
 
 /// `splitToSentences`: CLDR sentence breaks with the English suppressions.
 pub fn sentences(text: &str) -> Vec<String> {
-    split(text, text.split_sentence_bound_indices().map(|(i, _)| i))
+    split(
+        text,
+        text.split_sentence_bound_indices().map(|(i, _)| i),
+        true,
+    )
+}
+
+/// `splitToSentences(text, language)`: only English has suppressions here; cldr-segmentation also
+/// ships lists for other languages (shortcut: they split at every UAX #29 break, port a list when one is needed).
+pub fn sentences_in(text: &str, language: &str) -> Vec<String> {
+    let suppress = short_code(language) == "en";
+    split(
+        text,
+        text.split_sentence_bound_indices().map(|(i, _)| i),
+        suppress,
+    )
 }
 
 /// `splitToWords`: CLDR word breaks (spaces and punctuation are their own pieces).
 pub fn words(text: &str) -> Vec<String> {
-    split(text, text.split_word_bound_indices().map(|(i, _)| i))
+    split(text, text.split_word_bound_indices().map(|(i, _)| i), true)
 }
 
 /// `getNormalizedFragmentsForSpeech` for English: years, decades, year ranges and

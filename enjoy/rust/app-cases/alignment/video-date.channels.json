@@ -1,0 +1,5749 @@
+{
+ "name": "video-date",
+ "options": {
+  "engine": "dtw",
+  "language": "en"
+ },
+ "align": {
+  "timeline": [
+   {
+    "type": "segment",
+    "text": "It is November twenty third, twenty twenty six, and you're watching the code report in Neon is Google's new middle model for coding agents knowledge work and science, and one thing we immediately",
+    "startTime": 0.050875,
+    "endTime": 9.077,
+    "timeline": [
+     {
+      "type": "sentence",
+      "text": "It is November twenty third, twenty twenty six, and you're watching the code report in Neon is Google's new middle model for coding agents knowledge work and science, and one thing we immediately",
+      "startTime": 0.050875,
+      "endTime": 9.077,
+      "timeline": [
+       {
+        "type": "word",
+        "text": "It",
+        "startOffsetUtf16": 0,
+        "endOffsetUtf16": 2,
+        "startOffsetUtf32": 0,
+        "endOffsetUtf32": 2,
+        "startTime": 0.050875,
+        "endTime": 0.13,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ɪɾ",
+          "startTime": 0.050875,
+          "endTime": 0.13,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "ɪ",
+            "startTime": 0.050875,
+            "endTime": 0.06
+           },
+           {
+            "type": "phone",
+            "text": "ɾ",
+            "startTime": 0.06,
+            "endTime": 0.13
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "is",
+        "startOffsetUtf16": 3,
+        "endOffsetUtf16": 5,
+        "startOffsetUtf32": 3,
+        "endOffsetUtf32": 5,
+        "startTime": 0.130188,
+        "endTime": 0.29,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ɪz",
+          "startTime": 0.130188,
+          "endTime": 0.29,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "ɪ",
+            "startTime": 0.130188,
+            "endTime": 0.2
+           },
+           {
+            "type": "phone",
+            "text": "z",
+            "startTime": 0.2,
+            "endTime": 0.29
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "November",
+        "startOffsetUtf16": 6,
+        "endOffsetUtf16": 14,
+        "startOffsetUtf32": 6,
+        "endOffsetUtf32": 14,
+        "startTime": 0.29,
+        "endTime": 0.65,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "noʊvˈɛmbɚ",
+          "startTime": 0.29,
+          "endTime": 0.65,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 0.29,
+            "endTime": 0.33
+           },
+           {
+            "type": "phone",
+            "text": "oʊ",
+            "startTime": 0.33,
+            "endTime": 0.4
+           },
+           {
+            "type": "phone",
+            "text": "v",
+            "startTime": 0.4,
+            "endTime": 0.47
+           },
+           {
+            "type": "phone",
+            "text": "ˈɛ",
+            "startTime": 0.47,
+            "endTime": 0.52
+           },
+           {
+            "type": "phone",
+            "text": "m",
+            "startTime": 0.52,
+            "endTime": 0.55
+           },
+           {
+            "type": "phone",
+            "text": "b",
+            "startTime": 0.55,
+            "endTime": 0.58
+           },
+           {
+            "type": "phone",
+            "text": "ɚ",
+            "startTime": 0.58,
+            "endTime": 0.65
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "twenty",
+        "startOffsetUtf16": 15,
+        "endOffsetUtf16": 21,
+        "startOffsetUtf32": 15,
+        "endOffsetUtf32": 21,
+        "startTime": 0.71,
+        "endTime": 0.98,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "twˈɛnti",
+          "startTime": 0.71,
+          "endTime": 0.98,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "t",
+            "startTime": 0.71,
+            "endTime": 0.739625
+           },
+           {
+            "type": "phone",
+            "text": "w",
+            "startTime": 0.740063,
+            "endTime": 0.82
+           },
+           {
+            "type": "phone",
+            "text": "ˈɛ",
+            "startTime": 0.82,
+            "endTime": 0.87
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 0.87,
+            "endTime": 0.94
+           },
+           {
+            "type": "phone",
+            "text": "t",
+            "startTime": 0.940063,
+            "endTime": 0.98
+           },
+           {
+            "type": "phone",
+            "text": "i",
+            "startTime": 0.98,
+            "endTime": 0.98
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "third",
+        "startOffsetUtf16": 22,
+        "endOffsetUtf16": 27,
+        "startOffsetUtf32": 22,
+        "endOffsetUtf32": 27,
+        "startTime": 0.98,
+        "endTime": 1.25,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "θˈɜːd",
+          "startTime": 0.98,
+          "endTime": 1.25,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "θ",
+            "startTime": 0.98,
+            "endTime": 0.99
+           },
+           {
+            "type": "phone",
+            "text": "ˈɜː",
+            "startTime": 0.99,
+            "endTime": 1.16
+           },
+           {
+            "type": "phone",
+            "text": "d",
+            "startTime": 1.16,
+            "endTime": 1.25
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "twenty",
+        "startOffsetUtf16": 29,
+        "endOffsetUtf16": 35,
+        "startOffsetUtf32": 29,
+        "endOffsetUtf32": 35,
+        "startTime": 1.29,
+        "endTime": 1.5,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "twˈɛnti",
+          "startTime": 1.29,
+          "endTime": 1.5,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "t",
+            "startTime": 1.29,
+            "endTime": 1.329938
+           },
+           {
+            "type": "phone",
+            "text": "w",
+            "startTime": 1.330125,
+            "endTime": 1.4
+           },
+           {
+            "type": "phone",
+            "text": "ˈɛ",
+            "startTime": 1.4,
+            "endTime": 1.41
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 1.41,
+            "endTime": 1.489625
+           },
+           {
+            "type": "phone",
+            "text": "t",
+            "startTime": 1.490125,
+            "endTime": 1.5
+           },
+           {
+            "type": "phone",
+            "text": "i",
+            "startTime": 1.5,
+            "endTime": 1.5
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "twenty",
+        "startOffsetUtf16": 36,
+        "endOffsetUtf16": 42,
+        "startOffsetUtf32": 36,
+        "endOffsetUtf32": 42,
+        "startTime": 1.5,
+        "endTime": 1.77,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "twˈɛnti",
+          "startTime": 1.5,
+          "endTime": 1.77,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "t",
+            "startTime": 1.5,
+            "endTime": 1.54
+           },
+           {
+            "type": "phone",
+            "text": "w",
+            "startTime": 1.540063,
+            "endTime": 1.63
+           },
+           {
+            "type": "phone",
+            "text": "ˈɛ",
+            "startTime": 1.63,
+            "endTime": 1.67
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 1.67,
+            "endTime": 1.72
+           },
+           {
+            "type": "phone",
+            "text": "t",
+            "startTime": 1.72,
+            "endTime": 1.72
+           },
+           {
+            "type": "phone",
+            "text": "i",
+            "startTime": 1.72,
+            "endTime": 1.77
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "six",
+        "startOffsetUtf16": 43,
+        "endOffsetUtf16": 46,
+        "startOffsetUtf32": 43,
+        "endOffsetUtf32": 46,
+        "startTime": 1.79,
+        "endTime": 2.17,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "sˈɪks",
+          "startTime": 1.79,
+          "endTime": 2.17,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "s",
+            "startTime": 1.79,
+            "endTime": 1.81
+           },
+           {
+            "type": "phone",
+            "text": "ˈɪ",
+            "startTime": 1.810063,
+            "endTime": 2.039563
+           },
+           {
+            "type": "phone",
+            "text": "k",
+            "startTime": 2.040313,
+            "endTime": 2.089938
+           },
+           {
+            "type": "phone",
+            "text": "s",
+            "startTime": 2.090063,
+            "endTime": 2.17
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "and",
+        "startOffsetUtf16": 48,
+        "endOffsetUtf16": 51,
+        "startOffsetUtf32": 48,
+        "endOffsetUtf32": 51,
+        "startTime": 2.27,
+        "endTime": 2.47,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ænd",
+          "startTime": 2.27,
+          "endTime": 2.47,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "æ",
+            "startTime": 2.27,
+            "endTime": 2.35
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 2.35,
+            "endTime": 2.44
+           },
+           {
+            "type": "phone",
+            "text": "d",
+            "startTime": 2.44,
+            "endTime": 2.47
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "you're",
+        "startOffsetUtf16": 52,
+        "endOffsetUtf16": 58,
+        "startOffsetUtf32": 52,
+        "endOffsetUtf32": 58,
+        "startTime": 2.47,
+        "endTime": 2.62,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "jʊɹ",
+          "startTime": 2.47,
+          "endTime": 2.62,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "j",
+            "startTime": 2.47,
+            "endTime": 2.54
+           },
+           {
+            "type": "phone",
+            "text": "ʊɹ",
+            "startTime": 2.54,
+            "endTime": 2.62
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "watching",
+        "startOffsetUtf16": 59,
+        "endOffsetUtf16": 67,
+        "startOffsetUtf32": 59,
+        "endOffsetUtf32": 67,
+        "startTime": 2.63,
+        "endTime": 2.93,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "wˈɑːtʃɪŋ",
+          "startTime": 2.63,
+          "endTime": 2.93,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "w",
+            "startTime": 2.63,
+            "endTime": 2.68
+           },
+           {
+            "type": "phone",
+            "text": "ˈɑː",
+            "startTime": 2.68,
+            "endTime": 2.8
+           },
+           {
+            "type": "phone",
+            "text": "tʃ",
+            "startTime": 2.8,
+            "endTime": 2.85
+           },
+           {
+            "type": "phone",
+            "text": "ɪ",
+            "startTime": 2.85,
+            "endTime": 2.89975
+           },
+           {
+            "type": "phone",
+            "text": "ŋ",
+            "startTime": 2.900125,
+            "endTime": 2.93
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "the",
+        "startOffsetUtf16": 68,
+        "endOffsetUtf16": 71,
+        "startOffsetUtf32": 68,
+        "endOffsetUtf32": 71,
+        "startTime": 2.94,
+        "endTime": 3.039688,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ðə",
+          "startTime": 2.94,
+          "endTime": 3.039688,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "ð",
+            "startTime": 2.94,
+            "endTime": 2.99
+           },
+           {
+            "type": "phone",
+            "text": "ə",
+            "startTime": 2.99,
+            "endTime": 3.039688
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "code",
+        "startOffsetUtf16": 72,
+        "endOffsetUtf16": 76,
+        "startOffsetUtf32": 72,
+        "endOffsetUtf32": 76,
+        "startTime": 3.07,
+        "endTime": 3.23,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "kˈoʊd",
+          "startTime": 3.07,
+          "endTime": 3.23,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "k",
+            "startTime": 3.07,
+            "endTime": 3.09
+           },
+           {
+            "type": "phone",
+            "text": "ˈoʊ",
+            "startTime": 3.09,
+            "endTime": 3.17
+           },
+           {
+            "type": "phone",
+            "text": "d",
+            "startTime": 3.17,
+            "endTime": 3.23
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "report",
+        "startOffsetUtf16": 77,
+        "endOffsetUtf16": 83,
+        "startOffsetUtf32": 77,
+        "endOffsetUtf32": 83,
+        "startTime": 3.23,
+        "endTime": 3.73,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ɹᵻpˈɔːɹt",
+          "startTime": 3.23,
+          "endTime": 3.73,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "ɹ",
+            "startTime": 3.23,
+            "endTime": 3.29
+           },
+           {
+            "type": "phone",
+            "text": "ᵻ",
+            "startTime": 3.29,
+            "endTime": 3.37
+           },
+           {
+            "type": "phone",
+            "text": "p",
+            "startTime": 3.37,
+            "endTime": 3.41
+           },
+           {
+            "type": "phone",
+            "text": "ˈɔːɹ",
+            "startTime": 3.410313,
+            "endTime": 3.69
+           },
+           {
+            "type": "phone",
+            "text": "t",
+            "startTime": 3.69,
+            "endTime": 3.73
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "in",
+        "startOffsetUtf16": 84,
+        "endOffsetUtf16": 86,
+        "startOffsetUtf32": 84,
+        "endOffsetUtf32": 86,
+        "startTime": 3.73,
+        "endTime": 3.84,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ɪn",
+          "startTime": 3.73,
+          "endTime": 3.84,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "ɪ",
+            "startTime": 3.73,
+            "endTime": 3.78
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 3.78,
+            "endTime": 3.84
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "Neon",
+        "startOffsetUtf16": 87,
+        "endOffsetUtf16": 91,
+        "startOffsetUtf32": 87,
+        "endOffsetUtf32": 91,
+        "startTime": 3.84,
+        "endTime": 4.12,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "nˈiːɑːn",
+          "startTime": 3.84,
+          "endTime": 4.12,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 3.84,
+            "endTime": 3.94
+           },
+           {
+            "type": "phone",
+            "text": "ˈiː",
+            "startTime": 3.94,
+            "endTime": 4
+           },
+           {
+            "type": "phone",
+            "text": "ɑː",
+            "startTime": 4.05,
+            "endTime": 4.12
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 4.12,
+            "endTime": 4.12
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "is",
+        "startOffsetUtf16": 92,
+        "endOffsetUtf16": 94,
+        "startOffsetUtf32": 92,
+        "endOffsetUtf32": 94,
+        "startTime": 4.33,
+        "endTime": 4.449813,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ɪz",
+          "startTime": 4.33,
+          "endTime": 4.449813,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "ɪ",
+            "startTime": 4.33,
+            "endTime": 4.38
+           },
+           {
+            "type": "phone",
+            "text": "z",
+            "startTime": 4.38,
+            "endTime": 4.449813
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "Google's",
+        "startOffsetUtf16": 95,
+        "endOffsetUtf16": 103,
+        "startOffsetUtf32": 95,
+        "endOffsetUtf32": 103,
+        "startTime": 4.490875,
+        "endTime": 4.82,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ɡˈuːɡəlz",
+          "startTime": 4.490875,
+          "endTime": 4.82,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "ɡ",
+            "startTime": 4.490875,
+            "endTime": 4.52
+           },
+           {
+            "type": "phone",
+            "text": "ˈuː",
+            "startTime": 4.52,
+            "endTime": 4.59
+           },
+           {
+            "type": "phone",
+            "text": "ɡ",
+            "startTime": 4.59,
+            "endTime": 4.65
+           },
+           {
+            "type": "phone",
+            "text": "əl",
+            "startTime": 4.65,
+            "endTime": 4.75
+           },
+           {
+            "type": "phone",
+            "text": "z",
+            "startTime": 4.75,
+            "endTime": 4.82
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "new",
+        "startOffsetUtf16": 104,
+        "endOffsetUtf16": 107,
+        "startOffsetUtf32": 104,
+        "endOffsetUtf32": 107,
+        "startTime": 4.82,
+        "endTime": 4.99,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "nˈuː",
+          "startTime": 4.82,
+          "endTime": 4.99,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 4.82,
+            "endTime": 4.88
+           },
+           {
+            "type": "phone",
+            "text": "ˈuː",
+            "startTime": 4.88,
+            "endTime": 4.99
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "middle",
+        "startOffsetUtf16": 108,
+        "endOffsetUtf16": 114,
+        "startOffsetUtf32": 108,
+        "endOffsetUtf32": 114,
+        "startTime": 5,
+        "endTime": 5.21,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "mˈɪdəl",
+          "startTime": 5,
+          "endTime": 5.21,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "m",
+            "startTime": 5,
+            "endTime": 5.089938
+           },
+           {
+            "type": "phone",
+            "text": "ˈɪ",
+            "startTime": 5.09,
+            "endTime": 5.1
+           },
+           {
+            "type": "phone",
+            "text": "d",
+            "startTime": 5.1,
+            "endTime": 5.11
+           },
+           {
+            "type": "phone",
+            "text": "əl",
+            "startTime": 5.11,
+            "endTime": 5.21
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "model",
+        "startOffsetUtf16": 115,
+        "endOffsetUtf16": 120,
+        "startOffsetUtf32": 115,
+        "endOffsetUtf32": 120,
+        "startTime": 5.22,
+        "endTime": 5.6,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "mˈɑːdəl",
+          "startTime": 5.22,
+          "endTime": 5.6,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "m",
+            "startTime": 5.22,
+            "endTime": 5.3
+           },
+           {
+            "type": "phone",
+            "text": "ˈɑː",
+            "startTime": 5.3,
+            "endTime": 5.41975
+           },
+           {
+            "type": "phone",
+            "text": "d",
+            "startTime": 5.420375,
+            "endTime": 5.48
+           },
+           {
+            "type": "phone",
+            "text": "əl",
+            "startTime": 5.48,
+            "endTime": 5.6
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "for",
+        "startOffsetUtf16": 121,
+        "endOffsetUtf16": 124,
+        "startOffsetUtf32": 121,
+        "endOffsetUtf32": 124,
+        "startTime": 5.611938,
+        "endTime": 5.88,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "fɔːɹ",
+          "startTime": 5.611938,
+          "endTime": 5.88,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "f",
+            "startTime": 5.611938,
+            "endTime": 5.63525
+           },
+           {
+            "type": "phone",
+            "text": "ɔːɹ",
+            "startTime": 5.706688,
+            "endTime": 5.88
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "coding",
+        "startOffsetUtf16": 125,
+        "endOffsetUtf16": 131,
+        "startOffsetUtf32": 125,
+        "endOffsetUtf32": 131,
+        "startTime": 5.93075,
+        "endTime": 6.18,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "kˈoʊdɪŋ",
+          "startTime": 5.93075,
+          "endTime": 6.18,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "k",
+            "startTime": 5.93075,
+            "endTime": 6
+           },
+           {
+            "type": "phone",
+            "text": "ˈoʊ",
+            "startTime": 6.000125,
+            "endTime": 6.09
+           },
+           {
+            "type": "phone",
+            "text": "d",
+            "startTime": 6.09,
+            "endTime": 6.139938
+           },
+           {
+            "type": "phone",
+            "text": "ɪ",
+            "startTime": 6.14,
+            "endTime": 6.18
+           },
+           {
+            "type": "phone",
+            "text": "ŋ",
+            "startTime": 6.18,
+            "endTime": 6.18
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "agents",
+        "startOffsetUtf16": 132,
+        "endOffsetUtf16": 138,
+        "startOffsetUtf32": 132,
+        "endOffsetUtf32": 138,
+        "startTime": 6.280188,
+        "endTime": 6.69275,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ˈeɪdʒənts",
+          "startTime": 6.280188,
+          "endTime": 6.69275,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "ˈeɪ",
+            "startTime": 6.280188,
+            "endTime": 6.3895
+           },
+           {
+            "type": "phone",
+            "text": "dʒ",
+            "startTime": 6.390625,
+            "endTime": 6.42
+           },
+           {
+            "type": "phone",
+            "text": "ə",
+            "startTime": 6.42,
+            "endTime": 6.5
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 6.5,
+            "endTime": 6.62
+           },
+           {
+            "type": "phone",
+            "text": "t",
+            "startTime": 6.62,
+            "endTime": 6.627438
+           },
+           {
+            "type": "phone",
+            "text": "s",
+            "startTime": 6.630688,
+            "endTime": 6.69275
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "knowledge",
+        "startOffsetUtf16": 139,
+        "endOffsetUtf16": 148,
+        "startOffsetUtf32": 139,
+        "endOffsetUtf32": 148,
+        "startTime": 6.728563,
+        "endTime": 7.03,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "nˈɑːlɪdʒ",
+          "startTime": 6.728563,
+          "endTime": 7.03,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 6.728563,
+            "endTime": 6.8
+           },
+           {
+            "type": "phone",
+            "text": "ˈɑː",
+            "startTime": 6.8,
+            "endTime": 6.91
+           },
+           {
+            "type": "phone",
+            "text": "l",
+            "startTime": 6.91,
+            "endTime": 6.95
+           },
+           {
+            "type": "phone",
+            "text": "ɪ",
+            "startTime": 6.95,
+            "endTime": 6.95
+           },
+           {
+            "type": "phone",
+            "text": "dʒ",
+            "startTime": 6.95,
+            "endTime": 7.03
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "work",
+        "startOffsetUtf16": 149,
+        "endOffsetUtf16": 153,
+        "startOffsetUtf32": 149,
+        "endOffsetUtf32": 153,
+        "startTime": 7.03,
+        "endTime": 7.233438,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "wˈɜːk",
+          "startTime": 7.03,
+          "endTime": 7.233438,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "w",
+            "startTime": 7.03,
+            "endTime": 7.14
+           },
+           {
+            "type": "phone",
+            "text": "ˈɜː",
+            "startTime": 7.14,
+            "endTime": 7.233438
+           },
+           {
+            "type": "phone",
+            "text": "k",
+            "startTime": 7.233438,
+            "endTime": 7.233438
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "and",
+        "startOffsetUtf16": 154,
+        "endOffsetUtf16": 157,
+        "startOffsetUtf32": 154,
+        "endOffsetUtf32": 157,
+        "startTime": 7.28,
+        "endTime": 7.373563,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ænd",
+          "startTime": 7.28,
+          "endTime": 7.373563,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "æ",
+            "startTime": 7.28,
+            "endTime": 7.31
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 7.31,
+            "endTime": 7.36775
+           },
+           {
+            "type": "phone",
+            "text": "d",
+            "startTime": 7.3725,
+            "endTime": 7.373563
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "science",
+        "startOffsetUtf16": 158,
+        "endOffsetUtf16": 165,
+        "startOffsetUtf32": 158,
+        "endOffsetUtf32": 165,
+        "startTime": 7.390125,
+        "endTime": 7.96,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "sˈaɪəns",
+          "startTime": 7.390125,
+          "endTime": 7.96,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "s",
+            "startTime": 7.390125,
+            "endTime": 7.47
+           },
+           {
+            "type": "phone",
+            "text": "ˈaɪə",
+            "startTime": 7.47,
+            "endTime": 7.752563
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 7.804,
+            "endTime": 7.829313
+           },
+           {
+            "type": "phone",
+            "text": "s",
+            "startTime": 7.849625,
+            "endTime": 7.96
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "and",
+        "startOffsetUtf16": 167,
+        "endOffsetUtf16": 170,
+        "startOffsetUtf32": 167,
+        "endOffsetUtf32": 170,
+        "startTime": 8.08,
+        "endTime": 8.2,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ænd",
+          "startTime": 8.08,
+          "endTime": 8.2,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "æ",
+            "startTime": 8.08,
+            "endTime": 8.13
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 8.13,
+            "endTime": 8.17
+           },
+           {
+            "type": "phone",
+            "text": "d",
+            "startTime": 8.17,
+            "endTime": 8.2
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "one",
+        "startOffsetUtf16": 171,
+        "endOffsetUtf16": 174,
+        "startOffsetUtf32": 171,
+        "endOffsetUtf32": 174,
+        "startTime": 8.2,
+        "endTime": 8.388,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "wˈʌn",
+          "startTime": 8.2,
+          "endTime": 8.388,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "w",
+            "startTime": 8.2,
+            "endTime": 8.27
+           },
+           {
+            "type": "phone",
+            "text": "ˈʌ",
+            "startTime": 8.27,
+            "endTime": 8.3
+           },
+           {
+            "type": "phone",
+            "text": "n",
+            "startTime": 8.3,
+            "endTime": 8.388
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "thing",
+        "startOffsetUtf16": 175,
+        "endOffsetUtf16": 180,
+        "startOffsetUtf32": 175,
+        "endOffsetUtf32": 180,
+        "startTime": 8.403438,
+        "endTime": 8.54,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "θˈɪŋ",
+          "startTime": 8.403438,
+          "endTime": 8.54,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "θ",
+            "startTime": 8.403438,
+            "endTime": 8.409688
+           },
+           {
+            "type": "phone",
+            "text": "ˈɪ",
+            "startTime": 8.41325,
+            "endTime": 8.469938
+           },
+           {
+            "type": "phone",
+            "text": "ŋ",
+            "startTime": 8.470063,
+            "endTime": 8.54
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "we",
+        "startOffsetUtf16": 181,
+        "endOffsetUtf16": 183,
+        "startOffsetUtf32": 181,
+        "endOffsetUtf32": 183,
+        "startTime": 8.54,
+        "endTime": 8.61,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "wiː",
+          "startTime": 8.54,
+          "endTime": 8.61,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "w",
+            "startTime": 8.54,
+            "endTime": 8.6
+           },
+           {
+            "type": "phone",
+            "text": "iː",
+            "startTime": 8.6,
+            "endTime": 8.61
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "type": "word",
+        "text": "immediately",
+        "startOffsetUtf16": 184,
+        "endOffsetUtf16": 195,
+        "startOffsetUtf32": 184,
+        "endOffsetUtf32": 195,
+        "startTime": 8.65,
+        "endTime": 9.077,
+        "timeline": [
+         {
+          "type": "token",
+          "text": "ɪmˈiːdɪətli",
+          "startTime": 8.65,
+          "endTime": 9.077,
+          "timeline": [
+           {
+            "type": "phone",
+            "text": "ɪ",
+            "startTime": 8.65,
+            "endTime": 8.69
+           },
+           {
+            "type": "phone",
+            "text": "m",
+            "startTime": 8.69,
+            "endTime": 8.79
+           },
+           {
+            "type": "phone",
+            "text": "ˈiː",
+            "startTime": 8.79,
+            "endTime": 8.89
+           },
+           {
+            "type": "phone",
+            "text": "d",
+            "startTime": 8.89,
+            "endTime": 8.94
+           },
+           {
+            "type": "phone",
+            "text": "ɪ",
+            "startTime": 8.94,
+            "endTime": 8.99
+           },
+           {
+            "type": "phone",
+            "text": "ə",
+            "startTime": 9.03,
+            "endTime": 9.077
+           },
+           {
+            "type": "phone",
+            "text": "t",
+            "startTime": 9.077,
+            "endTime": 9.077
+           },
+           {
+            "type": "phone",
+            "text": "l",
+            "startTime": 9.077,
+            "endTime": 9.077
+           },
+           {
+            "type": "phone",
+            "text": "i",
+            "startTime": 9.077,
+            "endTime": 9.077
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "wordTimeline": [
+   {
+    "type": "word",
+    "text": "It",
+    "startOffsetUtf16": 0,
+    "endOffsetUtf16": 2,
+    "startOffsetUtf32": 0,
+    "endOffsetUtf32": 2,
+    "startTime": 0.050875,
+    "endTime": 0.13,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɪɾ",
+      "startTime": 0.050875,
+      "endTime": 0.13,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 0.050875,
+        "endTime": 0.06
+       },
+       {
+        "type": "phone",
+        "text": "ɾ",
+        "startTime": 0.06,
+        "endTime": 0.13
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "is",
+    "startOffsetUtf16": 3,
+    "endOffsetUtf16": 5,
+    "startOffsetUtf32": 3,
+    "endOffsetUtf32": 5,
+    "startTime": 0.130188,
+    "endTime": 0.29,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɪz",
+      "startTime": 0.130188,
+      "endTime": 0.29,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 0.130188,
+        "endTime": 0.2
+       },
+       {
+        "type": "phone",
+        "text": "z",
+        "startTime": 0.2,
+        "endTime": 0.29
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "November",
+    "startOffsetUtf16": 6,
+    "endOffsetUtf16": 14,
+    "startOffsetUtf32": 6,
+    "endOffsetUtf32": 14,
+    "startTime": 0.29,
+    "endTime": 0.65,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "noʊvˈɛmbɚ",
+      "startTime": 0.29,
+      "endTime": 0.65,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 0.29,
+        "endTime": 0.33
+       },
+       {
+        "type": "phone",
+        "text": "oʊ",
+        "startTime": 0.33,
+        "endTime": 0.4
+       },
+       {
+        "type": "phone",
+        "text": "v",
+        "startTime": 0.4,
+        "endTime": 0.47
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 0.47,
+        "endTime": 0.52
+       },
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 0.52,
+        "endTime": 0.55
+       },
+       {
+        "type": "phone",
+        "text": "b",
+        "startTime": 0.55,
+        "endTime": 0.58
+       },
+       {
+        "type": "phone",
+        "text": "ɚ",
+        "startTime": 0.58,
+        "endTime": 0.65
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "twenty",
+    "startOffsetUtf16": 15,
+    "endOffsetUtf16": 21,
+    "startOffsetUtf32": 15,
+    "endOffsetUtf32": 21,
+    "startTime": 0.71,
+    "endTime": 0.98,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "twˈɛnti",
+      "startTime": 0.71,
+      "endTime": 0.98,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 0.71,
+        "endTime": 0.739625
+       },
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 0.740063,
+        "endTime": 0.82
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 0.82,
+        "endTime": 0.87
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 0.87,
+        "endTime": 0.94
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 0.940063,
+        "endTime": 0.98
+       },
+       {
+        "type": "phone",
+        "text": "i",
+        "startTime": 0.98,
+        "endTime": 0.98
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "third",
+    "startOffsetUtf16": 22,
+    "endOffsetUtf16": 27,
+    "startOffsetUtf32": 22,
+    "endOffsetUtf32": 27,
+    "startTime": 0.98,
+    "endTime": 1.25,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "θˈɜːd",
+      "startTime": 0.98,
+      "endTime": 1.25,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "θ",
+        "startTime": 0.98,
+        "endTime": 0.99
+       },
+       {
+        "type": "phone",
+        "text": "ˈɜː",
+        "startTime": 0.99,
+        "endTime": 1.16
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 1.16,
+        "endTime": 1.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "twenty",
+    "startOffsetUtf16": 29,
+    "endOffsetUtf16": 35,
+    "startOffsetUtf32": 29,
+    "endOffsetUtf32": 35,
+    "startTime": 1.29,
+    "endTime": 1.5,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "twˈɛnti",
+      "startTime": 1.29,
+      "endTime": 1.5,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 1.29,
+        "endTime": 1.329938
+       },
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 1.330125,
+        "endTime": 1.4
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 1.4,
+        "endTime": 1.41
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 1.41,
+        "endTime": 1.489625
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 1.490125,
+        "endTime": 1.5
+       },
+       {
+        "type": "phone",
+        "text": "i",
+        "startTime": 1.5,
+        "endTime": 1.5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "twenty",
+    "startOffsetUtf16": 36,
+    "endOffsetUtf16": 42,
+    "startOffsetUtf32": 36,
+    "endOffsetUtf32": 42,
+    "startTime": 1.5,
+    "endTime": 1.77,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "twˈɛnti",
+      "startTime": 1.5,
+      "endTime": 1.77,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 1.5,
+        "endTime": 1.54
+       },
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 1.540063,
+        "endTime": 1.63
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 1.63,
+        "endTime": 1.67
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 1.67,
+        "endTime": 1.72
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 1.72,
+        "endTime": 1.72
+       },
+       {
+        "type": "phone",
+        "text": "i",
+        "startTime": 1.72,
+        "endTime": 1.77
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "six",
+    "startOffsetUtf16": 43,
+    "endOffsetUtf16": 46,
+    "startOffsetUtf32": 43,
+    "endOffsetUtf32": 46,
+    "startTime": 1.79,
+    "endTime": 2.17,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "sˈɪks",
+      "startTime": 1.79,
+      "endTime": 2.17,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 1.79,
+        "endTime": 1.81
+       },
+       {
+        "type": "phone",
+        "text": "ˈɪ",
+        "startTime": 1.810063,
+        "endTime": 2.039563
+       },
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 2.040313,
+        "endTime": 2.089938
+       },
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 2.090063,
+        "endTime": 2.17
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "and",
+    "startOffsetUtf16": 48,
+    "endOffsetUtf16": 51,
+    "startOffsetUtf32": 48,
+    "endOffsetUtf32": 51,
+    "startTime": 2.27,
+    "endTime": 2.47,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ænd",
+      "startTime": 2.27,
+      "endTime": 2.47,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "æ",
+        "startTime": 2.27,
+        "endTime": 2.35
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 2.35,
+        "endTime": 2.44
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 2.44,
+        "endTime": 2.47
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "you're",
+    "startOffsetUtf16": 52,
+    "endOffsetUtf16": 58,
+    "startOffsetUtf32": 52,
+    "endOffsetUtf32": 58,
+    "startTime": 2.47,
+    "endTime": 2.62,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "jʊɹ",
+      "startTime": 2.47,
+      "endTime": 2.62,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "j",
+        "startTime": 2.47,
+        "endTime": 2.54
+       },
+       {
+        "type": "phone",
+        "text": "ʊɹ",
+        "startTime": 2.54,
+        "endTime": 2.62
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "watching",
+    "startOffsetUtf16": 59,
+    "endOffsetUtf16": 67,
+    "startOffsetUtf32": 59,
+    "endOffsetUtf32": 67,
+    "startTime": 2.63,
+    "endTime": 2.93,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "wˈɑːtʃɪŋ",
+      "startTime": 2.63,
+      "endTime": 2.93,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 2.63,
+        "endTime": 2.68
+       },
+       {
+        "type": "phone",
+        "text": "ˈɑː",
+        "startTime": 2.68,
+        "endTime": 2.8
+       },
+       {
+        "type": "phone",
+        "text": "tʃ",
+        "startTime": 2.8,
+        "endTime": 2.85
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 2.85,
+        "endTime": 2.89975
+       },
+       {
+        "type": "phone",
+        "text": "ŋ",
+        "startTime": 2.900125,
+        "endTime": 2.93
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "the",
+    "startOffsetUtf16": 68,
+    "endOffsetUtf16": 71,
+    "startOffsetUtf32": 68,
+    "endOffsetUtf32": 71,
+    "startTime": 2.94,
+    "endTime": 3.039688,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ðə",
+      "startTime": 2.94,
+      "endTime": 3.039688,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ð",
+        "startTime": 2.94,
+        "endTime": 2.99
+       },
+       {
+        "type": "phone",
+        "text": "ə",
+        "startTime": 2.99,
+        "endTime": 3.039688
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "code",
+    "startOffsetUtf16": 72,
+    "endOffsetUtf16": 76,
+    "startOffsetUtf32": 72,
+    "endOffsetUtf32": 76,
+    "startTime": 3.07,
+    "endTime": 3.23,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "kˈoʊd",
+      "startTime": 3.07,
+      "endTime": 3.23,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 3.07,
+        "endTime": 3.09
+       },
+       {
+        "type": "phone",
+        "text": "ˈoʊ",
+        "startTime": 3.09,
+        "endTime": 3.17
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 3.17,
+        "endTime": 3.23
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "report",
+    "startOffsetUtf16": 77,
+    "endOffsetUtf16": 83,
+    "startOffsetUtf32": 77,
+    "endOffsetUtf32": 83,
+    "startTime": 3.23,
+    "endTime": 3.73,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɹᵻpˈɔːɹt",
+      "startTime": 3.23,
+      "endTime": 3.73,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɹ",
+        "startTime": 3.23,
+        "endTime": 3.29
+       },
+       {
+        "type": "phone",
+        "text": "ᵻ",
+        "startTime": 3.29,
+        "endTime": 3.37
+       },
+       {
+        "type": "phone",
+        "text": "p",
+        "startTime": 3.37,
+        "endTime": 3.41
+       },
+       {
+        "type": "phone",
+        "text": "ˈɔːɹ",
+        "startTime": 3.410313,
+        "endTime": 3.69
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 3.69,
+        "endTime": 3.73
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "in",
+    "startOffsetUtf16": 84,
+    "endOffsetUtf16": 86,
+    "startOffsetUtf32": 84,
+    "endOffsetUtf32": 86,
+    "startTime": 3.73,
+    "endTime": 3.84,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɪn",
+      "startTime": 3.73,
+      "endTime": 3.84,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 3.73,
+        "endTime": 3.78
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 3.78,
+        "endTime": 3.84
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "Neon",
+    "startOffsetUtf16": 87,
+    "endOffsetUtf16": 91,
+    "startOffsetUtf32": 87,
+    "endOffsetUtf32": 91,
+    "startTime": 3.84,
+    "endTime": 4.12,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "nˈiːɑːn",
+      "startTime": 3.84,
+      "endTime": 4.12,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 3.84,
+        "endTime": 3.94
+       },
+       {
+        "type": "phone",
+        "text": "ˈiː",
+        "startTime": 3.94,
+        "endTime": 4
+       },
+       {
+        "type": "phone",
+        "text": "ɑː",
+        "startTime": 4.05,
+        "endTime": 4.12
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 4.12,
+        "endTime": 4.12
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "is",
+    "startOffsetUtf16": 92,
+    "endOffsetUtf16": 94,
+    "startOffsetUtf32": 92,
+    "endOffsetUtf32": 94,
+    "startTime": 4.33,
+    "endTime": 4.449813,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɪz",
+      "startTime": 4.33,
+      "endTime": 4.449813,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 4.33,
+        "endTime": 4.38
+       },
+       {
+        "type": "phone",
+        "text": "z",
+        "startTime": 4.38,
+        "endTime": 4.449813
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "Google's",
+    "startOffsetUtf16": 95,
+    "endOffsetUtf16": 103,
+    "startOffsetUtf32": 95,
+    "endOffsetUtf32": 103,
+    "startTime": 4.490875,
+    "endTime": 4.82,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɡˈuːɡəlz",
+      "startTime": 4.490875,
+      "endTime": 4.82,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɡ",
+        "startTime": 4.490875,
+        "endTime": 4.52
+       },
+       {
+        "type": "phone",
+        "text": "ˈuː",
+        "startTime": 4.52,
+        "endTime": 4.59
+       },
+       {
+        "type": "phone",
+        "text": "ɡ",
+        "startTime": 4.59,
+        "endTime": 4.65
+       },
+       {
+        "type": "phone",
+        "text": "əl",
+        "startTime": 4.65,
+        "endTime": 4.75
+       },
+       {
+        "type": "phone",
+        "text": "z",
+        "startTime": 4.75,
+        "endTime": 4.82
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "new",
+    "startOffsetUtf16": 104,
+    "endOffsetUtf16": 107,
+    "startOffsetUtf32": 104,
+    "endOffsetUtf32": 107,
+    "startTime": 4.82,
+    "endTime": 4.99,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "nˈuː",
+      "startTime": 4.82,
+      "endTime": 4.99,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 4.82,
+        "endTime": 4.88
+       },
+       {
+        "type": "phone",
+        "text": "ˈuː",
+        "startTime": 4.88,
+        "endTime": 4.99
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "middle",
+    "startOffsetUtf16": 108,
+    "endOffsetUtf16": 114,
+    "startOffsetUtf32": 108,
+    "endOffsetUtf32": 114,
+    "startTime": 5,
+    "endTime": 5.21,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "mˈɪdəl",
+      "startTime": 5,
+      "endTime": 5.21,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 5,
+        "endTime": 5.089938
+       },
+       {
+        "type": "phone",
+        "text": "ˈɪ",
+        "startTime": 5.09,
+        "endTime": 5.1
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 5.1,
+        "endTime": 5.11
+       },
+       {
+        "type": "phone",
+        "text": "əl",
+        "startTime": 5.11,
+        "endTime": 5.21
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "model",
+    "startOffsetUtf16": 115,
+    "endOffsetUtf16": 120,
+    "startOffsetUtf32": 115,
+    "endOffsetUtf32": 120,
+    "startTime": 5.22,
+    "endTime": 5.6,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "mˈɑːdəl",
+      "startTime": 5.22,
+      "endTime": 5.6,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 5.22,
+        "endTime": 5.3
+       },
+       {
+        "type": "phone",
+        "text": "ˈɑː",
+        "startTime": 5.3,
+        "endTime": 5.41975
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 5.420375,
+        "endTime": 5.48
+       },
+       {
+        "type": "phone",
+        "text": "əl",
+        "startTime": 5.48,
+        "endTime": 5.6
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "for",
+    "startOffsetUtf16": 121,
+    "endOffsetUtf16": 124,
+    "startOffsetUtf32": 121,
+    "endOffsetUtf32": 124,
+    "startTime": 5.611938,
+    "endTime": 5.88,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "fɔːɹ",
+      "startTime": 5.611938,
+      "endTime": 5.88,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "f",
+        "startTime": 5.611938,
+        "endTime": 5.63525
+       },
+       {
+        "type": "phone",
+        "text": "ɔːɹ",
+        "startTime": 5.706688,
+        "endTime": 5.88
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "coding",
+    "startOffsetUtf16": 125,
+    "endOffsetUtf16": 131,
+    "startOffsetUtf32": 125,
+    "endOffsetUtf32": 131,
+    "startTime": 5.93075,
+    "endTime": 6.18,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "kˈoʊdɪŋ",
+      "startTime": 5.93075,
+      "endTime": 6.18,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 5.93075,
+        "endTime": 6
+       },
+       {
+        "type": "phone",
+        "text": "ˈoʊ",
+        "startTime": 6.000125,
+        "endTime": 6.09
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 6.09,
+        "endTime": 6.139938
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 6.14,
+        "endTime": 6.18
+       },
+       {
+        "type": "phone",
+        "text": "ŋ",
+        "startTime": 6.18,
+        "endTime": 6.18
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "agents",
+    "startOffsetUtf16": 132,
+    "endOffsetUtf16": 138,
+    "startOffsetUtf32": 132,
+    "endOffsetUtf32": 138,
+    "startTime": 6.280188,
+    "endTime": 6.69275,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ˈeɪdʒənts",
+      "startTime": 6.280188,
+      "endTime": 6.69275,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ˈeɪ",
+        "startTime": 6.280188,
+        "endTime": 6.3895
+       },
+       {
+        "type": "phone",
+        "text": "dʒ",
+        "startTime": 6.390625,
+        "endTime": 6.42
+       },
+       {
+        "type": "phone",
+        "text": "ə",
+        "startTime": 6.42,
+        "endTime": 6.5
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 6.5,
+        "endTime": 6.62
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 6.62,
+        "endTime": 6.627438
+       },
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 6.630688,
+        "endTime": 6.69275
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "knowledge",
+    "startOffsetUtf16": 139,
+    "endOffsetUtf16": 148,
+    "startOffsetUtf32": 139,
+    "endOffsetUtf32": 148,
+    "startTime": 6.728563,
+    "endTime": 7.03,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "nˈɑːlɪdʒ",
+      "startTime": 6.728563,
+      "endTime": 7.03,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 6.728563,
+        "endTime": 6.8
+       },
+       {
+        "type": "phone",
+        "text": "ˈɑː",
+        "startTime": 6.8,
+        "endTime": 6.91
+       },
+       {
+        "type": "phone",
+        "text": "l",
+        "startTime": 6.91,
+        "endTime": 6.95
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 6.95,
+        "endTime": 6.95
+       },
+       {
+        "type": "phone",
+        "text": "dʒ",
+        "startTime": 6.95,
+        "endTime": 7.03
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "work",
+    "startOffsetUtf16": 149,
+    "endOffsetUtf16": 153,
+    "startOffsetUtf32": 149,
+    "endOffsetUtf32": 153,
+    "startTime": 7.03,
+    "endTime": 7.233438,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "wˈɜːk",
+      "startTime": 7.03,
+      "endTime": 7.233438,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 7.03,
+        "endTime": 7.14
+       },
+       {
+        "type": "phone",
+        "text": "ˈɜː",
+        "startTime": 7.14,
+        "endTime": 7.233438
+       },
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 7.233438,
+        "endTime": 7.233438
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "and",
+    "startOffsetUtf16": 154,
+    "endOffsetUtf16": 157,
+    "startOffsetUtf32": 154,
+    "endOffsetUtf32": 157,
+    "startTime": 7.28,
+    "endTime": 7.373563,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ænd",
+      "startTime": 7.28,
+      "endTime": 7.373563,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "æ",
+        "startTime": 7.28,
+        "endTime": 7.31
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 7.31,
+        "endTime": 7.36775
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 7.3725,
+        "endTime": 7.373563
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "science",
+    "startOffsetUtf16": 158,
+    "endOffsetUtf16": 165,
+    "startOffsetUtf32": 158,
+    "endOffsetUtf32": 165,
+    "startTime": 7.390125,
+    "endTime": 7.96,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "sˈaɪəns",
+      "startTime": 7.390125,
+      "endTime": 7.96,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 7.390125,
+        "endTime": 7.47
+       },
+       {
+        "type": "phone",
+        "text": "ˈaɪə",
+        "startTime": 7.47,
+        "endTime": 7.752563
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 7.804,
+        "endTime": 7.829313
+       },
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 7.849625,
+        "endTime": 7.96
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "and",
+    "startOffsetUtf16": 167,
+    "endOffsetUtf16": 170,
+    "startOffsetUtf32": 167,
+    "endOffsetUtf32": 170,
+    "startTime": 8.08,
+    "endTime": 8.2,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ænd",
+      "startTime": 8.08,
+      "endTime": 8.2,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "æ",
+        "startTime": 8.08,
+        "endTime": 8.13
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 8.13,
+        "endTime": 8.17
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 8.17,
+        "endTime": 8.2
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "one",
+    "startOffsetUtf16": 171,
+    "endOffsetUtf16": 174,
+    "startOffsetUtf32": 171,
+    "endOffsetUtf32": 174,
+    "startTime": 8.2,
+    "endTime": 8.388,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "wˈʌn",
+      "startTime": 8.2,
+      "endTime": 8.388,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 8.2,
+        "endTime": 8.27
+       },
+       {
+        "type": "phone",
+        "text": "ˈʌ",
+        "startTime": 8.27,
+        "endTime": 8.3
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 8.3,
+        "endTime": 8.388
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "thing",
+    "startOffsetUtf16": 175,
+    "endOffsetUtf16": 180,
+    "startOffsetUtf32": 175,
+    "endOffsetUtf32": 180,
+    "startTime": 8.403438,
+    "endTime": 8.54,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "θˈɪŋ",
+      "startTime": 8.403438,
+      "endTime": 8.54,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "θ",
+        "startTime": 8.403438,
+        "endTime": 8.409688
+       },
+       {
+        "type": "phone",
+        "text": "ˈɪ",
+        "startTime": 8.41325,
+        "endTime": 8.469938
+       },
+       {
+        "type": "phone",
+        "text": "ŋ",
+        "startTime": 8.470063,
+        "endTime": 8.54
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "we",
+    "startOffsetUtf16": 181,
+    "endOffsetUtf16": 183,
+    "startOffsetUtf32": 181,
+    "endOffsetUtf32": 183,
+    "startTime": 8.54,
+    "endTime": 8.61,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "wiː",
+      "startTime": 8.54,
+      "endTime": 8.61,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 8.54,
+        "endTime": 8.6
+       },
+       {
+        "type": "phone",
+        "text": "iː",
+        "startTime": 8.6,
+        "endTime": 8.61
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "immediately",
+    "startOffsetUtf16": 184,
+    "endOffsetUtf16": 195,
+    "startOffsetUtf32": 184,
+    "endOffsetUtf32": 195,
+    "startTime": 8.65,
+    "endTime": 9.077,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɪmˈiːdɪətli",
+      "startTime": 8.65,
+      "endTime": 9.077,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 8.65,
+        "endTime": 8.69
+       },
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 8.69,
+        "endTime": 8.79
+       },
+       {
+        "type": "phone",
+        "text": "ˈiː",
+        "startTime": 8.79,
+        "endTime": 8.89
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 8.89,
+        "endTime": 8.94
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 8.94,
+        "endTime": 8.99
+       },
+       {
+        "type": "phone",
+        "text": "ə",
+        "startTime": 9.03,
+        "endTime": 9.077
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 9.077,
+        "endTime": 9.077
+       },
+       {
+        "type": "phone",
+        "text": "l",
+        "startTime": 9.077,
+        "endTime": 9.077
+       },
+       {
+        "type": "phone",
+        "text": "i",
+        "startTime": 9.077,
+        "endTime": 9.077
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "language": "en-US"
+ },
+ "alignSegments": {
+  "segments": [
+   {
+    "type": "segment",
+    "text": "It is November twenty third, twenty twenty six, and you're watching the code report in Neon",
+    "startTime": 0,
+    "endTime": 4.225
+   },
+   {
+    "type": "segment",
+    "text": "is Google's new middle model for coding agents knowledge work and science, and one thing we immediately",
+    "startTime": 4.225,
+    "endTime": 9.078
+   }
+  ],
+  "wordTimeline": [
+   {
+    "type": "word",
+    "text": "It",
+    "startOffsetUtf16": 0,
+    "endOffsetUtf16": 2,
+    "startOffsetUtf32": 0,
+    "endOffsetUtf32": 2,
+    "startTime": 0.050875,
+    "endTime": 0.13,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɪɾ",
+      "startTime": 0.050875,
+      "endTime": 0.13,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 0.050875,
+        "endTime": 0.06
+       },
+       {
+        "type": "phone",
+        "text": "ɾ",
+        "startTime": 0.06,
+        "endTime": 0.13
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "is",
+    "startOffsetUtf16": 3,
+    "endOffsetUtf16": 5,
+    "startOffsetUtf32": 3,
+    "endOffsetUtf32": 5,
+    "startTime": 0.130188,
+    "endTime": 0.29,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɪz",
+      "startTime": 0.130188,
+      "endTime": 0.29,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 0.130188,
+        "endTime": 0.2
+       },
+       {
+        "type": "phone",
+        "text": "z",
+        "startTime": 0.2,
+        "endTime": 0.29
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "November",
+    "startOffsetUtf16": 6,
+    "endOffsetUtf16": 14,
+    "startOffsetUtf32": 6,
+    "endOffsetUtf32": 14,
+    "startTime": 0.29,
+    "endTime": 0.65,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "noʊvˈɛmbɚ",
+      "startTime": 0.29,
+      "endTime": 0.65,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 0.29,
+        "endTime": 0.33
+       },
+       {
+        "type": "phone",
+        "text": "oʊ",
+        "startTime": 0.33,
+        "endTime": 0.4
+       },
+       {
+        "type": "phone",
+        "text": "v",
+        "startTime": 0.4,
+        "endTime": 0.47
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 0.47,
+        "endTime": 0.52
+       },
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 0.52,
+        "endTime": 0.55
+       },
+       {
+        "type": "phone",
+        "text": "b",
+        "startTime": 0.55,
+        "endTime": 0.58
+       },
+       {
+        "type": "phone",
+        "text": "ɚ",
+        "startTime": 0.58,
+        "endTime": 0.65
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "twenty",
+    "startOffsetUtf16": 15,
+    "endOffsetUtf16": 21,
+    "startOffsetUtf32": 15,
+    "endOffsetUtf32": 21,
+    "startTime": 0.71,
+    "endTime": 0.98,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "twˈɛnti",
+      "startTime": 0.71,
+      "endTime": 0.98,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 0.71,
+        "endTime": 0.739625
+       },
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 0.740063,
+        "endTime": 0.82
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 0.82,
+        "endTime": 0.87
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 0.87,
+        "endTime": 0.94
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 0.940063,
+        "endTime": 0.98
+       },
+       {
+        "type": "phone",
+        "text": "i",
+        "startTime": 0.98,
+        "endTime": 0.98
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "third",
+    "startOffsetUtf16": 22,
+    "endOffsetUtf16": 27,
+    "startOffsetUtf32": 22,
+    "endOffsetUtf32": 27,
+    "startTime": 0.98,
+    "endTime": 1.25,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "θˈɜːd",
+      "startTime": 0.98,
+      "endTime": 1.25,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "θ",
+        "startTime": 0.98,
+        "endTime": 0.99
+       },
+       {
+        "type": "phone",
+        "text": "ˈɜː",
+        "startTime": 0.99,
+        "endTime": 1.16
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 1.16,
+        "endTime": 1.25
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "twenty",
+    "startOffsetUtf16": 29,
+    "endOffsetUtf16": 35,
+    "startOffsetUtf32": 29,
+    "endOffsetUtf32": 35,
+    "startTime": 1.29,
+    "endTime": 1.5,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "twˈɛnti",
+      "startTime": 1.29,
+      "endTime": 1.5,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 1.29,
+        "endTime": 1.329938
+       },
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 1.330125,
+        "endTime": 1.4
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 1.4,
+        "endTime": 1.41
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 1.41,
+        "endTime": 1.489625
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 1.490125,
+        "endTime": 1.5
+       },
+       {
+        "type": "phone",
+        "text": "i",
+        "startTime": 1.5,
+        "endTime": 1.5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "twenty",
+    "startOffsetUtf16": 36,
+    "endOffsetUtf16": 42,
+    "startOffsetUtf32": 36,
+    "endOffsetUtf32": 42,
+    "startTime": 1.5,
+    "endTime": 1.77,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "twˈɛnti",
+      "startTime": 1.5,
+      "endTime": 1.77,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 1.5,
+        "endTime": 1.54
+       },
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 1.540063,
+        "endTime": 1.63
+       },
+       {
+        "type": "phone",
+        "text": "ˈɛ",
+        "startTime": 1.63,
+        "endTime": 1.67
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 1.67,
+        "endTime": 1.72
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 1.72,
+        "endTime": 1.72
+       },
+       {
+        "type": "phone",
+        "text": "i",
+        "startTime": 1.72,
+        "endTime": 1.77
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "six",
+    "startOffsetUtf16": 43,
+    "endOffsetUtf16": 46,
+    "startOffsetUtf32": 43,
+    "endOffsetUtf32": 46,
+    "startTime": 1.79,
+    "endTime": 2.17,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "sˈɪks",
+      "startTime": 1.79,
+      "endTime": 2.17,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 1.79,
+        "endTime": 1.81
+       },
+       {
+        "type": "phone",
+        "text": "ˈɪ",
+        "startTime": 1.810063,
+        "endTime": 2.039563
+       },
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 2.040313,
+        "endTime": 2.089938
+       },
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 2.090063,
+        "endTime": 2.17
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "and",
+    "startOffsetUtf16": 48,
+    "endOffsetUtf16": 51,
+    "startOffsetUtf32": 48,
+    "endOffsetUtf32": 51,
+    "startTime": 2.27,
+    "endTime": 2.47,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ænd",
+      "startTime": 2.27,
+      "endTime": 2.47,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "æ",
+        "startTime": 2.27,
+        "endTime": 2.35
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 2.35,
+        "endTime": 2.44
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 2.44,
+        "endTime": 2.47
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "you're",
+    "startOffsetUtf16": 52,
+    "endOffsetUtf16": 58,
+    "startOffsetUtf32": 52,
+    "endOffsetUtf32": 58,
+    "startTime": 2.47,
+    "endTime": 2.62,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "jʊɹ",
+      "startTime": 2.47,
+      "endTime": 2.62,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "j",
+        "startTime": 2.47,
+        "endTime": 2.54
+       },
+       {
+        "type": "phone",
+        "text": "ʊɹ",
+        "startTime": 2.54,
+        "endTime": 2.62
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "watching",
+    "startOffsetUtf16": 59,
+    "endOffsetUtf16": 67,
+    "startOffsetUtf32": 59,
+    "endOffsetUtf32": 67,
+    "startTime": 2.63,
+    "endTime": 2.93,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "wˈɑːtʃɪŋ",
+      "startTime": 2.63,
+      "endTime": 2.93,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 2.63,
+        "endTime": 2.68
+       },
+       {
+        "type": "phone",
+        "text": "ˈɑː",
+        "startTime": 2.68,
+        "endTime": 2.8
+       },
+       {
+        "type": "phone",
+        "text": "tʃ",
+        "startTime": 2.8,
+        "endTime": 2.85
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 2.85,
+        "endTime": 2.89975
+       },
+       {
+        "type": "phone",
+        "text": "ŋ",
+        "startTime": 2.900125,
+        "endTime": 2.93
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "the",
+    "startOffsetUtf16": 68,
+    "endOffsetUtf16": 71,
+    "startOffsetUtf32": 68,
+    "endOffsetUtf32": 71,
+    "startTime": 2.94,
+    "endTime": 3.039688,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ðə",
+      "startTime": 2.94,
+      "endTime": 3.039688,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ð",
+        "startTime": 2.94,
+        "endTime": 2.99
+       },
+       {
+        "type": "phone",
+        "text": "ə",
+        "startTime": 2.99,
+        "endTime": 3.039688
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "code",
+    "startOffsetUtf16": 72,
+    "endOffsetUtf16": 76,
+    "startOffsetUtf32": 72,
+    "endOffsetUtf32": 76,
+    "startTime": 3.07,
+    "endTime": 3.23,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "kˈoʊd",
+      "startTime": 3.07,
+      "endTime": 3.23,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 3.07,
+        "endTime": 3.09
+       },
+       {
+        "type": "phone",
+        "text": "ˈoʊ",
+        "startTime": 3.09,
+        "endTime": 3.17
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 3.17,
+        "endTime": 3.23
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "report",
+    "startOffsetUtf16": 77,
+    "endOffsetUtf16": 83,
+    "startOffsetUtf32": 77,
+    "endOffsetUtf32": 83,
+    "startTime": 3.23,
+    "endTime": 3.73,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɹᵻpˈɔːɹt",
+      "startTime": 3.23,
+      "endTime": 3.73,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɹ",
+        "startTime": 3.23,
+        "endTime": 3.28
+       },
+       {
+        "type": "phone",
+        "text": "ᵻ",
+        "startTime": 3.28,
+        "endTime": 3.37
+       },
+       {
+        "type": "phone",
+        "text": "p",
+        "startTime": 3.37,
+        "endTime": 3.41
+       },
+       {
+        "type": "phone",
+        "text": "ˈɔːɹ",
+        "startTime": 3.410313,
+        "endTime": 3.68
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 3.68,
+        "endTime": 3.73
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "in",
+    "startOffsetUtf16": 84,
+    "endOffsetUtf16": 86,
+    "startOffsetUtf32": 84,
+    "endOffsetUtf32": 86,
+    "startTime": 3.73,
+    "endTime": 3.8,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɪn",
+      "startTime": 3.73,
+      "endTime": 3.8,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 3.73,
+        "endTime": 3.77
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 3.77,
+        "endTime": 3.8
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "Neon",
+    "startOffsetUtf16": 87,
+    "endOffsetUtf16": 91,
+    "startOffsetUtf32": 87,
+    "endOffsetUtf32": 91,
+    "startTime": 3.8,
+    "endTime": 4.22,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "nˈiːɑːn",
+      "startTime": 3.8,
+      "endTime": 4.22,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 3.8,
+        "endTime": 3.92
+       },
+       {
+        "type": "phone",
+        "text": "ˈiː",
+        "startTime": 3.92,
+        "endTime": 3.99
+       },
+       {
+        "type": "phone",
+        "text": "ɑː",
+        "startTime": 4.04,
+        "endTime": 4.13
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 4.13,
+        "endTime": 4.22
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "is",
+    "startOffsetUtf16": 0,
+    "endOffsetUtf16": 2,
+    "startOffsetUtf32": 0,
+    "endOffsetUtf32": 2,
+    "startTime": 4.225,
+    "endTime": 4.444938,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɪz",
+      "startTime": 4.225,
+      "endTime": 4.444938,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 4.225,
+        "endTime": 4.375
+       },
+       {
+        "type": "phone",
+        "text": "z",
+        "startTime": 4.375,
+        "endTime": 4.444938
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "Google's",
+    "startOffsetUtf16": 3,
+    "endOffsetUtf16": 11,
+    "startOffsetUtf32": 3,
+    "endOffsetUtf32": 11,
+    "startTime": 4.498,
+    "endTime": 4.824938,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɡˈuːɡəlz",
+      "startTime": 4.498,
+      "endTime": 4.824938,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɡ",
+        "startTime": 4.498,
+        "endTime": 4.515
+       },
+       {
+        "type": "phone",
+        "text": "ˈuː",
+        "startTime": 4.515063,
+        "endTime": 4.595
+       },
+       {
+        "type": "phone",
+        "text": "ɡ",
+        "startTime": 4.595,
+        "endTime": 4.655
+       },
+       {
+        "type": "phone",
+        "text": "əl",
+        "startTime": 4.655,
+        "endTime": 4.755
+       },
+       {
+        "type": "phone",
+        "text": "z",
+        "startTime": 4.755,
+        "endTime": 4.824938
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "new",
+    "startOffsetUtf16": 12,
+    "endOffsetUtf16": 15,
+    "startOffsetUtf32": 12,
+    "endOffsetUtf32": 15,
+    "startTime": 4.825,
+    "endTime": 4.985,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "nˈuː",
+      "startTime": 4.825,
+      "endTime": 4.985,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 4.825,
+        "endTime": 4.885
+       },
+       {
+        "type": "phone",
+        "text": "ˈuː",
+        "startTime": 4.885,
+        "endTime": 4.985
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "middle",
+    "startOffsetUtf16": 16,
+    "endOffsetUtf16": 22,
+    "startOffsetUtf32": 16,
+    "endOffsetUtf32": 22,
+    "startTime": 4.9965,
+    "endTime": 5.215,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "mˈɪdəl",
+      "startTime": 4.9965,
+      "endTime": 5.215,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 4.9965,
+        "endTime": 5.085
+       },
+       {
+        "type": "phone",
+        "text": "ˈɪ",
+        "startTime": 5.085,
+        "endTime": 5.105
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 5.105,
+        "endTime": 5.115
+       },
+       {
+        "type": "phone",
+        "text": "əl",
+        "startTime": 5.115,
+        "endTime": 5.215
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "model",
+    "startOffsetUtf16": 23,
+    "endOffsetUtf16": 28,
+    "startOffsetUtf32": 23,
+    "endOffsetUtf32": 28,
+    "startTime": 5.225,
+    "endTime": 5.585,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "mˈɑːdəl",
+      "startTime": 5.225,
+      "endTime": 5.585,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 5.225,
+        "endTime": 5.315
+       },
+       {
+        "type": "phone",
+        "text": "ˈɑː",
+        "startTime": 5.315,
+        "endTime": 5.415
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 5.415,
+        "endTime": 5.475
+       },
+       {
+        "type": "phone",
+        "text": "əl",
+        "startTime": 5.475,
+        "endTime": 5.585
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "for",
+    "startOffsetUtf16": 29,
+    "endOffsetUtf16": 32,
+    "startOffsetUtf32": 29,
+    "endOffsetUtf32": 32,
+    "startTime": 5.615,
+    "endTime": 5.874687,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "fɔːɹ",
+      "startTime": 5.615,
+      "endTime": 5.874687,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "f",
+        "startTime": 5.615,
+        "endTime": 5.63525
+       },
+       {
+        "type": "phone",
+        "text": "ɔːɹ",
+        "startTime": 5.706625,
+        "endTime": 5.874687
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "coding",
+    "startOffsetUtf16": 33,
+    "endOffsetUtf16": 39,
+    "startOffsetUtf32": 33,
+    "endOffsetUtf32": 39,
+    "startTime": 5.93075,
+    "endTime": 6.175,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "kˈoʊdɪŋ",
+      "startTime": 5.93075,
+      "endTime": 6.175,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 5.93075,
+        "endTime": 5.995
+       },
+       {
+        "type": "phone",
+        "text": "ˈoʊ",
+        "startTime": 5.995,
+        "endTime": 6.085
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 6.085,
+        "endTime": 6.145
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 6.145,
+        "endTime": 6.175
+       },
+       {
+        "type": "phone",
+        "text": "ŋ",
+        "startTime": 6.175,
+        "endTime": 6.175
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "agents",
+    "startOffsetUtf16": 40,
+    "endOffsetUtf16": 46,
+    "startOffsetUtf32": 40,
+    "endOffsetUtf32": 46,
+    "startTime": 6.275,
+    "endTime": 6.69275,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ˈeɪdʒənts",
+      "startTime": 6.275,
+      "endTime": 6.69275,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ˈeɪ",
+        "startTime": 6.275,
+        "endTime": 6.384937
+       },
+       {
+        "type": "phone",
+        "text": "dʒ",
+        "startTime": 6.385375,
+        "endTime": 6.415
+       },
+       {
+        "type": "phone",
+        "text": "ə",
+        "startTime": 6.415062,
+        "endTime": 6.495
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 6.495,
+        "endTime": 6.615
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 6.615,
+        "endTime": 6.63475
+       },
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 6.635125,
+        "endTime": 6.69275
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "knowledge",
+    "startOffsetUtf16": 47,
+    "endOffsetUtf16": 56,
+    "startOffsetUtf32": 47,
+    "endOffsetUtf32": 56,
+    "startTime": 6.728563,
+    "endTime": 7.035,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "nˈɑːlɪdʒ",
+      "startTime": 6.728563,
+      "endTime": 7.035,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 6.728563,
+        "endTime": 6.795
+       },
+       {
+        "type": "phone",
+        "text": "ˈɑː",
+        "startTime": 6.795,
+        "endTime": 6.905
+       },
+       {
+        "type": "phone",
+        "text": "l",
+        "startTime": 6.905,
+        "endTime": 6.945
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 6.945,
+        "endTime": 6.965
+       },
+       {
+        "type": "phone",
+        "text": "dʒ",
+        "startTime": 6.965,
+        "endTime": 7.035
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "work",
+    "startOffsetUtf16": 57,
+    "endOffsetUtf16": 61,
+    "startOffsetUtf32": 57,
+    "endOffsetUtf32": 61,
+    "startTime": 7.035063,
+    "endTime": 7.233875,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "wˈɜːk",
+      "startTime": 7.035063,
+      "endTime": 7.233875,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 7.035063,
+        "endTime": 7.145
+       },
+       {
+        "type": "phone",
+        "text": "ˈɜː",
+        "startTime": 7.145,
+        "endTime": 7.233875
+       },
+       {
+        "type": "phone",
+        "text": "k",
+        "startTime": 7.233875,
+        "endTime": 7.233875
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "and",
+    "startOffsetUtf16": 62,
+    "endOffsetUtf16": 65,
+    "startOffsetUtf32": 62,
+    "endOffsetUtf32": 65,
+    "startTime": 7.279,
+    "endTime": 7.382687,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ænd",
+      "startTime": 7.279,
+      "endTime": 7.382687,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "æ",
+        "startTime": 7.279,
+        "endTime": 7.315
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 7.315,
+        "endTime": 7.365
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 7.365,
+        "endTime": 7.382687
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "science",
+    "startOffsetUtf16": 66,
+    "endOffsetUtf16": 73,
+    "startOffsetUtf32": 66,
+    "endOffsetUtf32": 73,
+    "startTime": 7.39525,
+    "endTime": 7.955,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "sˈaɪəns",
+      "startTime": 7.39525,
+      "endTime": 7.955,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 7.39525,
+        "endTime": 7.47475
+       },
+       {
+        "type": "phone",
+        "text": "ˈaɪə",
+        "startTime": 7.475,
+        "endTime": 7.752938
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 7.803938,
+        "endTime": 7.829375
+       },
+       {
+        "type": "phone",
+        "text": "s",
+        "startTime": 7.849625,
+        "endTime": 7.955
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "and",
+    "startOffsetUtf16": 75,
+    "endOffsetUtf16": 78,
+    "startOffsetUtf32": 75,
+    "endOffsetUtf32": 78,
+    "startTime": 8.085,
+    "endTime": 8.195,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ænd",
+      "startTime": 8.085,
+      "endTime": 8.195,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "æ",
+        "startTime": 8.085,
+        "endTime": 8.115
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 8.115,
+        "endTime": 8.155
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 8.155,
+        "endTime": 8.195
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "one",
+    "startOffsetUtf16": 79,
+    "endOffsetUtf16": 82,
+    "startOffsetUtf32": 79,
+    "endOffsetUtf32": 82,
+    "startTime": 8.195,
+    "endTime": 8.3835,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "wˈʌn",
+      "startTime": 8.195,
+      "endTime": 8.3835,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 8.195,
+        "endTime": 8.275
+       },
+       {
+        "type": "phone",
+        "text": "ˈʌ",
+        "startTime": 8.275,
+        "endTime": 8.295
+       },
+       {
+        "type": "phone",
+        "text": "n",
+        "startTime": 8.295,
+        "endTime": 8.3835
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "thing",
+    "startOffsetUtf16": 83,
+    "endOffsetUtf16": 88,
+    "startOffsetUtf32": 83,
+    "endOffsetUtf32": 88,
+    "startTime": 8.399,
+    "endTime": 8.535,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "θˈɪŋ",
+      "startTime": 8.399,
+      "endTime": 8.535,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "θ",
+        "startTime": 8.399,
+        "endTime": 8.413812
+       },
+       {
+        "type": "phone",
+        "text": "ˈɪ",
+        "startTime": 8.415125,
+        "endTime": 8.465
+       },
+       {
+        "type": "phone",
+        "text": "ŋ",
+        "startTime": 8.465,
+        "endTime": 8.535
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "we",
+    "startOffsetUtf16": 89,
+    "endOffsetUtf16": 91,
+    "startOffsetUtf32": 89,
+    "endOffsetUtf32": 91,
+    "startTime": 8.535,
+    "endTime": 8.615,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "wiː",
+      "startTime": 8.535,
+      "endTime": 8.615,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "w",
+        "startTime": 8.535,
+        "endTime": 8.595
+       },
+       {
+        "type": "phone",
+        "text": "iː",
+        "startTime": 8.595,
+        "endTime": 8.615
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "type": "word",
+    "text": "immediately",
+    "startOffsetUtf16": 92,
+    "endOffsetUtf16": 103,
+    "startOffsetUtf32": 92,
+    "endOffsetUtf32": 103,
+    "startTime": 8.645,
+    "endTime": 9.077,
+    "timeline": [
+     {
+      "type": "token",
+      "text": "ɪmˈiːdɪətli",
+      "startTime": 8.645,
+      "endTime": 9.077,
+      "timeline": [
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 8.645,
+        "endTime": 8.685
+       },
+       {
+        "type": "phone",
+        "text": "m",
+        "startTime": 8.685,
+        "endTime": 8.795
+       },
+       {
+        "type": "phone",
+        "text": "ˈiː",
+        "startTime": 8.795125,
+        "endTime": 8.905
+       },
+       {
+        "type": "phone",
+        "text": "d",
+        "startTime": 8.905,
+        "endTime": 8.955
+       },
+       {
+        "type": "phone",
+        "text": "ɪ",
+        "startTime": 8.955,
+        "endTime": 8.995
+       },
+       {
+        "type": "phone",
+        "text": "ə",
+        "startTime": 9.035,
+        "endTime": 9.077
+       },
+       {
+        "type": "phone",
+        "text": "t",
+        "startTime": 9.077,
+        "endTime": 9.077
+       },
+       {
+        "type": "phone",
+        "text": "l",
+        "startTime": 9.077,
+        "endTime": 9.077
+       },
+       {
+        "type": "phone",
+        "text": "i",
+        "startTime": 9.077,
+        "endTime": 9.077
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "wordToSentenceTimeline": {
+  "language": "en",
+  "sentences": [
+   {
+    "type": "sentence",
+    "text": "It is November twenty third, twenty twenty six, and you're watching the code report in Neon is Google's new middle model for coding agents knowledge work and science, and one thing we immediately",
+    "startTime": 0.050875,
+    "endTime": 9.077,
+    "timeline": [
+     {
+      "type": "word",
+      "text": "It",
+      "startOffsetUtf16": 0,
+      "endOffsetUtf16": 2,
+      "startOffsetUtf32": 0,
+      "endOffsetUtf32": 2,
+      "startTime": 0.050875,
+      "endTime": 0.13,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ɪɾ",
+        "startTime": 0.050875,
+        "endTime": 0.13,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "ɪ",
+          "startTime": 0.050875,
+          "endTime": 0.06
+         },
+         {
+          "type": "phone",
+          "text": "ɾ",
+          "startTime": 0.06,
+          "endTime": 0.13
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "is",
+      "startOffsetUtf16": 3,
+      "endOffsetUtf16": 5,
+      "startOffsetUtf32": 3,
+      "endOffsetUtf32": 5,
+      "startTime": 0.130188,
+      "endTime": 0.29,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ɪz",
+        "startTime": 0.130188,
+        "endTime": 0.29,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "ɪ",
+          "startTime": 0.130188,
+          "endTime": 0.2
+         },
+         {
+          "type": "phone",
+          "text": "z",
+          "startTime": 0.2,
+          "endTime": 0.29
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "November",
+      "startOffsetUtf16": 6,
+      "endOffsetUtf16": 14,
+      "startOffsetUtf32": 6,
+      "endOffsetUtf32": 14,
+      "startTime": 0.29,
+      "endTime": 0.65,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "noʊvˈɛmbɚ",
+        "startTime": 0.29,
+        "endTime": 0.65,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 0.29,
+          "endTime": 0.33
+         },
+         {
+          "type": "phone",
+          "text": "oʊ",
+          "startTime": 0.33,
+          "endTime": 0.4
+         },
+         {
+          "type": "phone",
+          "text": "v",
+          "startTime": 0.4,
+          "endTime": 0.47
+         },
+         {
+          "type": "phone",
+          "text": "ˈɛ",
+          "startTime": 0.47,
+          "endTime": 0.52
+         },
+         {
+          "type": "phone",
+          "text": "m",
+          "startTime": 0.52,
+          "endTime": 0.55
+         },
+         {
+          "type": "phone",
+          "text": "b",
+          "startTime": 0.55,
+          "endTime": 0.58
+         },
+         {
+          "type": "phone",
+          "text": "ɚ",
+          "startTime": 0.58,
+          "endTime": 0.65
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "twenty",
+      "startOffsetUtf16": 15,
+      "endOffsetUtf16": 21,
+      "startOffsetUtf32": 15,
+      "endOffsetUtf32": 21,
+      "startTime": 0.71,
+      "endTime": 0.98,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "twˈɛnti",
+        "startTime": 0.71,
+        "endTime": 0.98,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "t",
+          "startTime": 0.71,
+          "endTime": 0.739625
+         },
+         {
+          "type": "phone",
+          "text": "w",
+          "startTime": 0.740063,
+          "endTime": 0.82
+         },
+         {
+          "type": "phone",
+          "text": "ˈɛ",
+          "startTime": 0.82,
+          "endTime": 0.87
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 0.87,
+          "endTime": 0.94
+         },
+         {
+          "type": "phone",
+          "text": "t",
+          "startTime": 0.940063,
+          "endTime": 0.98
+         },
+         {
+          "type": "phone",
+          "text": "i",
+          "startTime": 0.98,
+          "endTime": 0.98
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "third",
+      "startOffsetUtf16": 22,
+      "endOffsetUtf16": 27,
+      "startOffsetUtf32": 22,
+      "endOffsetUtf32": 27,
+      "startTime": 0.98,
+      "endTime": 1.25,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "θˈɜːd",
+        "startTime": 0.98,
+        "endTime": 1.25,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "θ",
+          "startTime": 0.98,
+          "endTime": 0.99
+         },
+         {
+          "type": "phone",
+          "text": "ˈɜː",
+          "startTime": 0.99,
+          "endTime": 1.16
+         },
+         {
+          "type": "phone",
+          "text": "d",
+          "startTime": 1.16,
+          "endTime": 1.25
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "twenty",
+      "startOffsetUtf16": 29,
+      "endOffsetUtf16": 35,
+      "startOffsetUtf32": 29,
+      "endOffsetUtf32": 35,
+      "startTime": 1.29,
+      "endTime": 1.5,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "twˈɛnti",
+        "startTime": 1.29,
+        "endTime": 1.5,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "t",
+          "startTime": 1.29,
+          "endTime": 1.329938
+         },
+         {
+          "type": "phone",
+          "text": "w",
+          "startTime": 1.330125,
+          "endTime": 1.4
+         },
+         {
+          "type": "phone",
+          "text": "ˈɛ",
+          "startTime": 1.4,
+          "endTime": 1.41
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 1.41,
+          "endTime": 1.489625
+         },
+         {
+          "type": "phone",
+          "text": "t",
+          "startTime": 1.490125,
+          "endTime": 1.5
+         },
+         {
+          "type": "phone",
+          "text": "i",
+          "startTime": 1.5,
+          "endTime": 1.5
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "twenty",
+      "startOffsetUtf16": 36,
+      "endOffsetUtf16": 42,
+      "startOffsetUtf32": 36,
+      "endOffsetUtf32": 42,
+      "startTime": 1.5,
+      "endTime": 1.77,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "twˈɛnti",
+        "startTime": 1.5,
+        "endTime": 1.77,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "t",
+          "startTime": 1.5,
+          "endTime": 1.54
+         },
+         {
+          "type": "phone",
+          "text": "w",
+          "startTime": 1.540063,
+          "endTime": 1.63
+         },
+         {
+          "type": "phone",
+          "text": "ˈɛ",
+          "startTime": 1.63,
+          "endTime": 1.67
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 1.67,
+          "endTime": 1.72
+         },
+         {
+          "type": "phone",
+          "text": "t",
+          "startTime": 1.72,
+          "endTime": 1.72
+         },
+         {
+          "type": "phone",
+          "text": "i",
+          "startTime": 1.72,
+          "endTime": 1.77
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "six",
+      "startOffsetUtf16": 43,
+      "endOffsetUtf16": 46,
+      "startOffsetUtf32": 43,
+      "endOffsetUtf32": 46,
+      "startTime": 1.79,
+      "endTime": 2.17,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "sˈɪks",
+        "startTime": 1.79,
+        "endTime": 2.17,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "s",
+          "startTime": 1.79,
+          "endTime": 1.81
+         },
+         {
+          "type": "phone",
+          "text": "ˈɪ",
+          "startTime": 1.810063,
+          "endTime": 2.039563
+         },
+         {
+          "type": "phone",
+          "text": "k",
+          "startTime": 2.040313,
+          "endTime": 2.089938
+         },
+         {
+          "type": "phone",
+          "text": "s",
+          "startTime": 2.090063,
+          "endTime": 2.17
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "and",
+      "startOffsetUtf16": 48,
+      "endOffsetUtf16": 51,
+      "startOffsetUtf32": 48,
+      "endOffsetUtf32": 51,
+      "startTime": 2.27,
+      "endTime": 2.47,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ænd",
+        "startTime": 2.27,
+        "endTime": 2.47,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "æ",
+          "startTime": 2.27,
+          "endTime": 2.35
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 2.35,
+          "endTime": 2.44
+         },
+         {
+          "type": "phone",
+          "text": "d",
+          "startTime": 2.44,
+          "endTime": 2.47
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "you're",
+      "startOffsetUtf16": 52,
+      "endOffsetUtf16": 58,
+      "startOffsetUtf32": 52,
+      "endOffsetUtf32": 58,
+      "startTime": 2.47,
+      "endTime": 2.62,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "jʊɹ",
+        "startTime": 2.47,
+        "endTime": 2.62,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "j",
+          "startTime": 2.47,
+          "endTime": 2.54
+         },
+         {
+          "type": "phone",
+          "text": "ʊɹ",
+          "startTime": 2.54,
+          "endTime": 2.62
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "watching",
+      "startOffsetUtf16": 59,
+      "endOffsetUtf16": 67,
+      "startOffsetUtf32": 59,
+      "endOffsetUtf32": 67,
+      "startTime": 2.63,
+      "endTime": 2.93,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "wˈɑːtʃɪŋ",
+        "startTime": 2.63,
+        "endTime": 2.93,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "w",
+          "startTime": 2.63,
+          "endTime": 2.68
+         },
+         {
+          "type": "phone",
+          "text": "ˈɑː",
+          "startTime": 2.68,
+          "endTime": 2.8
+         },
+         {
+          "type": "phone",
+          "text": "tʃ",
+          "startTime": 2.8,
+          "endTime": 2.85
+         },
+         {
+          "type": "phone",
+          "text": "ɪ",
+          "startTime": 2.85,
+          "endTime": 2.89975
+         },
+         {
+          "type": "phone",
+          "text": "ŋ",
+          "startTime": 2.900125,
+          "endTime": 2.93
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "the",
+      "startOffsetUtf16": 68,
+      "endOffsetUtf16": 71,
+      "startOffsetUtf32": 68,
+      "endOffsetUtf32": 71,
+      "startTime": 2.94,
+      "endTime": 3.039688,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ðə",
+        "startTime": 2.94,
+        "endTime": 3.039688,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "ð",
+          "startTime": 2.94,
+          "endTime": 2.99
+         },
+         {
+          "type": "phone",
+          "text": "ə",
+          "startTime": 2.99,
+          "endTime": 3.039688
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "code",
+      "startOffsetUtf16": 72,
+      "endOffsetUtf16": 76,
+      "startOffsetUtf32": 72,
+      "endOffsetUtf32": 76,
+      "startTime": 3.07,
+      "endTime": 3.23,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "kˈoʊd",
+        "startTime": 3.07,
+        "endTime": 3.23,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "k",
+          "startTime": 3.07,
+          "endTime": 3.09
+         },
+         {
+          "type": "phone",
+          "text": "ˈoʊ",
+          "startTime": 3.09,
+          "endTime": 3.17
+         },
+         {
+          "type": "phone",
+          "text": "d",
+          "startTime": 3.17,
+          "endTime": 3.23
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "report",
+      "startOffsetUtf16": 77,
+      "endOffsetUtf16": 83,
+      "startOffsetUtf32": 77,
+      "endOffsetUtf32": 83,
+      "startTime": 3.23,
+      "endTime": 3.73,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ɹᵻpˈɔːɹt",
+        "startTime": 3.23,
+        "endTime": 3.73,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "ɹ",
+          "startTime": 3.23,
+          "endTime": 3.28
+         },
+         {
+          "type": "phone",
+          "text": "ᵻ",
+          "startTime": 3.28,
+          "endTime": 3.37
+         },
+         {
+          "type": "phone",
+          "text": "p",
+          "startTime": 3.37,
+          "endTime": 3.41
+         },
+         {
+          "type": "phone",
+          "text": "ˈɔːɹ",
+          "startTime": 3.410313,
+          "endTime": 3.68
+         },
+         {
+          "type": "phone",
+          "text": "t",
+          "startTime": 3.68,
+          "endTime": 3.73
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "in",
+      "startOffsetUtf16": 84,
+      "endOffsetUtf16": 86,
+      "startOffsetUtf32": 84,
+      "endOffsetUtf32": 86,
+      "startTime": 3.73,
+      "endTime": 3.8,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ɪn",
+        "startTime": 3.73,
+        "endTime": 3.8,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "ɪ",
+          "startTime": 3.73,
+          "endTime": 3.77
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 3.77,
+          "endTime": 3.8
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "Neon",
+      "startOffsetUtf16": 87,
+      "endOffsetUtf16": 91,
+      "startOffsetUtf32": 87,
+      "endOffsetUtf32": 91,
+      "startTime": 3.8,
+      "endTime": 4.22,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "nˈiːɑːn",
+        "startTime": 3.8,
+        "endTime": 4.22,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 3.8,
+          "endTime": 3.92
+         },
+         {
+          "type": "phone",
+          "text": "ˈiː",
+          "startTime": 3.92,
+          "endTime": 3.99
+         },
+         {
+          "type": "phone",
+          "text": "ɑː",
+          "startTime": 4.04,
+          "endTime": 4.13
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 4.13,
+          "endTime": 4.22
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "is",
+      "startOffsetUtf16": 0,
+      "endOffsetUtf16": 2,
+      "startOffsetUtf32": 0,
+      "endOffsetUtf32": 2,
+      "startTime": 4.225,
+      "endTime": 4.444938,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ɪz",
+        "startTime": 4.225,
+        "endTime": 4.444938,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "ɪ",
+          "startTime": 4.225,
+          "endTime": 4.375
+         },
+         {
+          "type": "phone",
+          "text": "z",
+          "startTime": 4.375,
+          "endTime": 4.444938
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "Google's",
+      "startOffsetUtf16": 3,
+      "endOffsetUtf16": 11,
+      "startOffsetUtf32": 3,
+      "endOffsetUtf32": 11,
+      "startTime": 4.498,
+      "endTime": 4.824938,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ɡˈuːɡəlz",
+        "startTime": 4.498,
+        "endTime": 4.824938,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "ɡ",
+          "startTime": 4.498,
+          "endTime": 4.515
+         },
+         {
+          "type": "phone",
+          "text": "ˈuː",
+          "startTime": 4.515063,
+          "endTime": 4.595
+         },
+         {
+          "type": "phone",
+          "text": "ɡ",
+          "startTime": 4.595,
+          "endTime": 4.655
+         },
+         {
+          "type": "phone",
+          "text": "əl",
+          "startTime": 4.655,
+          "endTime": 4.755
+         },
+         {
+          "type": "phone",
+          "text": "z",
+          "startTime": 4.755,
+          "endTime": 4.824938
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "new",
+      "startOffsetUtf16": 12,
+      "endOffsetUtf16": 15,
+      "startOffsetUtf32": 12,
+      "endOffsetUtf32": 15,
+      "startTime": 4.825,
+      "endTime": 4.985,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "nˈuː",
+        "startTime": 4.825,
+        "endTime": 4.985,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 4.825,
+          "endTime": 4.885
+         },
+         {
+          "type": "phone",
+          "text": "ˈuː",
+          "startTime": 4.885,
+          "endTime": 4.985
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "middle",
+      "startOffsetUtf16": 16,
+      "endOffsetUtf16": 22,
+      "startOffsetUtf32": 16,
+      "endOffsetUtf32": 22,
+      "startTime": 4.9965,
+      "endTime": 5.215,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "mˈɪdəl",
+        "startTime": 4.9965,
+        "endTime": 5.215,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "m",
+          "startTime": 4.9965,
+          "endTime": 5.085
+         },
+         {
+          "type": "phone",
+          "text": "ˈɪ",
+          "startTime": 5.085,
+          "endTime": 5.105
+         },
+         {
+          "type": "phone",
+          "text": "d",
+          "startTime": 5.105,
+          "endTime": 5.115
+         },
+         {
+          "type": "phone",
+          "text": "əl",
+          "startTime": 5.115,
+          "endTime": 5.215
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "model",
+      "startOffsetUtf16": 23,
+      "endOffsetUtf16": 28,
+      "startOffsetUtf32": 23,
+      "endOffsetUtf32": 28,
+      "startTime": 5.225,
+      "endTime": 5.585,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "mˈɑːdəl",
+        "startTime": 5.225,
+        "endTime": 5.585,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "m",
+          "startTime": 5.225,
+          "endTime": 5.315
+         },
+         {
+          "type": "phone",
+          "text": "ˈɑː",
+          "startTime": 5.315,
+          "endTime": 5.415
+         },
+         {
+          "type": "phone",
+          "text": "d",
+          "startTime": 5.415,
+          "endTime": 5.475
+         },
+         {
+          "type": "phone",
+          "text": "əl",
+          "startTime": 5.475,
+          "endTime": 5.585
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "for",
+      "startOffsetUtf16": 29,
+      "endOffsetUtf16": 32,
+      "startOffsetUtf32": 29,
+      "endOffsetUtf32": 32,
+      "startTime": 5.615,
+      "endTime": 5.874687,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "fɔːɹ",
+        "startTime": 5.615,
+        "endTime": 5.874687,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "f",
+          "startTime": 5.615,
+          "endTime": 5.63525
+         },
+         {
+          "type": "phone",
+          "text": "ɔːɹ",
+          "startTime": 5.706625,
+          "endTime": 5.874687
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "coding",
+      "startOffsetUtf16": 33,
+      "endOffsetUtf16": 39,
+      "startOffsetUtf32": 33,
+      "endOffsetUtf32": 39,
+      "startTime": 5.93075,
+      "endTime": 6.175,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "kˈoʊdɪŋ",
+        "startTime": 5.93075,
+        "endTime": 6.175,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "k",
+          "startTime": 5.93075,
+          "endTime": 5.995
+         },
+         {
+          "type": "phone",
+          "text": "ˈoʊ",
+          "startTime": 5.995,
+          "endTime": 6.085
+         },
+         {
+          "type": "phone",
+          "text": "d",
+          "startTime": 6.085,
+          "endTime": 6.145
+         },
+         {
+          "type": "phone",
+          "text": "ɪ",
+          "startTime": 6.145,
+          "endTime": 6.175
+         },
+         {
+          "type": "phone",
+          "text": "ŋ",
+          "startTime": 6.175,
+          "endTime": 6.175
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "agents",
+      "startOffsetUtf16": 40,
+      "endOffsetUtf16": 46,
+      "startOffsetUtf32": 40,
+      "endOffsetUtf32": 46,
+      "startTime": 6.275,
+      "endTime": 6.69275,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ˈeɪdʒənts",
+        "startTime": 6.275,
+        "endTime": 6.69275,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "ˈeɪ",
+          "startTime": 6.275,
+          "endTime": 6.384937
+         },
+         {
+          "type": "phone",
+          "text": "dʒ",
+          "startTime": 6.385375,
+          "endTime": 6.415
+         },
+         {
+          "type": "phone",
+          "text": "ə",
+          "startTime": 6.415062,
+          "endTime": 6.495
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 6.495,
+          "endTime": 6.615
+         },
+         {
+          "type": "phone",
+          "text": "t",
+          "startTime": 6.615,
+          "endTime": 6.63475
+         },
+         {
+          "type": "phone",
+          "text": "s",
+          "startTime": 6.635125,
+          "endTime": 6.69275
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "knowledge",
+      "startOffsetUtf16": 47,
+      "endOffsetUtf16": 56,
+      "startOffsetUtf32": 47,
+      "endOffsetUtf32": 56,
+      "startTime": 6.728563,
+      "endTime": 7.035,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "nˈɑːlɪdʒ",
+        "startTime": 6.728563,
+        "endTime": 7.035,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 6.728563,
+          "endTime": 6.795
+         },
+         {
+          "type": "phone",
+          "text": "ˈɑː",
+          "startTime": 6.795,
+          "endTime": 6.905
+         },
+         {
+          "type": "phone",
+          "text": "l",
+          "startTime": 6.905,
+          "endTime": 6.945
+         },
+         {
+          "type": "phone",
+          "text": "ɪ",
+          "startTime": 6.945,
+          "endTime": 6.965
+         },
+         {
+          "type": "phone",
+          "text": "dʒ",
+          "startTime": 6.965,
+          "endTime": 7.035
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "work",
+      "startOffsetUtf16": 57,
+      "endOffsetUtf16": 61,
+      "startOffsetUtf32": 57,
+      "endOffsetUtf32": 61,
+      "startTime": 7.035063,
+      "endTime": 7.233875,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "wˈɜːk",
+        "startTime": 7.035063,
+        "endTime": 7.233875,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "w",
+          "startTime": 7.035063,
+          "endTime": 7.145
+         },
+         {
+          "type": "phone",
+          "text": "ˈɜː",
+          "startTime": 7.145,
+          "endTime": 7.233875
+         },
+         {
+          "type": "phone",
+          "text": "k",
+          "startTime": 7.233875,
+          "endTime": 7.233875
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "and",
+      "startOffsetUtf16": 62,
+      "endOffsetUtf16": 65,
+      "startOffsetUtf32": 62,
+      "endOffsetUtf32": 65,
+      "startTime": 7.279,
+      "endTime": 7.382687,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ænd",
+        "startTime": 7.279,
+        "endTime": 7.382687,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "æ",
+          "startTime": 7.279,
+          "endTime": 7.315
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 7.315,
+          "endTime": 7.365
+         },
+         {
+          "type": "phone",
+          "text": "d",
+          "startTime": 7.365,
+          "endTime": 7.382687
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "science",
+      "startOffsetUtf16": 66,
+      "endOffsetUtf16": 73,
+      "startOffsetUtf32": 66,
+      "endOffsetUtf32": 73,
+      "startTime": 7.39525,
+      "endTime": 7.955,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "sˈaɪəns",
+        "startTime": 7.39525,
+        "endTime": 7.955,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "s",
+          "startTime": 7.39525,
+          "endTime": 7.47475
+         },
+         {
+          "type": "phone",
+          "text": "ˈaɪə",
+          "startTime": 7.475,
+          "endTime": 7.752938
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 7.803938,
+          "endTime": 7.829375
+         },
+         {
+          "type": "phone",
+          "text": "s",
+          "startTime": 7.849625,
+          "endTime": 7.955
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "and",
+      "startOffsetUtf16": 75,
+      "endOffsetUtf16": 78,
+      "startOffsetUtf32": 75,
+      "endOffsetUtf32": 78,
+      "startTime": 8.085,
+      "endTime": 8.195,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ænd",
+        "startTime": 8.085,
+        "endTime": 8.195,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "æ",
+          "startTime": 8.085,
+          "endTime": 8.115
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 8.115,
+          "endTime": 8.155
+         },
+         {
+          "type": "phone",
+          "text": "d",
+          "startTime": 8.155,
+          "endTime": 8.195
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "one",
+      "startOffsetUtf16": 79,
+      "endOffsetUtf16": 82,
+      "startOffsetUtf32": 79,
+      "endOffsetUtf32": 82,
+      "startTime": 8.195,
+      "endTime": 8.3835,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "wˈʌn",
+        "startTime": 8.195,
+        "endTime": 8.3835,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "w",
+          "startTime": 8.195,
+          "endTime": 8.275
+         },
+         {
+          "type": "phone",
+          "text": "ˈʌ",
+          "startTime": 8.275,
+          "endTime": 8.295
+         },
+         {
+          "type": "phone",
+          "text": "n",
+          "startTime": 8.295,
+          "endTime": 8.3835
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "thing",
+      "startOffsetUtf16": 83,
+      "endOffsetUtf16": 88,
+      "startOffsetUtf32": 83,
+      "endOffsetUtf32": 88,
+      "startTime": 8.399,
+      "endTime": 8.535,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "θˈɪŋ",
+        "startTime": 8.399,
+        "endTime": 8.535,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "θ",
+          "startTime": 8.399,
+          "endTime": 8.413812
+         },
+         {
+          "type": "phone",
+          "text": "ˈɪ",
+          "startTime": 8.415125,
+          "endTime": 8.465
+         },
+         {
+          "type": "phone",
+          "text": "ŋ",
+          "startTime": 8.465,
+          "endTime": 8.535
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "we",
+      "startOffsetUtf16": 89,
+      "endOffsetUtf16": 91,
+      "startOffsetUtf32": 89,
+      "endOffsetUtf32": 91,
+      "startTime": 8.535,
+      "endTime": 8.615,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "wiː",
+        "startTime": 8.535,
+        "endTime": 8.615,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "w",
+          "startTime": 8.535,
+          "endTime": 8.595
+         },
+         {
+          "type": "phone",
+          "text": "iː",
+          "startTime": 8.595,
+          "endTime": 8.615
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "word",
+      "text": "immediately",
+      "startOffsetUtf16": 92,
+      "endOffsetUtf16": 103,
+      "startOffsetUtf32": 92,
+      "endOffsetUtf32": 103,
+      "startTime": 8.645,
+      "endTime": 9.077,
+      "timeline": [
+       {
+        "type": "token",
+        "text": "ɪmˈiːdɪətli",
+        "startTime": 8.645,
+        "endTime": 9.077,
+        "timeline": [
+         {
+          "type": "phone",
+          "text": "ɪ",
+          "startTime": 8.645,
+          "endTime": 8.685
+         },
+         {
+          "type": "phone",
+          "text": "m",
+          "startTime": 8.685,
+          "endTime": 8.795
+         },
+         {
+          "type": "phone",
+          "text": "ˈiː",
+          "startTime": 8.795125,
+          "endTime": 8.905
+         },
+         {
+          "type": "phone",
+          "text": "d",
+          "startTime": 8.905,
+          "endTime": 8.955
+         },
+         {
+          "type": "phone",
+          "text": "ɪ",
+          "startTime": 8.955,
+          "endTime": 8.995
+         },
+         {
+          "type": "phone",
+          "text": "ə",
+          "startTime": 9.035,
+          "endTime": 9.077
+         },
+         {
+          "type": "phone",
+          "text": "t",
+          "startTime": 9.077,
+          "endTime": 9.077
+         },
+         {
+          "type": "phone",
+          "text": "l",
+          "startTime": 9.077,
+          "endTime": 9.077
+         },
+         {
+          "type": "phone",
+          "text": "i",
+          "startTime": 9.077,
+          "endTime": 9.077
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

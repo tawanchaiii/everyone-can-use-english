@@ -7,6 +7,7 @@ mod db;
 mod i18n;
 mod ipc;
 mod profile;
+mod protocol;
 #[cfg(test)]
 mod replay;
 mod settings;
@@ -21,6 +22,11 @@ pub fn run() {
         .setup(|app| {
             app.manage(create_backend(app.handle())?);
             Ok(())
+        })
+        .register_asynchronous_uri_scheme_protocol("enjoy", |ctx, request, responder| {
+            let app = ctx.app_handle().clone();
+            // File reads must not block the main thread.
+            std::thread::spawn(move || responder.respond(serve_enjoy_url(&app, &request)));
         })
         .invoke_handler(tauri::generate_handler![ipc::ipc_invoke])
         .run(tauri::generate_context!());
@@ -48,4 +54,30 @@ fn create_backend(app: &tauri::AppHandle) -> tauri::Result<Backend> {
         app.path().document_dir()?,
         events,
     ))
+}
+
+fn serve_enjoy_url(
+    app: &tauri::AppHandle,
+    request: &tauri::http::Request<Vec<u8>>,
+) -> tauri::http::Response<Vec<u8>> {
+    let uri = request.uri().to_string();
+    if protocol::is_learning_asset(&uri) {
+        return protocol::learning_asset_unavailable();
+    }
+    let backend = app.state::<Backend>();
+    let range = request
+        .headers()
+        .get("range")
+        .and_then(|value| value.to_str().ok());
+    match backend.library_path() {
+        Ok(library) => match protocol::resolve_path(
+            &uri,
+            backend.user_data_path().ok().flatten().as_deref(),
+            &library,
+        ) {
+            Some(path) => protocol::serve(&path, request.method().as_str(), range),
+            None => protocol::serve(std::path::Path::new(""), request.method().as_str(), range),
+        },
+        Err(_) => protocol::serve(std::path::Path::new(""), request.method().as_str(), range),
+    }
 }

@@ -30,7 +30,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 |---|---|---|
 | W1.1 app-and-settings | app, appSettings, system, path (settings.json compatibility, app paths) | partial (2026-11-29): settings.json store, local profile, app-settings get-*, proxy get/set, platform info, quit/relaunch/reload/devtools. Left: set-library and set-user (with W2.1), disk usage, updater, reset, path |
 | W1.2 window-shell-dialog | window, shell, dialog | open |
-| W1.3 library-protocol | `enjoy://` with Range, learning asset protocol | open |
+| W1.3 library-protocol | `enjoy://` with Range, learning asset protocol | done (2026-11-29): Range/206/416/HEAD port, 4 MB slice cap for open-ended ranges, CORS headers. Spike on macOS: image, fetch (200, full body) and `<video>` seek to 216.7 s of 270.9 s all work. Learning assets answer 403 until W6.1 |
 | W1.4 ipc-replay | Electron IPC recorder and Rust replay harness (ADR-011) | open |
 
 ### Wave 2: data

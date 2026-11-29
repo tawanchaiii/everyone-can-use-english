@@ -328,3 +328,42 @@ fn compresses_a_real_video_to_h264_and_aac() {
     assert_eq!(codecs, ["h264", "aac"]);
     assert_eq!(metadata["streams"][0]["codec_tag_string"], "avc1");
 }
+
+/// The yt-dlp crate (ADR-020) merges a download as `-i audio -i video -i metadata.txt -map 0:a
+/// -map 1:v -map_metadata 2 -map_chapters 2 -c:v copy -c:a copy`, so the bundled build must
+/// read that FFMETADATA1 file (ADR-025); without the demuxer every YouTube import failed.
+#[test]
+fn merges_a_download_the_way_the_yt_dlp_crate_does() {
+    let rig = Rig::new();
+    let root = rig.root();
+    let clip = root.join("fixtures/tiny.mp4");
+    let meta = root.join("metadata.txt");
+    fs::write(
+        &meta,
+        ";FFMETADATA1\ntitle=Enjoy\n\n[CHAPTER]\nTIMEBASE=1/1000\nSTART=0\nEND=500\ntitle=One\n",
+    )
+    .unwrap();
+    let output = root.join("out/video.mp4");
+    let run = Command::new(binaries::ffmpeg().unwrap())
+        .args(["-y", "-i"])
+        .arg(&clip)
+        .arg("-i")
+        .arg(&clip)
+        .arg("-i")
+        .arg(&meta)
+        .args(["-map", "0:a", "-map", "1:v", "-map_metadata", "2"])
+        .args(["-map_chapters", "2", "-c:v", "copy", "-c:a", "copy"])
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let metadata = rig
+        .real()
+        .generate_metadata(&output.to_string_lossy())
+        .unwrap();
+    assert_eq!(metadata["format"]["tags"]["title"], "Enjoy");
+}

@@ -77,7 +77,7 @@ make distclean >/dev/null 2>&1 || true
   --enable-pthreads --enable-zlib --enable-gpl \
   --enable-libx264 --enable-libmp3lame --enable-libdav1d \
   --enable-protocol=file,pipe,fd \
-  --enable-demuxer=mov,matroska,mp3,ogg,flac,wav,aac,ac3,eac3,dts,asf,avi,mpegts,mpegps,mpegvideo,h264,hevc,m4v \
+  --enable-demuxer=mov,matroska,mp3,ogg,flac,wav,aac,ac3,eac3,dts,asf,avi,mpegts,mpegps,mpegvideo,h264,hevc,m4v,ffmetadata \
   --enable-muxer=mp4,mp3,wav,image2,pcm_f32le,pcm_s16le \
   --enable-decoder=h264,hevc,vp8,vp9,libdav1d,aac,mp3float,mp2float,opus,vorbis,flac,ac3,eac3,dca,alac,wmav1,wmav2,wmapro,mpeg1video,mpeg2video,mpeg4,msmpeg4v1,msmpeg4v2,msmpeg4v3,wmv1,wmv2,wmv3,vc1,pcm_s16le,pcm_s24le,pcm_s32le,pcm_f32le,pcm_f64le,pcm_u8,mjpeg,png \
   --enable-encoder=libx264,aac,libmp3lame,pcm_s16le,pcm_f32le,png,mjpeg \

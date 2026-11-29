@@ -335,6 +335,14 @@ export { textCommand } from "./src/commands/text.command.ts";`,
         omitSamplingParameters: true,
       }
     );
+    assert.equal(
+      getChatModelRequestPolicy({ provider: "lmstudio", modelName: "openai/gpt-6.2-sol", baseUrl: "http://127.0.0.1:4010/v1" }).omitSamplingParameters,
+      true
+    );
+    assert.equal(
+      getChatModelRequestPolicy({ provider: "lmstudio", modelName: "qwen2.5-1.5b", baseUrl: "http://127.0.0.1:1234/v1" }).omitSamplingParameters,
+      false
+    );
     assert.throws(
       () => getChatModelRequestPolicy({ provider: "unknown-provider" }),
       /Unsupported AI provider: unknown-provider/

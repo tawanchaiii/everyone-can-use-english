@@ -166,8 +166,11 @@ export const getChatModelRequestPolicy = (
   const useResponsesApi = officialOpenAI && isNewOpenAIModel(modelName);
   const isClaudeWithoutSampling =
     provider === "openrouter" && isOpenRouterClaudeSonnet5(modelName);
+  // Local OpenAI-compatible gateways (e.g. opencode-llm-proxy) expose GPT-5/6 as
+  // "openai/gpt-6.2-sol"; those models reject temperature and other sampling params.
   const omitSamplingParameters =
     (provider === "openai" && isNewOpenAIModel(modelName)) ||
+    (provider === "lmstudio" && isNewOpenAIModel(modelName.split("/").at(-1) ?? "")) ||
     provider === "azure-openai" ||
     isClaudeWithoutSampling;
 

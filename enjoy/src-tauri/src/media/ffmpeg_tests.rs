@@ -164,12 +164,6 @@ fn run(ffmpeg: &Ffmpeg, method: &str, args: &Value) -> Result<Value, String> {
 fn spawns_the_argv_fluent_ffmpeg_spawned() {
     let cases = lines("args.jsonl");
     assert!(cases.len() >= 15);
-    // Intended differences from the recording, each with its reason (ADR-025).
-    let known: std::collections::HashMap<String, Value> = lines("known-diffs.jsonl")
-        .into_iter()
-        .inspect(|diff| assert!(!diff["reason"].as_str().unwrap().is_empty()))
-        .map(|diff| (diff["name"].as_str().unwrap().to_string(), diff))
-        .collect();
     for case in cases {
         let name = case["name"].as_str().unwrap();
         let rig = Rig::new();
@@ -188,10 +182,7 @@ fn spawns_the_argv_fluent_ffmpeg_spawned() {
         };
         assert_eq!(got[0], got[1], "{name}");
         // `ffmpeg -encoders` is fluent-ffmpeg probing its own capabilities; it changes nothing.
-        let calls = known
-            .get(name)
-            .map_or(&case["calls"], |diff| &diff["calls"]);
-        let expected: Vec<(String, Vec<String>)> = calls
+        let expected: Vec<(String, Vec<String>)> = case["calls"]
             .as_array()
             .unwrap()
             .iter()

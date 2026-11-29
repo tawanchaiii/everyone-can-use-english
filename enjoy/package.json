@@ -24,6 +24,8 @@
     "electron:test:main": "yarn run playwright test e2e/main.spec.ts",
     "electron:test:renderer": "yarn run playwright test e2e/renderer.spec.ts",
     "test:offline-dictionary": "yarn run playwright test e2e/offline-dictionary.spec.ts",
+    "local-ai:start": "node scripts/local-ai.mjs start",
+    "local-ai:status": "node scripts/local-ai.mjs status",
     "test:i18n": "node scripts/check-localization.mjs",
     "ipc:record": "node scripts/ipc-record.mjs",
     "test:post-audio": "node scripts/check-post-audio.mjs",

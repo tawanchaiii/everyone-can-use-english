@@ -9,6 +9,7 @@ import {
 } from "./settings-primitives";
 
 const languageLabels = {
+  th: "ไทย",
   vi: "Tiếng Việt",
   en: "English",
   es: "Español",

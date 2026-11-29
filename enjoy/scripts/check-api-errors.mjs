@@ -60,7 +60,10 @@ try {
     getApiErrorMessage({ code: "ERR_NETWORK", message: "network failure" }, "vi"),
     /Không thể kết nối/
   );
-  assert.match(getApiErrorMessage(responseError(418), "unknown"), /Không thể/);
+  // Unknown locales use the app default (Thai).
+  assert.match(getApiErrorMessage(responseError(418), "unknown"), /ไม่สามารถ/);
+  assert.match(getApiErrorMessage(responseError(418), "th-TH"), /ไม่สามารถ/);
+  assert.match(getApiErrorMessage(responseError(418), "vi-VN"), /Không thể/);
 
   const safeError = createSafeApiError(responseError(401), "vi");
   const balanceError = { response: { status: 403, data: "余额不足" } };

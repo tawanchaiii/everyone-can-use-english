@@ -697,7 +697,7 @@ export const TTS_PROVIDERS: { [key: string]: any } = {
           language: "th-TH",
         },
         {
-          label: "Achara (Male)",
+          label: "Achara (Female)",
           value: "th-TH-AcharaNeural",
           language: "th-TH",
         },

@@ -82,9 +82,9 @@ export const AppSettingsProvider = ({
   const [version, setVersion] = useState<string>("");
   const [user, setUser] = useState<UserType | null>(null);
   const [libraryPath, setLibraryPath] = useState("");
-  const [language, setLanguage] = useState<UiLanguage>("vi");
+  const [language, setLanguage] = useState<UiLanguage>("th");
   const [savedUiLanguage, setSavedUiLanguage] = useState<string>();
-  const [nativeLanguage, setNativeLanguage] = useState<string>("vi-VN");
+  const [nativeLanguage, setNativeLanguage] = useState<string>("th-TH");
   const [learningLanguage, setLearningLanguage] = useState<string>("en-US");
   const [vocabularyConfig, setVocabularyConfig] =
     useState<VocabularyConfigType>(null);
@@ -108,7 +108,7 @@ export const AppSettingsProvider = ({
 
     const _nativeLanguage =
       (await EnjoyApp.userSettings.get(UserSettingKeyEnum.NATIVE_LANGUAGE)) ||
-      "vi-VN";
+      "th-TH";
     setNativeLanguage(_nativeLanguage);
 
     const _learningLanguage =

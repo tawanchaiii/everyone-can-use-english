@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { t } from "i18next";
+import i18next, { t } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { LessonBundle } from "../../../main/learning/storage";
@@ -194,7 +194,7 @@ function validationMessages(value: unknown): string[] {
 function dateLabel(value: unknown): string {
   const date = value instanceof Date ? value : new Date(String(value));
   if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" }).format(date);
+  return new Intl.DateTimeFormat(i18next.resolvedLanguage, { dateStyle: "medium" }).format(date);
 }
 
 function tabPanelId(tab: LessonReaderTab): string {

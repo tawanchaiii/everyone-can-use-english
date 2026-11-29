@@ -1,4 +1,4 @@
-export type ApiErrorLocale = "en" | "vi";
+export type ApiErrorLocale = "en" | "vi" | "th";
 
 type ErrorWithResponse = {
   code?: string;
@@ -26,6 +26,16 @@ const messages: Record<ApiErrorLocale, Record<string, string>> = {
     server: "Enjoy is temporarily unavailable. Please try again later.",
     request: "The request could not be completed. Please try again.",
   },
+  th: {
+    network: "ไม่สามารถเชื่อมต่อกับ Enjoy ได้ ตรวจสอบการเชื่อมต่อของคุณแล้วลองอีกครั้ง",
+    timeout: "การร้องขอใช้เวลานานเกินไป ตรวจสอบการเชื่อมต่อของคุณแล้วลองอีกครั้ง",
+    unauthorized: "เซสชันของคุณหมดอายุ โปรดล็อกอินใหม่",
+    forbidden: "คุณไม่มีสิทธิ์ในการดำเนินการนี้",
+    insufficientBalance: "ยอดเงิน Enjoy ของคุณไม่เพียงพอ ฟีเจอร์นี้ใช้บริการ Enjoy ที่ต้องชำระเงิน เติมยอดเงิน Enjoy ของคุณแล้วลองอีกครั้ง",
+    rateLimited: "มีคำขอมากเกินไป โปรดรอสักครู่แล้วลองอีกครั้ง",
+    server: "Enjoy ยังไม่พร้อมใช้งานชั่วคราว โปรดลองอีกครั้งในภายหลัง",
+    request: "ไม่สามารถดำเนินการตามคำขอได้ โปรดลองอีกครั้ง",
+  },
   vi: {
     network: "Không thể kết nối với Enjoy. Hãy kiểm tra mạng rồi thử lại.",
     timeout: "Yêu cầu mất quá nhiều thời gian. Hãy kiểm tra mạng rồi thử lại.",
@@ -38,10 +48,12 @@ const messages: Record<ApiErrorLocale, Record<string, string>> = {
   },
 };
 
-const normalizeLocale = (locale?: string): ApiErrorLocale =>
-  typeof locale === "string" && locale.toLowerCase().startsWith("en")
-    ? "en"
-    : "vi";
+const normalizeLocale = (locale?: string): ApiErrorLocale => {
+  const value = typeof locale === "string" ? locale.toLowerCase() : "";
+  if (value.startsWith("en")) return "en";
+  if (value.startsWith("vi")) return "vi";
+  return "th";
+};
 
 export const getApiErrorStatus = (error: unknown): number | undefined => {
   const candidate = error as ErrorWithResponse | null;

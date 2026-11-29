@@ -28,7 +28,7 @@ export const lookupCommand = async (
     context,
     meaningOptions,
     learningLanguage = "en-US",
-    nativeLanguage = "vi-VN",
+    nativeLanguage = "th-TH",
   } = params;
 
   const schema = z.object({

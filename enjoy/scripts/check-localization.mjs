@@ -20,8 +20,10 @@ const flatten = (value, prefix = "") => Object.fromEntries(
 const en = flatten(await readLocale("en"));
 const vi = flatten(await readLocale("vi"));
 const es = flatten(await readLocale("es"));
+const th = flatten(await readLocale("th"));
 assert.deepEqual(Object.keys(vi).sort(), Object.keys(en).sort(), "Locale keys differ");
-for (const [key, value] of Object.entries(vi)) {
+assert.deepEqual(Object.keys(th).sort(), Object.keys(en).sort(), "Thai locale keys differ");
+for (const [key, value] of [...Object.entries(vi), ...Object.entries(th)]) {
   assert.equal(typeof value, "string", key);
   assert.ok(value.trim(), `Empty translation: ${key}`);
   assert.doesNotMatch(value, /\p{Script=Han}/u, `Untranslated Chinese: ${key}`);
@@ -73,7 +75,7 @@ try {
   const { resolveUiLanguage } = await bundle("language-resolver", `
     export { resolveUiLanguage } from "./src/constants/ui-language.ts";
   `);
-  for (const [saved, expected] of [[undefined, "vi"], ["vi", "vi"], ["en", "en"], ["es", "es"], ["zh-CN", "vi"], ["unknown", "vi"]]) {
+  for (const [saved, expected] of [[undefined, "th"], ["th", "th"], ["vi", "vi"], ["en", "en"], ["es", "es"], ["zh-CN", "th"], ["unknown", "th"]]) {
     assert.equal(resolveUiLanguage(saved), expected);
   }
   const main = await bundle("main", `
@@ -81,7 +83,9 @@ try {
     export { default as instance } from "i18next";
   `);
   main.initialize();
-  assert.equal(main.instance.language, "vi");
+  assert.equal(main.instance.language, "th");
+  assert.equal(main.instance.t("copy"), "คัดลอก");
+  main.initialize("vi");
   assert.equal(main.instance.t("copy"), "Sao chép");
   assert.equal(main.instance.t("models.audio.fileNotFound", { file: "lesson.mp3" }), "Không tìm thấy tệp lesson.mp3");
   main.initialize("en");
@@ -110,36 +114,39 @@ try {
     );
   }
   assert.notEqual(main.instance.t("copy"), "Sao chép");
-  for (const language of ["zh-CN", "unknown", "vi"]) {
+  for (const language of ["zh-CN", "unknown", "th"]) {
     main.initialize(language);
-    assert.equal(main.instance.language, "vi");
-    assert.equal(main.instance.t("copy"), "Sao chép");
+    assert.equal(main.instance.language, "th");
+    assert.equal(main.instance.t("copy"), "คัดลอก");
   }
   assert.equal(main.instance.hasResourceBundle("zh-CN", "translation"), false);
 
-  globalThis.document = { documentElement: { lang: "vi" } };
+  globalThis.document = { documentElement: { lang: "th" } };
   const renderer = await bundle("renderer", `
     export { default as instance } from "./src/renderer/i18n.ts";
     export { default as dayjs } from "./src/renderer/lib/dayjs.ts";
   `);
-  assert.equal(renderer.instance.language, "vi");
-  assert.equal(renderer.instance.t("sidebar.home"), "Trang chủ");
-  assert.equal(renderer.dayjs.locale(), "vi");
-  for (const language of ["en", "es", "vi"]) {
+  assert.equal(renderer.instance.language, "th");
+  assert.equal(renderer.instance.t("sidebar.home"), "หน้าหลัก");
+  assert.equal(renderer.dayjs.locale(), "th");
+  for (const language of ["en", "es", "vi", "th"]) {
     await renderer.instance.changeLanguage(language);
     assert.equal(document.documentElement.lang, language);
     assert.equal(renderer.dayjs.locale(), language);
   }
-  for (const language of ["zh-CN", "unknown", "vi"]) {
+  for (const language of ["zh-CN", "unknown", "th"]) {
     await renderer.instance.changeLanguage(language);
-    assert.equal(document.documentElement.lang, "vi");
-    assert.equal(renderer.dayjs.locale(), "vi");
-    assert.equal(renderer.instance.t("sidebar.home"), "Trang chủ");
+    assert.equal(document.documentElement.lang, "th");
+    assert.equal(renderer.dayjs.locale(), "th");
+    // Unsupported raw codes fall back to English text (fallbackLng); the app itself always passes a resolved code.
+    assert.equal(renderer.instance.t("sidebar.home"), language === "th" ? "หน้าหลัก" : "Home");
   }
+  assert.match(renderer.dayjs().subtract(2, "day").fromNow(), /วัน/);
+  await renderer.instance.changeLanguage("vi");
   assert.equal(renderer.instance.hasResourceBundle("zh-CN", "translation"), false);
   assert.match(renderer.dayjs().subtract(2, "day").fromNow(), /ngày/);
   assert.equal(renderer.instance.t("totalRecordings", { total: 3 }), "3 bản ghi âm");
-  console.log(`PASS: ${Object.keys(vi).length} Vietnamese keys; interpolation, markup, main/renderer locales, startup saved locale, Spanish Task 2 keys, document language and relative dates.`);
+  console.log(`PASS: ${Object.keys(vi).length} Vietnamese and ${Object.keys(th).length} Thai keys; interpolation, markup, main/renderer locales, startup saved locale, Spanish Task 2 keys, document language and relative dates.`);
 } finally {
   delete globalThis.document;
   await rm(temp, { recursive: true, force: true });

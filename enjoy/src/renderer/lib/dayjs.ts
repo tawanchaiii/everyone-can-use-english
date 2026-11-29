@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 import "dayjs/locale/en";
 import "dayjs/locale/vi";
 import "dayjs/locale/es";
+import "dayjs/locale/th";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
 import localeData from "dayjs/plugin/localeData";

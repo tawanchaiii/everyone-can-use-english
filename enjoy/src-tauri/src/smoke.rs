@@ -32,6 +32,12 @@ pub fn start(app: &AppHandle) {
         let Some(window) = app.get_webview_window("main") else {
             return;
         };
+        // Optional JS expression whose value is reported after each route, for diagnosis.
+        let probe = std::env::var("ENJOY_SMOKE_PROBE").unwrap_or_default();
+        let wait = std::env::var("ENJOY_SMOKE_WAIT_SECS")
+            .ok()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(5u64);
         for route in routes.split(',').map(str::trim).filter(|r| !r.is_empty()) {
             let script = format!(
                 "{HOOKS}; location.hash = {route:?}; setTimeout(() => window.__enjoySmoke('page', {route:?} + ' fonts=' + [...new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family + ' ' + f.weight))].join('|') + ' text=' + document.body.innerText.replace(/\\s+/g, ' ').slice(0, 120)), 5000);"
@@ -39,7 +45,14 @@ pub fn start(app: &AppHandle) {
             if let Err(error) = window.eval(script) {
                 eprintln!("[smoke] eval failed: {error}");
             }
-            std::thread::sleep(Duration::from_secs(7));
+            if !probe.is_empty() {
+                let probe_script = format!(
+                    "setTimeout(async () => {{ try {{ window.__enjoySmoke('probe', JSON.stringify(await (async () => ({probe}))())); }} catch (e) {{ window.__enjoySmoke('probe', 'threw ' + e); }} }}, {});",
+                    wait * 1000
+                );
+                let _ = window.eval(probe_script);
+            }
+            std::thread::sleep(Duration::from_secs(wait.max(5) + 2));
         }
         eprintln!("[smoke] done");
     });

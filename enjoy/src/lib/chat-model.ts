@@ -4,6 +4,7 @@ import { t } from "i18next";
 import { ChatOpenAI } from "@langchain/openai";
 import { AcpChatModel } from "./acp-chat-model";
 import { VertexExpressChatModel } from "./vertex-express-chat-model";
+import { acpProviderOf, isAcpEngine } from "./ai-providers";
 import type { AcpBridge } from "@/types/acp-api";
 
 /**
@@ -49,6 +50,7 @@ const SUPPORTED_PROVIDERS = new Set([
   "lmstudio",
   "codex-acp",
   "claude-acp",
+  "opencode-acp",
   "vertex-express",
 ]);
 
@@ -143,7 +145,7 @@ export const getChatModelRequestPolicy = (
     throw new Error(`Unsupported AI provider: ${provider}`);
   }
   if (
-    provider !== "codex-acp" && provider !== "claude-acp" &&
+    !isAcpEngine(provider) &&
     !trimToUndefined(options.modelName)
   ) {
     throw new Error(t("aiErrors.chatModel.modelNotSelected", { provider }));
@@ -157,7 +159,7 @@ export const getChatModelRequestPolicy = (
   }
   const modelName =
     trimToUndefined(options.modelName) ||
-    (provider === "codex-acp" || provider === "claude-acp"
+    (isAcpEngine(provider)
       ? ""
       : provider === "ollama"
         ? DEFAULT_OLLAMA_MODEL
@@ -180,7 +182,7 @@ export const getChatModelRequestPolicy = (
     protocol:
       provider === "vertex-express"
         ? "vertex-express"
-        : provider === "codex-acp" || provider === "claude-acp"
+        : isAcpEngine(provider)
         ? "acp"
         : provider === "ollama"
           ? "ollama"
@@ -392,7 +394,7 @@ export function createChatModel(
       throw new Error("ACP runtime is unavailable");
     }
     return new AcpChatModel({
-      provider: policy.provider === "codex-acp" ? "codex" : "claude",
+      provider: acpProviderOf(policy.provider) ?? "codex",
       model: trimToUndefined(options.modelName),
       bridge,
     });

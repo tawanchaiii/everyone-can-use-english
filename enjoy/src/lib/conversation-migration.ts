@@ -4,7 +4,7 @@ import {
   resolveSynthesisProviderSelection,
   resolveTranscriptionProviderSelection,
 } from "./provider-selection-migration";
-import { isSupportedProvider } from "./ai-providers";
+import { isAcpEngine, isSupportedProvider } from "./ai-providers";
 
 export type ConversationMigrationSource = {
   engine?: unknown;
@@ -112,7 +112,7 @@ export function migrateConversationGptConfig(
     numberOfChoices: source.numberOfChoices,
   };
   const executable = isSupportedProvider(engine) &&
-    (engine === "codex-acp" || engine === "claude-acp" || Boolean(model));
+    (isAcpEngine(engine) || Boolean(model));
   if (executable) return result;
   const existingBackup = readBindingBackup(source.providerSelectionMigration);
   return {

@@ -1,4 +1,5 @@
 import {
+  isAcpEngine,
   isSupportedProvider,
   PROVIDER_SELECTION_REQUIRED,
 } from "./ai-providers";
@@ -127,7 +128,7 @@ export function resolveTextProviderSelection(
     return { status: "invalid-configuration", reason: "model-required" };
   }
   const defaultModel = clean(value.models.default);
-  if (name !== "codex-acp" && name !== "claude-acp" && !defaultModel) {
+  if (!isAcpEngine(name) && !defaultModel) {
     return { status: "invalid-configuration", reason: "model-required" };
   }
   return { status: "configured", value: value as TextProviderBinding };

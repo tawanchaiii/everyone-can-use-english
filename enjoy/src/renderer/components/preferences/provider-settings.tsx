@@ -24,6 +24,7 @@ import {
   AI_PROVIDER_CATALOG,
   SUPPORTED_LLM_PROVIDER_IDS,
   type AiProviderId,
+  acpProviderOf,
 } from "@/lib/ai-providers";
 
 const providerConfigSchema = z.object({
@@ -51,12 +52,7 @@ export const ProviderSettings = () => {
   const [saving, setSaving] = useState(false);
   const config = providerConfigs[selectedProvider];
   const definition = AI_PROVIDER_CATALOG[selectedProvider];
-  const acpProvider =
-    selectedProvider === "codex-acp"
-      ? "codex"
-      : selectedProvider === "claude-acp"
-        ? "claude"
-        : undefined;
+  const acpProvider = acpProviderOf(selectedProvider);
   const acpStatus = acpProvider
     ? acpStatuses.find((status) => status.provider === acpProvider)
     : undefined;

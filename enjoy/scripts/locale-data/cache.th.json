@@ -5932,8 +5932,8 @@
     "problems": []
   },
   "settings.openaiKeyHint": {
-    "source": "Stored on this machine only. Leave empty when using Codex/Claude over ACP.",
-    "target": "เก็บไว้เฉพาะบนเครื่องนี้ เมื่อใช้ Codex/Claude ผ่าน ACP ให้เว้นว่างไว้",
+    "source": "Stored on this machine only. Leave empty when using Codex, Claude or OpenCode over ACP.",
+    "target": "เก็บไว้เฉพาะบนเครื่องนี้ เมื่อใช้ Codex, Claude หรือ OpenCode แทน ACP ให้ปล่อยว่างไว้",
     "problems": []
   },
   "settings.openaiKeyRequired": {
@@ -6167,9 +6167,11 @@
     "problems": []
   },
   "settings.index.assistantKeywords": {
-    "source": "Codex, Claude, OpenAI, Ollama, model",
-    "target": "โคเด็กซ์ คลอด เอ็อกโปรไฟน์อีไอ โอลลามา model",
-    "problems": []
+    "source": "Codex, Claude, OpenCode, OpenAI, Ollama, model",
+    "target": "Codex, Claude, OpenCode, OpenAI, Ollama, model",
+    "problems": [
+      "no Thai text"
+    ]
   },
   "settings.index.dictsKeywords": {
     "source": "English-Vietnamese, Vietnamese-English, MDX, default",

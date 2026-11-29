@@ -1,0 +1,4 @@
+[toolchain]
+# turso_core 0.8.4 does not compile on 1.100.0 (rust/research/turso.md, section 0).
+channel = "1.99.0"
+components = ["clippy", "rustfmt"]

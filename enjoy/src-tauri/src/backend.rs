@@ -1,0 +1,177 @@
+//! Shared backend state and the library paths of `src/main/settings.ts`.
+
+use crate::profile::{self, LocalProfile};
+use crate::settings::SettingsStore;
+use serde_json::Value;
+use std::fs;
+use std::path::PathBuf;
+
+pub const LIBRARY_PATH_SUFFIX: &str = "EnjoyLibrary";
+pub const DATABASE_NAMES: [&str; 2] = ["enjoy_database.sqlite", "enjoy_database_dev.sqlite"];
+
+pub struct Backend {
+    pub settings: SettingsStore,
+    pub documents_dir: PathBuf,
+}
+
+impl Backend {
+    /// The library folder, repaired the way Electron repairs it on every read.
+    pub fn library_path(&self) -> Result<PathBuf, String> {
+        match self.settings.get("library")? {
+            Some(Value::String(library)) if !library.is_empty() => {
+                let library = PathBuf::from(library);
+                if library
+                    .file_name()
+                    .is_none_or(|name| name != LIBRARY_PATH_SUFFIX)
+                {
+                    self.settings.set(
+                        "library",
+                        Value::String(library.join(LIBRARY_PATH_SUFFIX).display().to_string()),
+                    )?;
+                }
+            }
+            _ => {
+                let default = std::env::var("LIBRARY_PATH").unwrap_or_else(|_| {
+                    self.documents_dir
+                        .join(LIBRARY_PATH_SUFFIX)
+                        .display()
+                        .to_string()
+                });
+                self.settings.set("library", Value::String(default))?;
+            }
+        }
+        let library = match self.settings.get("library")? {
+            Some(Value::String(library)) => PathBuf::from(library),
+            _ => return Err("library path missing from settings".into()),
+        };
+        fs::create_dir_all(&library)
+            .map_err(|error| format!("Failed to create library: {error}"))?;
+        Ok(library)
+    }
+
+    pub fn user_data_path(&self) -> Result<Option<PathBuf>, String> {
+        let user_id = match self.settings.get("user.id")? {
+            None | Some(Value::Null) | Some(Value::Bool(false)) => return Ok(None),
+            Some(Value::String(id)) if id.is_empty() => return Ok(None),
+            Some(Value::Number(id)) if id.as_f64() == Some(0.0) => return Ok(None),
+            Some(Value::String(id)) => id,
+            Some(other) => other.to_string(),
+        };
+        let user_data = self.library_path()?.join(user_id);
+        fs::create_dir_all(&user_data)
+            .map_err(|error| format!("Failed to create profile folder: {error}"))?;
+        Ok(Some(user_data))
+    }
+
+    pub fn sessions(&self) -> Result<Vec<LocalProfile>, String> {
+        Ok(profile::discover_local_profiles(
+            &self.library_path()?,
+            &DATABASE_NAMES,
+        ))
+    }
+
+    fn persist_local_profile_pointer(
+        &self,
+        profile: &LocalProfile,
+        ids_to_backup: &[String],
+    ) -> Result<(), String> {
+        profile::backup_settings_file(self.settings.file()).map_err(|error| error.to_string())?;
+        let library = self.library_path()?;
+        let unique: std::collections::BTreeSet<&String> = ids_to_backup.iter().collect();
+        for id in unique {
+            profile::backup_disconnected_profile(&library, id, &DATABASE_NAMES)
+                .map_err(|error| error.to_string())?;
+        }
+        let value = serde_json::to_value(profile).map_err(|error| error.to_string())?;
+        self.settings.set("user", value)
+    }
+
+    /// `localProfile()`: the stored profile when its folder exists, else the one the
+    /// library resolves to, persisted with backups.
+    pub fn local_profile(&self) -> Result<Option<LocalProfile>, String> {
+        let stored = self.settings.get("user")?.unwrap_or(Value::Null);
+        let current = profile::normalize_local_profile(&stored);
+        let profiles = self.sessions()?;
+        if let Some(current) = current {
+            let known = profiles.iter().any(|profile| profile.id == current.id);
+            if known || (profiles.is_empty() && current.id == profile::DEFAULT_LOCAL_PROFILE_ID) {
+                return Ok(Some(current));
+            }
+        }
+        let Some(resolved) = profile::resolve_profile_for_library(&stored, &profiles) else {
+            return Ok(None);
+        };
+        let ids = if profiles.len() == 1 {
+            vec![resolved.id.clone()]
+        } else {
+            Vec::new()
+        };
+        self.persist_local_profile_pointer(&resolved, &ids)?;
+        Ok(Some(resolved))
+    }
+}
+
+#[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "tests fail loudly on setup errors")]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn backend(dir: &std::path::Path) -> Backend {
+        Backend {
+            settings: SettingsStore::new(&dir.join("userData")),
+            documents_dir: dir.join("Documents"),
+        }
+    }
+
+    #[test]
+    fn library_defaults_to_documents_and_appends_the_suffix() {
+        let dir = tempfile::tempdir().unwrap();
+        let backend = backend(dir.path());
+        assert_eq!(
+            backend.library_path().unwrap(),
+            dir.path().join("Documents/EnjoyLibrary")
+        );
+        backend
+            .settings
+            .set(
+                "library",
+                json!(dir.path().join("Elsewhere").display().to_string()),
+            )
+            .unwrap();
+        assert_eq!(
+            backend.library_path().unwrap(),
+            dir.path().join("Elsewhere/EnjoyLibrary")
+        );
+        assert!(dir.path().join("Elsewhere/EnjoyLibrary").is_dir());
+    }
+
+    #[test]
+    fn local_profile_keeps_a_known_profile_and_resolves_otherwise() {
+        let dir = tempfile::tempdir().unwrap();
+        let backend = backend(dir.path());
+        // No profiles and no stored user: the default profile is persisted.
+        assert_eq!(backend.local_profile().unwrap().unwrap().id, "local");
+        assert_eq!(
+            backend.settings.get("user").unwrap(),
+            Some(json!({"id":"local","name":"Local","nameSource":"default"}))
+        );
+        // A stored profile whose folder has a database stays.
+        let library = backend.library_path().unwrap();
+        fs::create_dir_all(library.join("beta")).unwrap();
+        fs::write(library.join("beta/enjoy_database.sqlite"), b"").unwrap();
+        backend
+            .settings
+            .set("user", json!({"id":"beta","name":"Beta"}))
+            .unwrap();
+        assert_eq!(backend.local_profile().unwrap().unwrap().name, "Beta");
+        // A stored profile with no folder moves to the only discovered one, with a backup.
+        backend.settings.set("user", json!({"id":"gone"})).unwrap();
+        assert_eq!(backend.local_profile().unwrap().unwrap().id, "beta");
+        assert!(library.join("beta/backup").is_dir());
+        assert_eq!(
+            backend.user_data_path().unwrap(),
+            Some(library.join("beta"))
+        );
+    }
+}

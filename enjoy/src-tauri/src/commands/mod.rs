@@ -1,0 +1,6 @@
+//! One module per bridge namespace of `src/preload.ts`. Each `handle` answers the
+//! channels its namespace owns and returns `None` for any other channel.
+
+pub mod app;
+pub mod app_settings;
+pub mod system;

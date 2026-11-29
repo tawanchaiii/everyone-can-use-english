@@ -33,10 +33,10 @@ Decision: The Rust app reads and writes the same files in the same formats and f
 Consequences: No import step. Schema changes keep going through migrations both apps understand until cut-over.
 
 ## ADR-006: Turso for SQLite
-Status: proposed (2026-11-29), pending `research/turso.md`
-Context: User request: "sqlite ก็ขอให้ใช้ https://github.com/tursodatabase/turso นะ". crates.io lists turso 0.8.4 stable. ADR-005 requires opening the existing database files.
-Decision: Use the `turso` crate as the database layer, provided it opens the existing files and supports the SQL the app uses.
-Consequences: If research finds a blocking gap, a new ADR records the workaround or the fallback, and the user decides.
+Status: accepted (2026-11-29)
+Context: User request: "sqlite ก็ขอให้ใช้ https://github.com/tursodatabase/turso นะ". `research/turso.md` measured turso 0.8.4 on copies of the real database: it opens the files, matches sqlite3 type affinity row for row, and supports every SQL feature the app uses. It does not compile on rustc 1.100.0.
+Decision: Use the `turso` crate 0.8.4 as the only database layer. Pin `src-tauri/rust-toolchain.toml` to 1.99.0. Set a 5 s busy timeout on every connection, use one connection per task, and do not enable MVCC. Keep the `SequelizeMeta` table so existing files count as migrated, and write dates, booleans and JSON in the formats the rows already hold.
+Consequences: Unpin the toolchain once a turso release builds on current stable. See ADR-012 for the file-format change.
 
 ## ADR-007: Same behavior first, then bug fixes in their own commits
 Status: accepted (2026-11-29)
@@ -66,3 +66,9 @@ Status: accepted (2026-11-29)
 Context: rust-anything records CLIs, HTTP servers and pure functions. This app is a desktop app whose backend is an IPC surface, and most handlers do I/O.
 Decision: Two kinds of proof. Pure-function units (parsers, scoring, policies) go through rust-anything `bridge`, `record`, `diff` and `gate`. IPC domains are proved by replay: the Electron app records `(channel, args, result)` pairs against a copy of a real library, and a Rust test runs the same calls against the Rust commands on another copy, comparing results after normalizing ids and timestamps. A domain also gets one check in the running Tauri app.
 Consequences: Wave 1 builds the IPC recorder and replay harness before porting data handlers.
+
+## ADR-012: One app per profile at a time, backup before the first Rust open
+Status: accepted (2026-11-29)
+Context: `research/turso.md` section 1: opening a database read-write with turso converts it from rollback journal to WAL, one way. sqlite3 (and so the Electron app) still opens the converted file, but turso's COMPAT.md does not support another process writing the same file at the same time.
+Decision: The Tauri app takes a `VACUUM INTO` backup of each database before it first opens it read-write, next to the existing migration backups. The Electron and Tauri apps must not have the same profile open at once; the Tauri app refuses to connect while the Electron app holds the database.
+Consequences: Users switching between the two apps during the port close one before opening the other. Backups of a profile include the `-wal` and `-shm` files.

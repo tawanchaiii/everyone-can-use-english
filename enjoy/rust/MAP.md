@@ -9,8 +9,8 @@ Intent and preflight: `analysis/enjoy/INTENT.md`, `analysis/enjoy/PREFLIGHT.md` 
 
 | Topic | File | State |
 |---|---|---|
-| Turso against the existing databases | research/turso.md | pending |
-| Tauri replacements for Electron APIs | research/tauri-electron-apis.md | pending |
+| Turso against the existing databases | research/turso.md | done: usable with workarounds (ADR-006, ADR-012) |
+| Tauri replacements for Electron APIs | research/tauri-electron-apis.md | done: risks are media seeking over `enjoy://`, network policy, recording format |
 | Word alignment without echogarden | research/alignment.md | done: port echogarden DTW with eSpeak-ng FFI |
 | ACP agents from Rust | research/acp.md | done: agent-client-protocol 5.6.1 client; only opencode speaks ACP natively here |
 
@@ -28,7 +28,7 @@ Surface: 42 bridge namespaces, about 200 IPC channels (`src/preload.ts`). States
 
 | Unit | Covers (bridge namespaces) | State |
 |---|---|---|
-| W1.1 app-and-settings | app, appSettings, system, path (settings.json compatibility, app paths) | open |
+| W1.1 app-and-settings | app, appSettings, system, path (settings.json compatibility, app paths) | partial (2026-11-29): settings.json store, local profile, app-settings get-*, proxy get/set, platform info, quit/relaunch/reload/devtools. Left: set-library and set-user (with W2.1), disk usage, updater, reset, path |
 | W1.2 window-shell-dialog | window, shell, dialog | open |
 | W1.3 library-protocol | `enjoy://` with Range, learning asset protocol | open |
 | W1.4 ipc-replay | Electron IPC recorder and Rust replay harness (ADR-011) | open |

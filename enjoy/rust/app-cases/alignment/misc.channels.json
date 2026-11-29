@@ -1,0 +1,29 @@
+{
+ "transcode": {
+  "jfk.wav": {
+   "sha256": "d7d4e74b8a333ed02186008bc109a1b1a19d16da668bd56e785d80d69a16a72f",
+   "bytes": 352044,
+   "header": "52494646245f050057415645666d74201000000001000100803e0000007d00000200100064617461005f0500"
+  },
+  "speech.mp3": {
+   "sha256": "f815214d7b06a13d5624a78ec0f1001836d20eaf22d9620e650e9af79f11a760",
+   "bytes": 27692,
+   "header": "52494646246c000057415645666d74201000000001000100803e0000007d00000200100064617461006c0000"
+  }
+ },
+ "checkAlign": {
+  "success": true,
+  "log": ""
+ },
+ "recognize": {
+  "options": {
+   "engine": "whisper.cpp",
+   "whisperCpp": {
+    "model": "tiny.en",
+    "executablePath": "/nonexistent/lib/whisper/main"
+   }
+  },
+  "error": "spawn /nonexistent/lib/whisper/main ENOENT"
+ },
+ "packagesDir": "~/Library/Application Support/echogarden/packages"
+}

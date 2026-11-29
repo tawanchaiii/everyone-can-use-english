@@ -2,6 +2,8 @@
 // Usage: node scripts/alignment-record.mjs             record every case in rust/app-cases/alignment/cases.json
 //        node scripts/alignment-record.mjs --prepare   first cut the speech clips and synthesize the clean ones
 //        node scripts/alignment-record.mjs --dump DIR  also write echogarden's 16 kHz eSpeak reference WAVs to DIR
+//        node scripts/alignment-record.mjs --channels  record the renderer echogarden-* channels instead (W5.1), into
+//                                                      <name>.channels.json per clip and misc.channels.json
 // Output: rust/app-cases/alignment/<name>.recorded.json with the word timeline `align` returns and the eSpeak
 // reference timeline it aligned against (the reference explains a Rust difference before the DTW does).
 // --prepare reads the local library (videos, a copy of enjoy_database_dev.sqlite) and the Kokoro server; it never writes
@@ -12,9 +14,15 @@ import { execFileSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { align } from "echogarden/dist/api/Alignment.js";
+import { createHash } from "node:crypto";
+import { align, alignSegments } from "echogarden/dist/api/Alignment.js";
+import { recognize } from "echogarden/dist/api/Recognition.js";
+import { setGlobalOption } from "echogarden/dist/api/GlobalOptions.js";
+import { ensureAndGetPackagesDir } from "echogarden/dist/utilities/PackageManager.js";
+import { wordTimelineToSegmentSentenceTimeline } from "echogarden/dist/utilities/Timeline.js";
 import { createAlignmentReferenceUsingEspeak } from "echogarden/dist/alignment/SpeechAlignment.js";
-import { encodeRawAudioToWave } from "echogarden/dist/audio/AudioUtilities.js";
+import { encodeRawAudioToWave, ensureRawAudio } from "echogarden/dist/audio/AudioUtilities.js";
+import { createRequire } from "node:module";
 
 const root = path.resolve(import.meta.dirname, "..");
 const casesDir = path.join(root, "rust/app-cases/alignment");
@@ -102,8 +110,114 @@ function timeline(entries) {
   }));
 }
 
+
+// ---- The renderer channels (src/main/echogarden.ts): the same calls its handlers make. ----
+// The wrapper points echogarden at the ffmpeg-static binary; so do we, so decoded bytes match.
+const require = createRequire(import.meta.url);
+setGlobalOption("ffmpegPath", require("ffmpeg-static"));
+
+// Like `timeline`, keeping both offset kinds; undefined fields are dropped like JSON does.
+function fullTimeline(entries) {
+  return entries.map(({ timeline: children, startTime, endTime, ...rest }) => ({
+    ...rest,
+    startTime: Math.round(startTime * 1e6) / 1e6,
+    endTime: Math.round(endTime * 1e6) / 1e6,
+    ...(children ? { timeline: fullTimeline(children) } : {}),
+  }));
+}
+
+// The handler of `echogarden-word-to-sentence-timeline`: sentences, segments flattened.
+async function wordToSentenceTimeline(wordTimeline, transcript, language) {
+  const { segmentTimeline } = await wordTimelineToSegmentSentenceTimeline(wordTimeline, transcript, language.split("-")[0]);
+  const flat = [];
+  for (const entry of segmentTimeline) {
+    if (entry.type === "sentence") flat.push(entry);
+    else flat.push(...entry.timeline);
+  }
+  return flat;
+}
+
+// Two ASR-like segments per clip: the transcript halved, cut in the pause nearest the middle word.
+async function segmentsOf(item) {
+  const recorded = JSON.parse(await readFile(path.join(casesDir, `${item.name}.recorded.json`), "utf8"));
+  const words = recorded.wordTimeline;
+  const parts = item.transcript.split(/\s+/);
+  const half = Math.floor(parts.length / 2);
+  const mid = Math.floor(words.length / 2);
+  const cut = Math.round(((words[mid - 1].endTime + words[mid].startTime) / 2) * 1000) / 1000;
+  const bytes = await readFile(path.join(casesDir, item.wav));
+  const end = Math.round(((bytes.length - 44) / 2 / 16000) * 1000) / 1000;
+  return [
+    { type: "segment", text: parts.slice(0, half).join(" "), startTime: 0, endTime: cut },
+    { type: "segment", text: parts.slice(half).join(" "), startTime: cut, endTime: end },
+  ];
+}
+
+// eSpeak carries state from one utterance into the next (see `record`), so each echogarden call runs in a fresh
+// process, like the first one after launch; the Rust port keeps no such state. `kind` is "align" or "segment<i>".
+async function recordChannels(name, kind) {
+  const item = JSON.parse(await readFile(casesFile, "utf8")).find((c) => c.name === name);
+  const file = path.join(casesDir, item.wav);
+  const options = { engine: "dtw", language: item.language };
+  if (kind === "align") {
+    // Renderer `align` (use-transcribe.tsx): WAV bytes, crop left at its default (true).
+    const aligned = await align(new Uint8Array(await readFile(file)), item.transcript, options);
+    return { timeline: fullTimeline(aligned.timeline), wordTimeline: fullTimeline(aligned.wordTimeline), language: aligned.language };
+  }
+  // Renderer `alignSegments`: a path (enjoyUrlToPath) decoded at 16 kHz, then per-segment `align` and offset.
+  const segment = (await segmentsOf(item))[Number(kind.slice("segment".length))];
+  return { words: fullTimeline(await alignSegments(await ensureRawAudio(file, 16000), [segment], options)) };
+}
+
+// What the handlers return for non-clip input: transcode bytes, check-align, the whisper error, the packages dir.
+async function recordMisc() {
+  const samples = path.join(root, "samples");
+  const transcode = {};
+  for (const name of ["jfk.wav", "speech.mp3"]) {
+    const wave = Buffer.from(encodeRawAudioToWave(await ensureRawAudio(path.join(samples, name), 16000)));
+    transcode[name] = { sha256: createHash("sha256").update(wave).digest("hex"), bytes: wave.length, header: wave.subarray(0, 44).toString("hex") };
+  }
+  const jfk = path.join(samples, "jfk.wav");
+  const transcript = "And so my fellow Americans ask not what your country can do for you ask what you can do for your country.";
+  const checkAlign = await align(jfk, transcript, { language: "en" }).then(() => ({ success: true, log: "" }), (e) => ({ success: false, log: e.message }));
+  // src/main/echogarden.ts: whisper.cpp runs the executable the app shipped; without it the call rejects.
+  const missing = "/nonexistent/lib/whisper/main";
+  const whisperCpp = { engine: "whisper.cpp", whisperCpp: { model: "tiny.en", executablePath: missing } };
+  const rejection = await new Promise((resolve) => {
+    const handler = (reason) => { process.removeListener("unhandledRejection", handler); resolve(String(reason instanceof Error ? reason.message : reason)); };
+    process.on("unhandledRejection", handler);
+    recognize(jfk, whisperCpp).then(() => resolve("recognized"), (e) => resolve(String(e instanceof Error ? e.message : e)));
+  });
+  return { transcode, checkAlign, recognize: { options: whisperCpp, error: rejection }, packagesDir: (await ensureAndGetPackagesDir()).replace(os.homedir(), "~") };
+}
+
+async function recordAllChannels() {
+  const cases = JSON.parse(await readFile(casesFile, "utf8"));
+  const run = (...args) => JSON.parse(execFileSync(process.execPath, [import.meta.filename, "--part", ...args], { stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 }).toString());
+  for (const item of cases) {
+    const segments = await segmentsOf(item);
+    const aligned = run(item.name, "channels:align");
+    const wordTimeline = segments.flatMap((_, i) => run(item.name, `channels:segment${i}`).words);
+    const sentences = await wordToSentenceTimeline(wordTimeline, item.transcript, item.language);
+    const channels = {
+      name: item.name,
+      options: { engine: "dtw", language: item.language },
+      align: aligned,
+      alignSegments: { segments, wordTimeline },
+      wordToSentenceTimeline: { language: item.language, sentences: fullTimeline(sentences) },
+    };
+    await writeFile(path.join(casesDir, `${item.name}.channels.json`), `${JSON.stringify(channels, null, 1)}\n`);
+    console.log(`${item.name}: align ${aligned.wordTimeline.length} words, ${wordTimeline.length} segment words, ${channels.wordToSentenceTimeline.sentences.length} sentences`);
+  }
+  const misc = run("-", "misc");
+  await writeFile(path.join(casesDir, "misc.channels.json"), `${JSON.stringify(misc, null, 1)}\n`);
+  console.log(`misc: checkAlign ${JSON.stringify(misc.checkAlign)}, recognize error ${JSON.stringify(misc.recognize.error)}`);
+}
+
 // Runs one part in this (fresh) process and prints it as JSON.
 async function recordPart(name, part, dumpDir) {
+  if (part.startsWith("channels:")) return recordChannels(name, part.slice("channels:".length));
+  if (part === "misc") return recordMisc();
   const item = JSON.parse(await readFile(casesFile, "utf8")).find((c) => c.name === name);
   if (part === "align") {
     // Enjoy hands echogarden the WAV bytes (encodePcmWindow), which it decodes with ffmpeg.
@@ -152,6 +266,9 @@ if (part >= 0) {
   console.log = log;
   console.log(JSON.stringify(result));
 } else {
-  if (args.includes("--prepare") || !existsSync(casesFile)) await prepare();
-  await record(dumpDir);
+  if (args.includes("--channels")) await recordAllChannels();
+  else {
+    if (args.includes("--prepare") || !existsSync(casesFile)) await prepare();
+    await record(dumpDir);
+  }
 }

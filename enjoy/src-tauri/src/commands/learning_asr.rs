@@ -28,8 +28,8 @@ const START: &str = "learning-asr-start";
 const CANCEL: &str = "learning-asr-cancel";
 const PROGRESS: &str = "learning-asr-progress";
 const CACHE_URL_PREFIX: &str = "enjoy://library/cache/";
-const LOCAL_ASR_DEFAULT_URL: &str = "http://127.0.0.1:15001/v1";
-const LOCAL_ASR_DEFAULT_MODEL: &str = "nemotron-asr";
+pub(crate) const LOCAL_ASR_DEFAULT_URL: &str = "http://127.0.0.1:15001/v1";
+pub(crate) const LOCAL_ASR_DEFAULT_MODEL: &str = "nemotron-asr";
 
 /// Running jobs, `jobs` in ipc.ts: one at a time, cancellable by id.
 static JOBS: LazyLock<Mutex<HashMap<String, Arc<Notify>>>> =

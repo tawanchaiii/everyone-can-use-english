@@ -1,0 +1,235 @@
+{
+ "name": "numbers",
+ "wav": "../alignment/kokoro-numbers.wav",
+ "reference": "In 1995, the company earned $5 million. Dr. Smith read the report, and she didn't like it.",
+ "language": "en-US",
+ "durationSeconds": 7.5760625,
+ "recognized": "In nineteen ninety five the company earned five million dollars. Doctor Smith read the report and she didn't like it",
+ "model": "nemotron-asr",
+ "requests": [
+  "/v1/audio/transcriptions"
+ ],
+ "result": {
+  "scores": {
+   "pronunciationScore": 87,
+   "accuracyScore": 82,
+   "completenessScore": 100,
+   "fluencyScore": 85,
+   "prosodyScore": null
+  },
+  "detail": {
+   "provider": "local",
+   "model": "nemotron-asr",
+   "display": "In nineteen ninety five the company earned five million dollars. Doctor Smith read the report and she didn't like it",
+   "pronunciationAssessment": {
+    "pronunciationScore": 87,
+    "accuracyScore": 82,
+    "completenessScore": 100,
+    "fluencyScore": 85,
+    "prosodyScore": null
+   },
+   "words": [
+    {
+     "word": "In",
+     "offset": 1399375,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "nineteen",
+     "offset": 3091875,
+     "duration": 5008125,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Insertion"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "ninety",
+     "offset": 8100000,
+     "duration": 2100000,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Insertion"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "1995",
+     "offset": 10300000,
+     "duration": 3891250,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Mispronunciation"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "the",
+     "offset": 14301250,
+     "duration": 132500,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "company",
+     "offset": 17569375,
+     "duration": 3330625,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "earned",
+     "offset": 21400625,
+     "duration": 2699375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "5",
+     "offset": 24200000,
+     "duration": 4273750,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Mispronunciation"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "million",
+     "offset": 28623750,
+     "duration": 3876250,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "dollars",
+     "offset": 32800000,
+     "duration": 4500000,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Insertion"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "Dr",
+     "offset": 43800000,
+     "duration": 3300000,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Mispronunciation"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "Smith",
+     "offset": 47200625,
+     "duration": 4166250,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "read",
+     "offset": 51526250,
+     "duration": 2360000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "the",
+     "offset": 54000000,
+     "duration": 698125,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "report",
+     "offset": 54800000,
+     "duration": 4875000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "and",
+     "offset": 61849375,
+     "duration": 1050625,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "she",
+     "offset": 63000000,
+     "duration": 800000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "didn't",
+     "offset": 63801250,
+     "duration": 1598750,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "like",
+     "offset": 65400000,
+     "duration": 3398125,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "it",
+     "offset": 68801250,
+     "duration": 2096875,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    }
+   ]
+  }
+ }
+}

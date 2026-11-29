@@ -14,6 +14,7 @@ mod mdict;
 pub mod media;
 mod network_policy;
 mod profile;
+mod pronunciation;
 mod protocol;
 mod providers;
 #[cfg(test)]

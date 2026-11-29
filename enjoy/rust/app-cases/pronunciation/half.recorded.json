@@ -1,0 +1,565 @@
+{
+ "name": "half",
+ "wav": "../alignment/video-horse.wav",
+ "reference": "Most importantly, they fix their safety and alignment issues because as you can see, this horse doesn't include a giant schedule, which is great because last time I did this prompt on Gemini I had to spend weeks in recovery with my AI therapist. You're safe now the horse can't hurt you",
+ "language": "en-US",
+ "durationSeconds": 13.0810625,
+ "recognized": "this horse doesn't include a giant schedule, which is great because last time I did this prompt on Gemini I had to spend weeks in recovery with my AI therapist. You're safe now the horse can't hurt you um",
+ "model": "nemotron-asr",
+ "requests": [
+  "/v1/audio/transcriptions"
+ ],
+ "result": {
+  "scores": {
+   "pronunciationScore": 79,
+   "accuracyScore": 73,
+   "completenessScore": 73,
+   "fluencyScore": 97,
+   "prosodyScore": null
+  },
+  "detail": {
+   "provider": "local",
+   "model": "nemotron-asr",
+   "display": "this horse doesn't include a giant schedule, which is great because last time I did this prompt on Gemini I had to spend weeks in recovery with my AI therapist. You're safe now the horse can't hurt you um",
+   "pronunciationAssessment": {
+    "pronunciationScore": 79,
+    "accuracyScore": 73,
+    "completenessScore": 73,
+    "fluencyScore": 97,
+    "prosodyScore": null
+   },
+   "words": [
+    {
+     "word": "Most",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "importantly",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "they",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "fix",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "their",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "safety",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "and",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "alignment",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "issues",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "because",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "as",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "you",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "can",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "see",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Omission"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "this",
+     "offset": 0,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "horse",
+     "offset": 0,
+     "duration": 3300000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "doesn't",
+     "offset": 4300000,
+     "duration": 8990000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "include",
+     "offset": 13446875,
+     "duration": 4953125,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "a",
+     "offset": 18400000,
+     "duration": 1100000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "giant",
+     "offset": 19500000,
+     "duration": 4200000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "schedule",
+     "offset": 23800000,
+     "duration": 4900000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "which",
+     "offset": 30500000,
+     "duration": 3700000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "is",
+     "offset": 34200000,
+     "duration": 388750,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "great",
+     "offset": 34807500,
+     "duration": 2192500,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "because",
+     "offset": 38405625,
+     "duration": 4994375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "last",
+     "offset": 43401250,
+     "duration": 3498750,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "time",
+     "offset": 47401250,
+     "duration": 1698750,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "I",
+     "offset": 49752500,
+     "duration": 747500,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "did",
+     "offset": 50500000,
+     "duration": 2900000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "this",
+     "offset": 54500625,
+     "duration": 2399375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "prompt",
+     "offset": 57100625,
+     "duration": 7049375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "on",
+     "offset": 64412500,
+     "duration": 2587500,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "Gemini",
+     "offset": 68035000,
+     "duration": 3365000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "I",
+     "offset": 71806250,
+     "duration": 693750,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "had",
+     "offset": 72700000,
+     "duration": 9500000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "to",
+     "offset": 82200000,
+     "duration": 0,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "spend",
+     "offset": 82300000,
+     "duration": 4446875,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "weeks",
+     "offset": 87433750,
+     "duration": 3470625,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "in",
+     "offset": 91361250,
+     "duration": 1123750,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "recovery",
+     "offset": 92510625,
+     "duration": 7286250,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "with",
+     "offset": 99906875,
+     "duration": 1392500,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "my",
+     "offset": 101303125,
+     "duration": 1196875,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "AI",
+     "offset": 102500000,
+     "duration": 2955000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "therapist",
+     "offset": 106041875,
+     "duration": 4958125,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "You're",
+     "offset": 111800000,
+     "duration": 900000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "safe",
+     "offset": 112800000,
+     "duration": 3749375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "now",
+     "offset": 116622500,
+     "duration": 2677500,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "the",
+     "offset": 119410625,
+     "duration": 1589375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "horse",
+     "offset": 121201250,
+     "duration": 3598750,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "can't",
+     "offset": 125000000,
+     "duration": 2800000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "hurt",
+     "offset": 128000000,
+     "duration": 997500,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "you",
+     "offset": 129000000,
+     "duration": 900000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "um",
+     "offset": 129900000,
+     "duration": 1000000,
+     "pronunciationAssessment": {
+      "accuracyScore": 0,
+      "errorType": "Insertion"
+     },
+     "phonemes": []
+    }
+   ]
+  }
+ }
+}

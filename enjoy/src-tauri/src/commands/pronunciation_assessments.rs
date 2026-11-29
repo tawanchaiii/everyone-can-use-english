@@ -1,15 +1,23 @@
 //! `pronunciationAssessments` namespace (`src/main/db/handlers/pronunciation-assessments-handler.ts`,
 //! `src/main/db/models/pronunciation-assessment.ts`).
 //!
-//! `assess` answers `not_ported` once it needs a score: the Azure path is dropped (ADR-004)
-//! and the local word-level assessment needs echogarden alignment (W5.2).
+//! `assess` always takes the local path: the Azure path is dropped (ADR-004), so Azure Speech
+//! is "not configured". It transcribes with the local ASR server, aligns the recognized text
+//! (`commands::echogarden`) and scores words (`pronunciation`, W5.2).
 
+use super::echogarden;
+use super::learning_asr;
 use super::recordings;
 use super::sequelize::{self, changed, col, find_by_pk, now_iso, stamped};
+use super::user_settings;
+use crate::asr::Provider;
 use crate::backend::Backend;
 use crate::db::query::Find;
 use crate::db::rows::{self, Kind, Model, Row};
+use crate::i18n::t;
 use crate::ipc::{IpcResult, not_ported};
+use crate::media::paths::MediaPaths;
+use crate::pronunciation::local;
 use serde_json::{Map, Value};
 use turso::Connection;
 
@@ -53,7 +61,7 @@ async fn run(backend: &Backend, channel: &str, args: &[Value]) -> IpcResult {
         "pronunciation-assessments-find-all" => find_all(backend, &conn, arg(0)).await,
         "pronunciation-assessments-find-one" => find_one(backend, &conn, arg(0)).await,
         "pronunciation-assessments-create" => create(backend, &conn, arg(0)).await,
-        "pronunciation-assessments-assess" => assess(&conn, arg(0)).await,
+        "pronunciation-assessments-assess" => assess(backend, &conn, arg(0)).await,
         "pronunciation-assessments-update" => update(backend, &conn, arg(0), arg(1)).await,
         "pronunciation-assessments-destroy" => destroy(backend, &conn, arg(0)).await,
         _ => Err(not_ported(channel)),
@@ -188,7 +196,7 @@ async fn create(backend: &Backend, conn: &Connection, data: &Value) -> IpcResult
     Ok(Value::Object(json))
 }
 
-async fn assess(conn: &Connection, params: &Value) -> IpcResult {
+async fn assess(backend: &Backend, conn: &Connection, params: &Value) -> IpcResult {
     let recording_id = params
         .get("recordingId")
         .and_then(Value::as_str)
@@ -196,7 +204,7 @@ async fn assess(conn: &Connection, params: &Value) -> IpcResult {
     if recording_id.is_empty() {
         return Err("Recording is required for assessment.".into());
     }
-    recordings::find_row(conn, &Value::from(recording_id))
+    let recording = recordings::find_row(conn, &Value::from(recording_id))
         .await?
         .ok_or("Recording not found.")?;
     let wanted = serde_json::json!({"targetId": recording_id, "targetType": "Recording"});
@@ -206,10 +214,102 @@ async fn assess(conn: &Connection, params: &Value) -> IpcResult {
         .await?;
     match existed {
         Some(row) => Ok(Value::Object(to_json(MODEL.to_json(&row)))),
-        None => Err(not_ported(
-            "pronunciation-assessments-assess:scoring needs echogarden word alignment (W5.2); Azure is dropped (ADR-004)",
-        )),
+        None => assess_locally(backend, conn, recording, params).await,
     }
+}
+
+/// The non-Azure branch of the handler: transcode, transcribe, align, score, store.
+async fn assess_locally(
+    backend: &Backend,
+    conn: &Connection,
+    recording: Map<String, Value>,
+    params: &Value,
+) -> IpcResult {
+    fn text(value: Option<&Value>) -> Option<&str> {
+        value.and_then(Value::as_str).map(str::trim)
+    }
+    let language = text(params.get("language"))
+        .filter(|language| !language.is_empty())
+        .unwrap_or("en-US")
+        .to_string();
+    let reference = text(params.get("reference"))
+        .filter(|reference| !reference.is_empty())
+        .or_else(|| text(recording.get("referenceText")))
+        .unwrap_or_default()
+        .to_string();
+    let duration_ms = recording
+        .get("duration")
+        .and_then(Value::as_f64)
+        .unwrap_or_default();
+    let src = recordings::to_json(backend, recording.clone())?
+        .get("src")
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .ok_or("Cannot read properties of undefined (reading 'replace')")?;
+
+    let paths = MediaPaths::from_backend(backend)?;
+    let wav = {
+        let paths = paths.clone();
+        tauri::async_runtime::spawn_blocking(move || {
+            echogarden::transcode_to_cache(&paths, &src, None)
+        })
+        .await
+        .map_err(|error| error.to_string())??
+    };
+    let wav_path = paths.enjoy_url_to_path(&wav)?;
+    if reference.is_empty() {
+        return Err(t("pronunciationAssessments.localReferenceRequired", &[]));
+    }
+
+    let connected = backend.connected().await?;
+    let saved = user_settings::get(&connected, "local_asr_server").await?;
+    let field = |name: &str, default: &str| {
+        saved
+            .get(name)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .unwrap_or(default)
+            .to_string()
+    };
+    let provider = Provider::local_server(
+        &field("baseUrl", learning_asr::LOCAL_ASR_DEFAULT_URL),
+        &field("model", learning_asr::LOCAL_ASR_DEFAULT_MODEL),
+    )
+    .map_err(|error| local::asr_message(error.code, &error.message))?;
+    let audio = std::fs::read(&wav_path).map_err(|error| error.to_string())?;
+    let aligned_language = language.clone();
+    let local = local::assess_locally(
+        &provider,
+        audio,
+        &reference,
+        &language,
+        duration_ms / 1000.0,
+        move |transcript| echogarden::timed_words(&wav_path, &transcript, &aligned_language),
+    )
+    .await?;
+
+    let mut detail = local.detail;
+    detail["duration"] = duration_ms.into();
+    let mut data = Map::new();
+    data.insert(
+        "targetId".into(),
+        recording.get("id").cloned().unwrap_or(Value::Null),
+    );
+    data.insert("targetType".into(), "Recording".into());
+    data.insert("referenceText".into(), reference.into());
+    for score in [
+        "pronunciationScore",
+        "accuracyScore",
+        "completenessScore",
+        "fluencyScore",
+        "prosodyScore",
+    ] {
+        data.insert(score.into(), local.scores[score].clone());
+    }
+    data.insert("result".into(), detail);
+    data.insert("language".into(), language.into());
+    create(backend, conn, &Value::Object(data)).await
 }
 
 async fn update(backend: &Backend, conn: &Connection, id: &Value, data: &Value) -> IpcResult {
@@ -251,3 +351,7 @@ async fn destroy(backend: &Backend, conn: &Connection, id: &Value) -> IpcResult 
     );
     Ok(Value::Null)
 }
+
+#[cfg(test)]
+#[path = "pronunciation_assessments_tests.rs"]
+mod tests;

@@ -1,11 +1,3 @@
 # Electron IPC channels the Rust backend does not answer yet. Regenerate with
 # UPDATE_UNPORTED=1 cargo test every_routed_channel_stays_routed
-echogarden-align
-echogarden-align-segments
-echogarden-check
-echogarden-check-align
-echogarden-get-packages-dir
-echogarden-recognize
-echogarden-transcode
-echogarden-word-to-sentence-timeline
 print-as-pdf

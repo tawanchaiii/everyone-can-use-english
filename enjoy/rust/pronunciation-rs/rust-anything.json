@@ -1,0 +1,92 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "src/main/pronunciation/",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "pronunciation-rs",
+  "exports": [
+    {
+      "name": "tokenize",
+      "file": "src/main/pronunciation/local-assessment.ts",
+      "line": 26,
+      "params": [
+        {
+          "name": "text",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "{ word: string; key: string; pauseAllowed: boolean }[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "alignTokens",
+      "file": "src/main/pronunciation/local-assessment.ts",
+      "line": 39,
+      "params": [
+        {
+          "name": "ref",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "hyp",
+          "ts_type": "string[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "(| { type: \"match\" | \"sub\"; ref: number; hyp: number }\n  | { type: \"del\"; ref: number }\n  | { type: \"ins\"; hyp: number })[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "scoreLocalAssessment",
+      "file": "src/main/pronunciation/local-assessment.ts",
+      "line": 76,
+      "params": [
+        {
+          "name": "reference",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "recognized",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "timeline",
+          "ts_type": "{ text: string; startTime: number; endTime: number }[]",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "assessLocally",
+      "file": "src/main/pronunciation/local-assessment.ts",
+      "line": 133,
+      "reason": "takes or returns a function"
+    }
+  ],
+  "end_state": "scaffold"
+}

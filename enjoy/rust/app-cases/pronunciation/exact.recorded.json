@@ -1,0 +1,175 @@
+{
+ "name": "exact",
+ "wav": "../alignment/kokoro-morning.wav",
+ "reference": "Good morning. Let us practice speaking English together. Reading aloud every day builds confidence.",
+ "language": "en-US",
+ "durationSeconds": 6.2510625,
+ "recognized": "Good morning. Let us practice speaking English together. Reading aloud every day builds confidence.",
+ "model": "nemotron-asr",
+ "requests": [
+  "/v1/audio/transcriptions"
+ ],
+ "result": {
+  "scores": {
+   "pronunciationScore": 100,
+   "accuracyScore": 100,
+   "completenessScore": 100,
+   "fluencyScore": 100,
+   "prosodyScore": null
+  },
+  "detail": {
+   "provider": "local",
+   "model": "nemotron-asr",
+   "display": "Good morning. Let us practice speaking English together. Reading aloud every day builds confidence.",
+   "pronunciationAssessment": {
+    "pronunciationScore": 100,
+    "accuracyScore": 100,
+    "completenessScore": 100,
+    "fluencyScore": 100,
+    "prosodyScore": null
+   },
+   "words": [
+    {
+     "word": "Good",
+     "offset": 3023125,
+     "duration": 1475625,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "morning",
+     "offset": 4500625,
+     "duration": 4099375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "Let",
+     "offset": 9900625,
+     "duration": 1399375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "us",
+     "offset": 11300000,
+     "duration": 1100000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "practice",
+     "offset": 13054375,
+     "duration": 3545625,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "speaking",
+     "offset": 16700625,
+     "duration": 2899375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "English",
+     "offset": 19800000,
+     "duration": 3685625,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "together",
+     "offset": 23757500,
+     "duration": 3538750,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "Reading",
+     "offset": 33000000,
+     "duration": 2300000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "aloud",
+     "offset": 36100000,
+     "duration": 2900000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "every",
+     "offset": 39000000,
+     "duration": 3300000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "day",
+     "offset": 42300000,
+     "duration": 2300000,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "builds",
+     "offset": 44600000,
+     "duration": 3299375,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    },
+    {
+     "word": "confidence",
+     "offset": 48532500,
+     "duration": 6467500,
+     "pronunciationAssessment": {
+      "accuracyScore": 100,
+      "errorType": "None"
+     },
+     "phonemes": []
+    }
+   ]
+  }
+ }
+}

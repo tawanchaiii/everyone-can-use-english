@@ -1,3 +1,6 @@
+import { UserSettingKeyEnum } from "../types/enums";
+import type { AcpProvider } from "../types/acp-api";
+
 export const SUPPORTED_LLM_PROVIDER_IDS = [
   "openai",
   "azure-openai",
@@ -9,7 +12,25 @@ export const SUPPORTED_LLM_PROVIDER_IDS = [
   "lmstudio",
   "codex-acp",
   "claude-acp",
+  "opencode-acp",
 ] as const;
+
+// Single source of truth for ACP engines: engine id -> agent provider id -> settings key.
+export const ACP_ENGINES = {
+  "codex-acp": { provider: "codex", settingKey: UserSettingKeyEnum.CODEX_ACP },
+  "claude-acp": { provider: "claude", settingKey: UserSettingKeyEnum.CLAUDE_ACP },
+  "opencode-acp": { provider: "opencode", settingKey: UserSettingKeyEnum.OPENCODE_ACP },
+} as const satisfies Record<string, { provider: AcpProvider; settingKey: UserSettingKeyEnum }>;
+
+export type AcpEngineId = keyof typeof ACP_ENGINES;
+
+export function isAcpEngine(name: unknown): name is AcpEngineId {
+  return typeof name === "string" && Object.hasOwn(ACP_ENGINES, name);
+}
+
+export function acpProviderOf(name: unknown): AcpProvider | undefined {
+  return isAcpEngine(name) ? ACP_ENGINES[name].provider : undefined;
+}
 
 export const LEGACY_LLM_PROVIDER_IDS = ["enjoyai"] as const;
 export const PROVIDER_SELECTION_REQUIRED = "needs-selection" as const;
@@ -308,6 +329,14 @@ export const AI_PROVIDER_CATALOG: Readonly<
     acceptsApiKey: false,
     configurable: ACP_OPTIONS,
   },
+  "opencode-acp": {
+    id: "opencode-acp",
+    name: "OpenCode (ACP)",
+    descriptionKey: "providerNoApiKeyRequired",
+    models: [],
+    acceptsApiKey: false,
+    configurable: ACP_OPTIONS,
+  },
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -503,7 +532,7 @@ export function createGptProviders(
       const saved = providerConfigs[id];
       const catalogModels = definition.models;
       const models =
-        id === "codex-acp" || id === "claude-acp"
+        isAcpEngine(id)
           ? mergeModelLists(discoveredModels[id])
           : mergeModelLists(
               catalogModels,

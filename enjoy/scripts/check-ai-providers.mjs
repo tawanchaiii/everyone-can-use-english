@@ -72,6 +72,7 @@ try {
     "lmstudio",
     "codex-acp",
     "claude-acp",
+    "opencode-acp",
   ]);
   assert.equal(defaults.lmstudio.baseUrl, "http://localhost:1234/v1");
   assert.equal(defaults["azure-openai"].baseUrl, undefined);

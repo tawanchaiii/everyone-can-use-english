@@ -26,6 +26,8 @@ import {
   isSupportedProvider,
   resolveProviderModel,
   type AiProviderId,
+  acpProviderOf,
+  isAcpEngine,
 } from "@/lib/ai-providers";
 
 const PROVIDER_IDS = [...SUPPORTED_LLM_PROVIDER_IDS] as [
@@ -61,7 +63,7 @@ export const DefaultEngineSettings = () => {
 
   const modelOptions = () => {
     const name = form.watch("name") as AiProviderId;
-    const isAcp = name === "codex-acp" || name === "claude-acp";
+    const isAcp = isAcpEngine(name);
     const currentModels =
       name === currentGptEngine.name && !isAcp
         ? Object.values(currentGptEngine.models || {})
@@ -72,12 +74,7 @@ export const DefaultEngineSettings = () => {
   };
 
   const acpUnavailableReason = (provider: AiProviderId) => {
-    const acpProvider =
-      provider === "codex-acp"
-        ? "codex"
-        : provider === "claude-acp"
-          ? "claude"
-          : undefined;
+    const acpProvider = acpProviderOf(provider);
     if (!acpProvider) return undefined;
     const status = acpStatuses.find((item) => item.provider === acpProvider);
     return status?.available
@@ -183,8 +180,7 @@ export const DefaultEngineSettings = () => {
                         const providerName = form.watch("name") as string;
                         return isSupportedProvider(providerName)
                           ? acpUnavailableReason(providerName) ||
-                              (providerName === "codex-acp" ||
-                              providerName === "claude-acp"
+                              (isAcpEngine(providerName)
                                 ? t("defaultEngineSettings.acpDescription")
                                 : t(
                                     AI_PROVIDER_CATALOG[providerName]

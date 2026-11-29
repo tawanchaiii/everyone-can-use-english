@@ -20,6 +20,8 @@ import {
   SUPPORTED_LLM_PROVIDER_IDS,
   resolveProviderModel,
   type AiProviderId,
+  acpProviderOf,
+  isAcpEngine,
 } from "@/lib/ai-providers";
 import { SettingOption, SettingSelect } from "./settings-primitives";
 
@@ -322,12 +324,7 @@ export const AiServiceCards = (props: { onEnterKey: () => void }) => {
   /* ---------------------------------------------------------- Assistant */
 
   const acpReason = (provider: AiProviderId) => {
-    const acp =
-      provider === "codex-acp"
-        ? "codex"
-        : provider === "claude-acp"
-          ? "claude"
-          : undefined;
+    const acp = acpProviderOf(provider);
     if (!acp) return undefined;
 
     const status = acpStatuses.find((item) => item.provider === acp);
@@ -354,7 +351,7 @@ export const AiServiceCards = (props: { onEnterKey: () => void }) => {
 
   const openaiKey = getProviderConfig("openai")?.key;
   const assistantStatus: ServiceStatus =
-    engineName === "codex-acp" || engineName === "claude-acp"
+    isAcpEngine(engineName)
       ? "cli"
       : engineName === "ollama" || engineName === "lmstudio"
         ? "local"

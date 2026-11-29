@@ -4,6 +4,7 @@ import { AppSettingsProviderContext } from "./app-settings-provider";
 import { DbProviderContext } from "./db-provider";
 import { SttEngineOptionEnum, UserSettingKeyEnum } from "@/types/enums";
 import {
+  ACP_ENGINES,
   SUPPORTED_LLM_PROVIDER_IDS,
   createDefaultProviderConfigs,
   createGptProviders,
@@ -40,26 +41,22 @@ const PROVIDER_SETTING_KEYS: Record<AiProviderId, UserSettingKeyEnum> = {
   openrouter: UserSettingKeyEnum.OPENROUTER,
   ollama: UserSettingKeyEnum.OLLAMA,
   lmstudio: UserSettingKeyEnum.LMSTUDIO,
-  "codex-acp": UserSettingKeyEnum.CODEX_ACP,
-  "claude-acp": UserSettingKeyEnum.CLAUDE_ACP,
-};
+  ...Object.fromEntries(
+    Object.entries(ACP_ENGINES).map(([id, { settingKey }]) => [id, settingKey])
+  ),
+} as Record<AiProviderId, UserSettingKeyEnum>;
 
-const UNAVAILABLE_ACP_STATUSES: AcpConnectionStatus[] = [
-  {
-    provider: "codex",
-    available: false,
-    get reason() { return t("aiSettings.acpNotReady"); },
-    models: [],
-    currentModel: null,
-  },
-  {
-    provider: "claude",
-    available: false,
-    get reason() { return t("aiSettings.acpNotReady"); },
-    models: [],
-    currentModel: null,
-  },
-];
+const UNAVAILABLE_ACP_STATUSES: AcpConnectionStatus[] = Object.values(ACP_ENGINES).map(({ provider }): AcpConnectionStatus => ({
+  provider,
+  available: false,
+  get reason() { return t("aiSettings.acpNotReady"); },
+  models: [],
+  currentModel: null,
+}));
+
+const NO_ACP_MODELS: Record<string, string[]> = Object.fromEntries(
+  Object.keys(ACP_ENGINES).map((id): [string, string[]] => [id, []])
+);
 
 const ACP_REASON_KEYS: Record<string, string> = {
   native_binary_missing: "aiSettings.acpReason.nativeBinaryMissing",
@@ -365,8 +362,7 @@ export const AISettingsProvider = ({
       setAcpStatusLoading(false);
       setDiscoveredModels((current) => ({
         ...current,
-        "codex-acp": [],
-        "claude-acp": [],
+        ...NO_ACP_MODELS,
       }));
       return;
     }
@@ -394,12 +390,14 @@ export const AISettingsProvider = ({
       setAcpStatuses(normalized);
       setDiscoveredModels((current) => ({
         ...current,
-        "codex-acp": normalized
-          .find((status) => status.provider === "codex" && status.available)
-          ?.models.map((model) => model.id) || [],
-        "claude-acp": normalized
-          .find((status) => status.provider === "claude" && status.available)
-          ?.models.map((model) => model.id) || [],
+        ...Object.fromEntries(
+          Object.entries(ACP_ENGINES).map(([id, { provider }]) => [
+            id,
+            normalized
+              .find((status) => status.provider === provider && status.available)
+              ?.models.map((model) => model.id) || [],
+          ])
+        ),
       }));
     } catch (error) {
       if (!requestGuard.isCurrent(request)) return;
@@ -412,8 +410,7 @@ export const AISettingsProvider = ({
       );
       setDiscoveredModels((current) => ({
         ...current,
-        "codex-acp": [],
-        "claude-acp": [],
+        ...NO_ACP_MODELS,
       }));
     } finally {
       if (requestGuard.isCurrent(request)) setAcpStatusLoading(false);
@@ -527,8 +524,7 @@ export const AISettingsProvider = ({
       setAcpStatusLoading(false);
       setDiscoveredModels((current) => ({
         ...current,
-        "codex-acp": [],
-        "claude-acp": [],
+        ...NO_ACP_MODELS,
       }));
       return;
     }

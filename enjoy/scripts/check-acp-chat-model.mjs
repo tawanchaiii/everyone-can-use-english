@@ -107,6 +107,14 @@ try {
     getChatModelRequestPolicy({ provider: "claude-acp" }).modelName,
     ""
   );
+  assert.equal(
+    getChatModelRequestPolicy({ provider: "opencode-acp" }).protocol,
+    "acp"
+  );
+  await createChatModel({ provider: "opencode-acp", acpBridge: bridge }).invoke([
+    new HumanMessage("Hi"),
+  ]);
+  assert.equal(requests.pop().provider, "opencode");
   assert.throws(
     () => createChatModel({ provider: "codex-acp" }),
     /ACP runtime is unavailable/

@@ -17,6 +17,7 @@ export enum UserSettingKeyEnum {
   LMSTUDIO = "lmstudio",
   CODEX_ACP = "codex_acp",
   CLAUDE_ACP = "claude_acp",
+  OPENCODE_ACP = "opencode_acp",
   HOTKEYS = "hotkeys",
   GPT_ENGINE = "gpt_engine",
   TRANSLATION_ENGINE = "translation_engine",

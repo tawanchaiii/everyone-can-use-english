@@ -135,10 +135,58 @@ pub struct SeamMerge {
     pub reason: Reason,
 }
 
+#[derive(Clone)]
 struct Item {
+    /// The word, or the last word of a joined split.
     index: usize,
     key: String,
+    start: f64,
     center: f64,
+}
+
+/// Joins two or three adjacent words whose keys spell a word the other window heard as one
+/// at the same time ("anti gravity" against "antigravity"), so a split is not a disagreement.
+/// An intended difference from Electron (ADR-027).
+fn join_splits(items: &[Item], words: &[Entry], other: &[Item]) -> Vec<Item> {
+    let mut joined = Vec::with_capacity(items.len());
+    let mut i = 0;
+    while i < items.len() {
+        let split = (2..=3).find_map(|n| {
+            let run = items.get(i..i + n)?;
+            if run
+                .windows(2)
+                .any(|pair| pair[1].index != pair[0].index + 1)
+            {
+                return None;
+            }
+            let key: String = run.iter().map(|item| item.key.as_str()).collect();
+            let center = (run[0].start + words[run[n - 1].index].end_time) / 2.0;
+            let near = |key: &str, at: f64| {
+                other
+                    .iter()
+                    .any(|o| o.key == key && (o.center - at).abs() <= TIME_TOLERANCE)
+            };
+            // The other window must have heard one word here, not the same split.
+            let heard = near(&key, center) && !near(&run[0].key, run[0].center);
+            heard.then(|| Item {
+                index: run[n - 1].index,
+                key,
+                start: run[0].start,
+                center,
+            })
+        });
+        match split {
+            Some(item) => {
+                i += item.index - items[i].index + 1;
+                joined.push(item);
+            }
+            None => {
+                joined.push(items[i].clone());
+                i += 1;
+            }
+        }
+    }
+    joined
 }
 
 fn center(word: &Entry) -> f64 {
@@ -194,6 +242,7 @@ pub(super) fn plan_seam(left: &[Entry], right: &[Entry], bounds: &SeamBounds<'_>
             .map(|(index, word)| Item {
                 index,
                 key: seam_comparison_key(&word.text, bounds.language),
+                start: word.start_time,
                 center: center(word),
             })
             .filter(|item| !item.key.is_empty())
@@ -219,6 +268,8 @@ pub(super) fn plan_seam(left: &[Entry], right: &[Entry], bounds: &SeamBounds<'_>
     if a.is_empty() || b.is_empty() || a.len() > MAX_OVERLAP_WORDS || b.len() > MAX_OVERLAP_WORDS {
         return failure(Reason::MissingAnchor, 0);
     }
+    let a = join_splits(&a, left, &b);
+    let b = join_splits(&b, right, &a);
     let can_match = |i: usize, j: usize| {
         a[i].key == b[j].key && (a[i].center - b[j].center).abs() <= TIME_TOLERANCE
     };
@@ -274,7 +325,7 @@ pub(super) fn plan_seam(left: &[Entry], right: &[Entry], bounds: &SeamBounds<'_>
         && a[last.0].index == left.len() - 1
         && right_suffix
             .iter()
-            .all(|x| right[x.index].start_time + 1e-6 >= left_final_end);
+            .all(|x| x.start + 1e-6 >= left_final_end);
     // A clipped edge word may differ; an extra or missing word near the actual cut may not.
     let edge_margin = 0.45f64.min((end - start) / 5.0);
     let unmatched_interior = |items: &[Item], matched: &[bool], ignore: &dyn Fn(usize) -> bool| {
@@ -325,4 +376,75 @@ pub(super) fn plan_seam(left: &[Entry], right: &[Entry], bounds: &SeamBounds<'_>
         first_compatible.get_or_insert(plan);
     }
     first_compatible.unwrap_or_else(|| failure(Reason::Disagreement, anchors))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::alignment::Kind;
+
+    fn words(spec: &str) -> Vec<Entry> {
+        spec.split_whitespace()
+            .map(|item| {
+                let (text, times) = item.split_once('@').unwrap_or_default();
+                let (start, end) = times.split_once('-').unwrap_or_default();
+                Entry {
+                    kind: Kind::Word,
+                    text: text.into(),
+                    start_time: start.parse().unwrap_or(f64::NAN),
+                    end_time: end.parse().unwrap_or(f64::NAN),
+                    timeline: Vec::new(),
+                    offsets: None,
+                }
+            })
+            .collect()
+    }
+
+    fn items(words: &[Entry]) -> Vec<Item> {
+        let item = |(index, w): (usize, &Entry)| Item {
+            index,
+            key: lexical_key(&w.text),
+            start: w.start_time,
+            center: center(w),
+        };
+        words.iter().enumerate().map(item).collect()
+    }
+
+    #[test]
+    fn a_word_one_window_heard_as_two_still_anchors_the_seam() {
+        // The 176.17-180.17 s seam of the 270 s library video on the local nemotron server.
+        let left = words(
+            "highly@175.48-175.68 recommend@175.69-176.16 using@176.16-176.32 it@176.32-176.35 \
+             in@176.35-176.48 their@176.49-176.63 antigravity@176.72-177.54 IDE@177.59-178.15 \
+             because@178.25-178.47 its@178.47-178.59 orchestrator@178.59-179.31 can@179.36-179.53 \
+             use@179.53-179.69 neon@179.70-180.08",
+        );
+        let right = words(
+            "Using@176.17-176.32 it@176.32-176.35 in@176.35-176.47 their@176.48-176.64 \
+             anti@176.67-177.11 gravity@177.11-177.55 IDE@177.59-178.14 because@178.25-178.47 \
+             its@178.47-178.59 orchestrator@178.59-179.30 can@179.36-179.53 use@179.53-179.69 \
+             neon@179.70-180.06 to@180.11-180.23 direct@180.23-180.59",
+        );
+        let bounds = SeamBounds {
+            overlap_start_time: 176.17,
+            overlap_end_time: 180.17,
+            boundary_time: 178.17,
+            silence_verified: false,
+            language: Some("en"),
+        };
+        let merged = merge_aligned_windows(&left, &right, &bounds);
+        assert_eq!(merged.reason, Reason::Matched);
+        let texts: Vec<&str> = merged.words.iter().map(|w| w.text.as_str()).collect();
+        assert_eq!(
+            texts.iter().filter(|t| **t == "IDE").count(),
+            1,
+            "{texts:?}"
+        );
+        assert_eq!(texts.last(), Some(&"direct"));
+
+        // Both windows hearing the same split join nothing, so Electron's merges stay as recorded.
+        let split = words("twenty@1.0-1.3 one@1.35-1.6 seven@1.7-2.0");
+        let other = words("twentyone@0.9-1.1 twenty@1.0-1.3 one@1.35-1.6 seven@1.7-2.0");
+        assert_eq!(join_splits(&items(&split), &split, &items(&other)).len(), 3);
+    }
 }

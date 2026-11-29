@@ -331,7 +331,19 @@ const buildOpenAIConfiguration = (
   // renderer and the mock transport use the same Web Fetch boundary, while
   // the OpenAI SDK's Node shim otherwise captures node-fetch at import time.
   if (typeof globalThis.fetch === "function") {
-    configuration.fetch = createGuardedFetch(globalThis.fetch.bind(globalThis), { transport: "chat-sdk", operation: "request" });
+    const guardedFetch = createGuardedFetch(globalThis.fetch.bind(globalThis), { transport: "chat-sdk", operation: "request" });
+    // The renderer calls local OpenAI-compatible servers cross-origin. Gateways
+    // such as opencode-llm-proxy allow only standard headers in CORS preflight,
+    // so strip the SDK's x-stainless-* headers, including per-request ones.
+    configuration.fetch = provider === "lmstudio"
+      ? (input: Parameters<typeof guardedFetch>[0], init?: RequestInit) => {
+          const headers = new Headers(init?.headers);
+          for (const name of [...headers.keys()]) {
+            if (name.toLowerCase().startsWith("x-stainless-")) headers.delete(name);
+          }
+          return guardedFetch(input, { ...init, headers });
+        }
+      : guardedFetch;
   }
 
   // OpenAI's client otherwise reads OPENAI_API_KEY from the environment and
@@ -346,29 +358,9 @@ const buildOpenAIConfiguration = (
     configuration.defaultHeaders = { Authorization: null };
   }
 
-  // The renderer calls local OpenAI-compatible servers cross-origin. Gateways
-  // such as opencode-llm-proxy only allow standard headers in CORS preflight,
-  // so drop the SDK's telemetry headers; a null default header removes it.
-  if (provider === "lmstudio") {
-    configuration.defaultHeaders = {
-      ...(configuration.defaultHeaders as Record<string, unknown> | undefined),
-      ...Object.fromEntries(STAINLESS_HEADERS.map((name): [string, null] => [name, null])),
-    };
-  }
-
   return configuration;
 };
 
-const STAINLESS_HEADERS = [
-  "X-Stainless-Lang",
-  "X-Stainless-Package-Version",
-  "X-Stainless-OS",
-  "X-Stainless-Arch",
-  "X-Stainless-Runtime",
-  "X-Stainless-Runtime-Version",
-  "X-Stainless-Retry-Count",
-  "X-Stainless-Timeout",
-];
 
 export function createChatModel(
   options: ChatModelOptions = {}

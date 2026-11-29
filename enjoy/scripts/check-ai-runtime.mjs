@@ -649,6 +649,9 @@ export { textCommand } from "./src/commands/text.command.ts";`,
     });
     assert.deepEqual(result, { value: "fixture" });
     assert.equal(captures[0].url, "http://127.0.0.1:1234/v1/chat/completions");
+    // Structured output adds a per-request x-stainless-helper-method header that
+    // CORS-strict gateways reject; the LM Studio fetch strips every x-stainless-* header.
+    assert.deepEqual(Object.keys(captures[0].headers).filter((name) => name.startsWith("x-stainless")), []);
     assert.equal(captures[0].body.response_format.type, "json_schema");
     assert.equal(
       captures[0].body.response_format.json_schema.name,

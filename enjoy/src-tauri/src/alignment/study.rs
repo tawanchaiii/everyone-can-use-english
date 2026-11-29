@@ -5,6 +5,7 @@
 
 use super::{Entry, Kind, SAMPLE_RATE, align};
 use crate::asr::AsrError;
+use icu_normalizer::ComposingNormalizerBorrowed;
 use regex::Regex;
 use std::sync::LazyLock;
 use unicode_segmentation::UnicodeSegmentation;
@@ -48,16 +49,22 @@ fn review(message: &str) -> AsrError {
     }
 }
 
-/// `lexicalKey`. shortcut: no NFKC folding (no normalization crate); both sides come from the same transcript.
+/// `text.normalize("NFKC").toLocaleLowerCase().replace(/[’‘`]/gu, "'")`.
+fn fold(text: &str) -> String {
+    ComposingNormalizerBorrowed::new_nfkc()
+        .normalize(text)
+        .to_lowercase()
+        .replace(['’', '‘', '`'], "'")
+}
+
+/// `lexicalKey`.
 pub fn lexical_key(text: &str) -> String {
-    NON_LEXICAL
-        .replace_all(&text.to_lowercase().replace(['’', '‘', '`'], "'"), "")
-        .into_owned()
+    NON_LEXICAL.replace_all(&fold(text), "").into_owned()
 }
 
 /// `lexicalUnits`.
 pub fn lexical_units(text: &str) -> Vec<String> {
-    let folded = text.to_lowercase().replace(['’', '‘', '`'], "'");
+    let folded = fold(text);
     UNIT.find_iter(&folded)
         .map(|m| lexical_key(m.as_str()))
         .filter(|k| !k.is_empty())

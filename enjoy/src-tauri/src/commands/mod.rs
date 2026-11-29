@@ -4,5 +4,7 @@
 pub mod app;
 pub mod app_settings;
 pub mod db;
+pub mod ffmpeg;
 pub mod system;
 pub mod user_settings;
+pub mod waveforms;

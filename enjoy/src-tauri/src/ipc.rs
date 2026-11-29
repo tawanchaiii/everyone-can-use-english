@@ -41,10 +41,14 @@ pub async fn dispatch_backend(
 ) -> Option<IpcResult> {
     if let Some(result) = commands::app_settings::handle(backend, channel, args)
         .or_else(|| commands::system::handle(backend, channel, args))
+        .or_else(|| commands::waveforms::handle(backend, channel, args))
     {
         return Some(result);
     }
     if let Some(result) = commands::db::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::ffmpeg::handle(backend, channel, args).await {
         return Some(result);
     }
     commands::user_settings::handle(backend, channel, args).await

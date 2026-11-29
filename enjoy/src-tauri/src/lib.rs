@@ -6,6 +6,7 @@ mod commands;
 mod db;
 mod i18n;
 mod ipc;
+pub mod media;
 mod profile;
 mod protocol;
 #[cfg(test)]

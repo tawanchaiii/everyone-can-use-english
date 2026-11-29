@@ -43,6 +43,24 @@ impl SettingsStore {
         self.write(&root)
     }
 
+    /// `settings.getSync()`: the whole file.
+    pub fn all(&self) -> Result<Map<String, Value>, String> {
+        let _guard = self
+            .lock
+            .lock()
+            .map_err(|_| "settings lock poisoned".to_string())?;
+        self.read()
+    }
+
+    /// `settings.setSync(object)`: replace the whole file.
+    pub fn replace(&self, root: Map<String, Value>) -> Result<(), String> {
+        let _guard = self
+            .lock
+            .lock()
+            .map_err(|_| "settings lock poisoned".to_string())?;
+        self.write(&root)
+    }
+
     fn read(&self) -> Result<Map<String, Value>, String> {
         let text = match fs::read_to_string(&self.file) {
             Ok(text) => text,

@@ -3,18 +3,8 @@
 acp-cancel
 acp-invoke
 acp-status
-app-check-for-updates
-app-create-issue
-app-disk-free
-app-disk-usage
-app-network-policy-diagnostics
-app-quit-and-install
-app-reset
-app-reset-settings
-app-settings-set-library
 audible-provider-bestsellers
 audible-provider-categories
-dialog-show-message-box
 download-cancel
 download-cancel-all
 download-dashboard
@@ -33,8 +23,6 @@ echogarden-word-to-sentence-timeline
 learning-context
 learning-request
 print-as-pdf
-system-preferences-media-access
-system-proxy-refresh
 ted-provider-download-talk
 ted-provider-ideas
 ted-provider-talks

@@ -2,7 +2,7 @@
 
 use crate::ipc::{IpcResult, json};
 use crate::network_policy;
-use rfd::{AsyncFileDialog, AsyncMessageDialog, MessageLevel};
+use rfd::{AsyncFileDialog, AsyncMessageDialog, MessageButtons, MessageDialogResult, MessageLevel};
 use serde_json::{Value, json as value};
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow, WindowEvent};
 use tauri_plugin_opener::OpenerExt;
@@ -50,7 +50,7 @@ pub async fn handle(app: &AppHandle, channel: &str, args: &[Value]) -> Option<Ip
             .and_then(json),
         "shell-open-external" => {
             let url = args.first().and_then(Value::as_str).unwrap_or_default();
-            network_policy::assert_allowed_network_url(url)
+            network_policy::assert_allowed_network_url(url, "external-browser", "open")
                 .and_then(|url| {
                     app.opener()
                         .open_url(url.as_str(), None::<&str>)
@@ -80,6 +80,7 @@ pub async fn handle(app: &AppHandle, channel: &str, args: &[Value]) -> Option<Ip
                 value!(file.path().display().to_string())
             }))
         }
+        "dialog-show-message-box" => message_box(app, args.first().unwrap_or(&Value::Null)).await,
         "dialog-show-error-box" => {
             let title = args
                 .first()
@@ -101,6 +102,66 @@ pub async fn handle(app: &AppHandle, channel: &str, args: &[Value]) -> Option<Ip
         }
         _ => return None,
     })
+}
+
+/// `showMessageBoxSync`: the index of the clicked button. rfd draws at most three
+/// custom buttons, so a longer list is refused rather than silently cut.
+async fn message_box(app: &AppHandle, options: &Value) -> IpcResult {
+    let text = |key: &str| options.get(key).and_then(Value::as_str).unwrap_or_default();
+    let labels: Vec<String> = options
+        .get("buttons")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|label| label.as_str().map(str::to_string))
+        .collect();
+    let mut dialog = AsyncMessageDialog::new()
+        .set_buttons(dialog_buttons(&labels)?)
+        .set_level(match text("type") {
+            "warning" => MessageLevel::Warning,
+            "error" => MessageLevel::Error,
+            _ => MessageLevel::Info,
+        })
+        .set_title(text("title"))
+        .set_description(match text("detail") {
+            "" => text("message").to_string(),
+            detail => format!("{}\n\n{detail}", text("message")),
+        });
+    if let Some(window) = app.get_webview_window("main") {
+        dialog = dialog.set_parent(&window);
+    }
+    let cancel_id = options.get("cancelId").and_then(Value::as_u64);
+    json(chosen_index(&labels, &dialog.show().await, cancel_id))
+}
+
+fn dialog_buttons(labels: &[String]) -> Result<MessageButtons, String> {
+    Ok(match labels {
+        [] => MessageButtons::Ok,
+        [one] => MessageButtons::OkCustom(one.clone()),
+        [first, second] => MessageButtons::OkCancelCustom(first.clone(), second.clone()),
+        [first, second, third] => {
+            MessageButtons::YesNoCancelCustom(first.clone(), second.clone(), third.clone())
+        }
+        _ => return Err("Message boxes support at most 3 buttons.".to_string()),
+    })
+}
+
+/// A closed dialog answers `cancelId`, which Electron defaults to the first button
+/// labelled "cancel" or "no", else 0.
+fn chosen_index(labels: &[String], result: &MessageDialogResult, cancel_id: Option<u64>) -> u64 {
+    let position = |wanted: &dyn Fn(&str) -> bool| {
+        labels
+            .iter()
+            .position(|label| wanted(label))
+            .map(|i| i as u64)
+    };
+    match result {
+        MessageDialogResult::Custom(label) => position(&|l| l == label),
+        _ => None,
+    }
+    .or(cancel_id)
+    .or_else(|| position(&|l| matches!(l.to_lowercase().as_str(), "cancel" | "no")))
+    .unwrap_or(0)
 }
 
 fn file_builder(app: &AppHandle, options: &Value) -> AsyncFileDialog {
@@ -201,5 +262,36 @@ pub fn emit_window_change(window: &WebviewWindow, event: &WindowEvent) {
     }
     for payload in payloads {
         let _ = window.emit("window-on-change", vec![payload]);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn labels(names: &[&str]) -> Vec<String> {
+        names.iter().map(|name| name.to_string()).collect()
+    }
+
+    #[test]
+    fn message_box_answers_the_clicked_index_or_the_cancel_button() {
+        let choices = labels(&["Save", "Cancel", "Discard"]);
+        let click = |name: &str| MessageDialogResult::Custom(name.to_string());
+        assert_eq!(chosen_index(&choices, &click("Discard"), None), 2);
+        assert_eq!(
+            chosen_index(&choices, &MessageDialogResult::Cancel, None),
+            1
+        );
+        assert_eq!(
+            chosen_index(&choices, &MessageDialogResult::Cancel, Some(2)),
+            2
+        );
+        assert_eq!(
+            chosen_index(&labels(&["A", "B"]), &MessageDialogResult::Cancel, None),
+            0
+        );
+        assert_eq!(chosen_index(&[], &MessageDialogResult::Ok, None), 0);
+        assert!(matches!(dialog_buttons(&[]), Ok(MessageButtons::Ok)));
+        assert!(dialog_buttons(&labels(&["1", "2", "3", "4"])).is_err());
     }
 }

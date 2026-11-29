@@ -56,7 +56,7 @@ async fn connect(backend: &Backend) -> IpcResult {
     }
 }
 
-async fn connect_internal(backend: &Backend) -> Result<Arc<Connected>, String> {
+pub async fn connect_internal(backend: &Backend) -> Result<Arc<Connected>, String> {
     if let Some(connected) = backend.db.read().await.clone() {
         return Ok(connected);
     }

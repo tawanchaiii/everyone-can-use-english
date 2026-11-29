@@ -4,6 +4,7 @@
 mod legacy_dicts;
 
 pub mod app;
+pub mod app_data;
 pub mod app_settings;
 pub mod audios;
 pub mod bilingual;
@@ -24,6 +25,7 @@ pub mod ffmpeg;
 pub mod learning_asr;
 pub mod local_study;
 pub mod mdict;
+pub mod media_access;
 pub mod media_records;
 pub mod messages;
 pub mod notes;

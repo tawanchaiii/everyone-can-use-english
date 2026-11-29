@@ -5,6 +5,7 @@ description = "Enjoy desktop app (Tauri backend)"
 edition = "2024"
 rust-version = "1.85"
 publish = false
+license = "GPL-3.0-only"
 
 [lib]
 name = "enjoy_lib"

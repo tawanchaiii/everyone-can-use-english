@@ -47,7 +47,7 @@
     "name": "an-lee",
     "email": "an.lee.work@gmail.com"
   },
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "devDependencies": {
     "@divisey/js-mdict": "^5.0.0",
     "@electron-forge/cli": "^7.7.0",

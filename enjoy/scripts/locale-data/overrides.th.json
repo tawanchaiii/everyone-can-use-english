@@ -1,0 +1,22 @@
+{
+  "azureKeyUnavailable": "คีย์ Azure ที่บันทึกไว้ไม่สามารถเปิดได้บนอุปกรณ์นี้ โปรดป้อนคีย์อีกครั้งเพื่อใช้ Azure ส่วน provider อื่นยังใช้งานได้",
+  "azureMaiTranscribeName": "Azure MAI-Transcribe-2",
+  "maiTranscribeName": "MAI Transcribe 2 (OpenRouter)",
+  "maiTranscribeKeyLocation": "คีย์นี้ใช้ร่วมกับ การตั้งค่าขั้นสูง > AI provider > OpenRouter",
+  "uploadSpeechToTextDescription": "อัปโหลดไฟล์ transcript หรือป้อนข้อความ transcript เพื่อจัดแนว",
+  "aiProviders.title": "AI provider",
+  "providerApiKeyRequired": "กรอก API key ก่อนบันทึก provider นี้",
+  "providerNoApiKeyRequired": "provider ที่รันในเครื่องนี้ไม่ต้องใช้ API key",
+  "extraPromptForChat": "prompt เพิ่มเติมสำหรับแชตนี้",
+  "encoderProvider": "Encoder provider",
+  "decoderProvider": "Decoder provider",
+  "aiErrors.chatModel.providerNotSelected": "ยังไม่ได้เลือก AI provider เปิด การตั้งค่า > บริการ AI เพื่อเลือก provider และ model",
+  "maiTranscribeProgress": "MAI Transcribe 2: ส่วนที่ {{completed}} จาก {{total}}",
+  "maiTranscribeDone": "MAI Transcribe 2 เสร็จแล้ว กำลังจัดตำแหน่งคำบรรยาย...",
+  "maiTranscribeTimeoutError": "MAI Transcribe 2 หมดเวลา ลองอีกครั้งหรือตรวจสอบการเชื่อมต่อ",
+  "maiTranscribeFailed": "MAI Transcribe 2 ล้มเหลว",
+  "azureSpeechSettings.title": "Azure Speech และ MAI Transcribe",
+  "regenerate": "สร้างใหม่",
+  "totalRecordings": "การอัดเสียง {{total}} รายการ",
+  "totalRecordingsIn": "การอัดเสียง {{total}} รายการ ใน {{duration}}"
+}

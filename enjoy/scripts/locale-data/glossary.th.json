@@ -1,4 +1,10 @@
 {
+  "protect": [
+    "Enjoy",
+    "MAI Transcribe",
+    "MAI-Transcribe",
+    "OpenRouter"
+  ],
   "keep": [
     "shadowing",
     "flashcard",
@@ -12,10 +18,50 @@
     "YouTube",
     "Netflix"
   ],
+  "allow": {
+    "shadowing": [
+      "ชาโดว์อิ้ง",
+      "แชโดว์อิ้ง"
+    ],
+    "flashcard": [
+      "แฟลชการ์ด"
+    ],
+    "transcript": [
+      "ทรานสคริปต์"
+    ],
+    "model": [
+      "โมเดล"
+    ],
+    "prompt": [
+      "พรอมต์",
+      "พรอมท์"
+    ],
+    "API key": [
+      "API คีย์",
+      "คีย์ API"
+    ],
+    "recording": [
+      "อัดเสียง",
+      "บันทึกเสียง"
+    ],
+    "Retry": [
+      "ลองอีกครั้ง"
+    ],
+    "Collapse": [
+      "ยุบ"
+    ]
+  },
   "force": {
     "Native Language": "ภาษาแม่",
     "Learning Language": "ภาษาที่กำลังเรียน",
-    "recording": "อัดเสียง",
-    "transcription": "ถอดเสียง"
+    "recording": "การอัดเสียง",
+    "transcription": "ถอดเสียง",
+    "transcribe": "ถอดเสียง",
+    "transcribed": "ถอดเสียง",
+    "Undo": "เลิกทำ",
+    "Retry": "ลองใหม่",
+    "Pagination": "การแบ่งหน้า",
+    "Collapse": "ย่อ",
+    "Monotone": "เสียงราบเรียบ"
   }
 }

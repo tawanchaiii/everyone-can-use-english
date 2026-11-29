@@ -62,7 +62,19 @@ pub async fn dispatch_backend(
     if let Some(result) = commands::messages::handle(backend, channel, args).await {
         return Some(result);
     }
-    commands::user_settings::handle(backend, channel, args).await
+    if let Some(result) = commands::user_settings::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::cache_objects::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::transcriptions::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::segments::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    commands::notes::handle(backend, channel, args).await
 }
 
 pub fn not_ported(channel: &str) -> String {

@@ -7,17 +7,17 @@ use serde_json::{Map, Number, Value};
 use turso::Connection;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "Integer, Real and Bool columns arrive with the other data domains"
-    )
-)]
 pub enum Kind {
     Text,
     Integer,
     Real,
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "no ported table has a boolean column yet; documents and learning do"
+        )
+    )]
     Bool,
     Json,
     Date,

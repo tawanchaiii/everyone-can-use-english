@@ -22,7 +22,16 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 /// Namespaces whose Rust port is complete enough to replay. Add a namespace when its domain lands.
-const REPLAYED: &[&str] = &["userSettings", "documents", "conversations", "messages"];
+const REPLAYED: &[&str] = &[
+    "userSettings",
+    "documents",
+    "conversations",
+    "messages",
+    "cacheObjects",
+    "transcriptions",
+    "segments",
+    "notes",
+];
 
 fn cases_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../rust/app-cases/ipc")
@@ -237,6 +246,42 @@ fn outcome(result: &Result<Value, String>, events: Vec<Value>) -> Value {
     }
 }
 
+/// Stand-in for `audios-create` until the audios namespace lands: insert the audio row the
+/// recording returned and copy the source file into the library, as Electron's import did.
+async fn seed_audio(run: &Run, args: &[Value], audio: &Value) {
+    let connected = run.backend.connected().await.unwrap();
+    let conn = connected.db.conn().unwrap();
+    let text = |attr: &str| audio[attr].as_str().unwrap_or_default().to_string();
+    let date = |attr: &str| crate::db::rows::iso_to_sqlite_date(&text(attr)).unwrap();
+    crate::db::rows::execute(
+        &conn,
+        "INSERT INTO `audios` (`id`, `md5`, `name`, `metadata`, `recordings_count`, `recordings_duration`, `created_at`, `updated_at`) VALUES (?1, ?2, ?3, ?4, 0, 0, ?5, ?6)",
+        vec![
+            text("id").into(),
+            text("md5").into(),
+            text("name").into(),
+            audio["metadata"].to_string().into(),
+            date("createdAt").into(),
+            date("updatedAt").into(),
+        ],
+    )
+    .await
+    .unwrap();
+    let dir = run
+        .backend
+        .user_data_path()
+        .unwrap()
+        .unwrap()
+        .join("audios");
+    std::fs::create_dir_all(&dir).unwrap();
+    let extname = audio["metadata"]["extname"].as_str().unwrap_or_default();
+    std::fs::copy(
+        args[0].as_str().unwrap(),
+        dir.join(format!("{}{extname}", text("md5"))),
+    )
+    .unwrap();
+}
+
 async fn replay(namespace: &str) -> Vec<String> {
     let dir = cases_dir();
     let cases = read_jsonl(&dir.join(format!("{namespace}.cases.jsonl")));
@@ -275,10 +320,18 @@ async fn replay(namespace: &str) -> Vec<String> {
             Value::Array(args) => args,
             _ => Vec::new(),
         };
-        let result = dispatch_backend(&run.backend, channel, &args)
-            .await
-            .unwrap_or_else(|| Err(crate::ipc::not_ported(channel)));
-        let events = std::mem::take(&mut *run.events.lock().unwrap());
+        let (result, events) = match dispatch_backend(&run.backend, channel, &args).await {
+            Some(result) => (result, std::mem::take(&mut *run.events.lock().unwrap())),
+            // Setup the audios unit has not ported yet: seed what the recording says it made.
+            None if channel == "audios-create" && expected["ok"] == true => {
+                seed_audio(&run, &args, &expected["result"]).await;
+                (
+                    Ok(expected["result"].clone()),
+                    expected["events"].as_array().cloned().unwrap_or_default(),
+                )
+            }
+            None => (Err(crate::ipc::not_ported(channel)), Vec::new()),
+        };
         if let Ok(value) = &result {
             run.results.insert(name.clone(), value.clone());
         }

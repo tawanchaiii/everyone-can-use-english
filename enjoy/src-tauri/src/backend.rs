@@ -12,8 +12,10 @@ use tauri::async_runtime::{Mutex, RwLock};
 pub const LIBRARY_PATH_SUFFIX: &str = "EnjoyLibrary";
 pub const DATABASE_NAMES: [&str; 2] = ["enjoy_database.sqlite", "enjoy_database_dev.sqlite"];
 
-/// Sends `webContents.send(channel, ...args)` equivalents to the renderer.
-pub type EventSink = Box<dyn Fn(&str, Vec<Value>) + Send + Sync>;
+/// Sends `webContents.send(channel, ...args)` equivalents to the renderer. Shared, so a
+/// background task (the video cover job) can emit after the call that started it returned.
+pub type EventSink = Arc<dyn Fn(&str, Vec<Value>) + Send + Sync>;
+pub type EventFn = Box<dyn Fn(&str, Vec<Value>) + Send + Sync>;
 
 /// A model hook event held back: `(model, id, action, record)`.
 pub type LateEvent = (&'static str, Value, &'static str, Value);
@@ -31,6 +33,14 @@ pub struct Backend {
     pub lifecycle: Mutex<()>,
 }
 
+/// [`Backend::notify`] for a task that only holds the sink.
+pub fn notify(events: &EventSink, model: &str, id: &Value, action: &str, record: Value) {
+    events(
+        "db-on-transaction",
+        vec![serde_json::json!({ "model": model, "id": id, "action": action, "record": record })],
+    );
+}
+
 pub struct Connected {
     pub db: Db,
     pub connection_id: String,
@@ -38,11 +48,11 @@ pub struct Connected {
 }
 
 impl Backend {
-    pub fn new(settings: SettingsStore, documents_dir: PathBuf, events: EventSink) -> Self {
+    pub fn new(settings: SettingsStore, documents_dir: PathBuf, events: EventFn) -> Self {
         Self {
             settings,
             documents_dir,
-            events,
+            events: events.into(),
             late_events: std::sync::Mutex::new(Vec::new()),
             db: RwLock::new(None),
             lifecycle: Mutex::new(()),
@@ -60,12 +70,7 @@ impl Backend {
 
     /// `mainWindow.win.webContents.send("db-on-transaction", ...)`, the model hooks' notification.
     pub fn notify(&self, model: &str, id: &Value, action: &str, record: Value) {
-        (self.events)(
-            "db-on-transaction",
-            vec![
-                serde_json::json!({ "model": model, "id": id, "action": action, "record": record }),
-            ],
-        );
+        notify(&self.events, model, id, action, record);
     }
 
     /// `settings.dbPath()`: the dev build uses its own file, as Electron's unpackaged app does.

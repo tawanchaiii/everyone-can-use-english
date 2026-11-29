@@ -90,6 +90,12 @@ pub async fn dispatch_backend(
     if let Some(result) = commands::chat_messages::handle(backend, channel, args).await {
         return Some(result);
     }
+    if let Some(result) = commands::audios::handle(backend, channel, args).await {
+        return Some(result);
+    }
+    if let Some(result) = commands::videos::handle(backend, channel, args).await {
+        return Some(result);
+    }
     if let Some(result) = commands::ffmpeg::handle(backend, channel, args).await {
         return Some(result);
     }

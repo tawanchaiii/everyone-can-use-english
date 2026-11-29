@@ -35,6 +35,8 @@ const REPLAYED: &[&str] = &[
     "chatAgents",
     "chatMembers",
     "chatMessages",
+    "audios",
+    "videos",
 ];
 
 fn cases_dir() -> PathBuf {
@@ -256,40 +258,19 @@ fn outcome(result: &Result<Value, String>, events: Vec<Value>) -> Value {
     }
 }
 
-/// Stand-in for `audios-create` until the audios namespace lands: insert the audio row the
-/// recording returned and copy the source file into the library, as Electron's import did.
-async fn seed_audio(run: &Run, args: &[Value], audio: &Value) {
+/// The recorder's `@sql` pseudo-channel for statements that return nothing: `args[0]` runs as is.
+async fn run_sql(run: &Run, sql: &str) {
     let connected = run.backend.connected().await.unwrap();
     let conn = connected.db.conn().unwrap();
-    let text = |attr: &str| audio[attr].as_str().unwrap_or_default().to_string();
-    let date = |attr: &str| crate::db::rows::iso_to_sqlite_date(&text(attr)).unwrap();
-    crate::db::rows::execute(
-        &conn,
-        "INSERT INTO `audios` (`id`, `md5`, `name`, `metadata`, `recordings_count`, `recordings_duration`, `created_at`, `updated_at`) VALUES (?1, ?2, ?3, ?4, 0, 0, ?5, ?6)",
-        vec![
-            text("id").into(),
-            text("md5").into(),
-            text("name").into(),
-            audio["metadata"].to_string().into(),
-            date("createdAt").into(),
-            date("updatedAt").into(),
-        ],
-    )
-    .await
-    .unwrap();
-    let dir = run
-        .backend
-        .user_data_path()
-        .unwrap()
-        .unwrap()
-        .join("audios");
-    std::fs::create_dir_all(&dir).unwrap();
-    let extname = audio["metadata"]["extname"].as_str().unwrap_or_default();
-    std::fs::copy(
-        args[0].as_str().unwrap(),
-        dir.join(format!("{}{extname}", text("md5"))),
-    )
-    .unwrap();
+    crate::db::rows::execute(&conn, sql, vec![]).await.unwrap();
+}
+
+/// The recorder waits after each case for fire-and-forget model hooks. The Rust one is the
+/// video cover job, which sends its event when it finishes.
+async fn settle() {
+    while crate::commands::media_records::covers_in_flight() > 0 {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
 }
 
 async fn replay(namespace: &str) -> Vec<String> {
@@ -330,16 +311,17 @@ async fn replay(namespace: &str) -> Vec<String> {
             Value::Array(args) => args,
             _ => Vec::new(),
         };
-        let (result, events) = match dispatch_backend(&run.backend, channel, &args).await {
-            Some(result) => (result, std::mem::take(&mut *run.events.lock().unwrap())),
-            // Setup the audios unit has not ported yet: seed what the recording says it made.
-            None if channel == "audios-create" && expected["ok"] == true => {
-                seed_audio(&run, &args, &expected["result"]).await;
-                (
-                    Ok(expected["result"].clone()),
-                    expected["events"].as_array().cloned().unwrap_or_default(),
-                )
+        let dispatched = match channel {
+            "@wait" => Some(Ok(Value::Null)),
+            "@sql" => {
+                run_sql(&run, args[0].as_str().unwrap()).await;
+                Some(Ok(Value::Null))
             }
+            _ => dispatch_backend(&run.backend, channel, &args).await,
+        };
+        settle().await;
+        let (result, events) = match dispatched {
+            Some(result) => (result, std::mem::take(&mut *run.events.lock().unwrap())),
             None => (Err(crate::ipc::not_ported(channel)), Vec::new()),
         };
         if let Ok(value) = &result {

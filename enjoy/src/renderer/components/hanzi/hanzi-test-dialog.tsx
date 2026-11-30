@@ -76,8 +76,8 @@ const TestBody = (props: {
             meaning: {
               word: word.word,
               pronunciation: word.pinyin,
+              // English gloss only; `translation` is for the learner's native language.
               definition: word.meaning,
-              translation: word.meaning,
             },
           },
         });

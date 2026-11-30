@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@renderer/components/ui";
-import { HskWord, pinyinOfChar } from "@renderer/lib/hanzi-units";
+import { HskWord, hskLevelName, pinyinOfChar } from "@renderer/lib/hanzi-units";
 
 const loadStrokes = (
   char: string,
@@ -25,9 +25,13 @@ const loadStrokes = (
 export const HanziCharDialog = (props: {
   char: string | null;
   words: HskWord[];
+  /** HSK 3.0 level where the character first appears. */
+  level?: number;
+  /** HSK 2.0 level, absent when the character is not in HSK 2.0. */
+  hsk2?: number;
   onClose: () => void;
 }) => {
-  const { char, words, onClose } = props;
+  const { char, words, level, hsk2, onClose } = props;
   const [box, setBox] = useState<HTMLDivElement | null>(null);
   const writer = useRef<HanziWriter>();
   const [failed, setFailed] = useState(false);
@@ -68,6 +72,16 @@ export const HanziCharDialog = (props: {
               {char && pinyinOfChar(char, using)}
             </span>
           </DialogTitle>
+          {level !== undefined && (
+            <div className="flex gap-1.5 pt-1">
+              <span className="rounded-md border border-ej-line px-1.5 py-0.5 text-[11px] text-ej-ink2">
+                HSK 3.0 · {hskLevelName(level)}
+              </span>
+              <span className="rounded-md border border-ej-line px-1.5 py-0.5 text-[11px] text-ej-ink2">
+                HSK 2.0 · {hsk2 ?? "-"}
+              </span>
+            </div>
+          )}
         </DialogHeader>
         <div className="flex flex-col items-center gap-2">
           <div

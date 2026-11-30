@@ -157,3 +157,6 @@ export function searchHanzi(
     .slice(0, limit)
     .map(({ e }) => e);
 }
+
+/** "HSK 3.0" level label: level 7 covers levels 7-9. */
+export const hskLevelName = (level: number) => (level === 7 ? "7-9" : String(level));

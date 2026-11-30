@@ -246,7 +246,8 @@
     "profileStats": "Hồ sơ & thống kê",
     "dataLibrary": "Dữ liệu & thư viện",
     "switchProfile": "Đổi hồ sơ dữ liệu",
-    "expand": "Mở rộng"
+    "expand": "Mở rộng",
+    "hanzi": "Chữ Hán"
   },
   "form": {
     "lengthMustBeAtLeast": "{{field}} phải có ít nhất {{length}} ký tự",
@@ -2229,5 +2230,13 @@
       "not_running": "Đã dừng",
       "not_ready": "Chưa sẵn sàng"
     }
+  },
+  "hanzi": {
+    "description": "Ký tự từ danh sách từ HSK 3.0, chia theo đơn vị 20.",
+    "progress": "{{known}} / {{total}} đã biết",
+    "unit": "Đơn vị {{n}}",
+    "replay": "Phát lại",
+    "words": "Từ",
+    "loadFailed": "Không thể tải dữ liệu Hán tự."
   }
 }

@@ -53,11 +53,21 @@ fs.writeFileSync(path.join(tmp, "h.tgz"), tgz);
 if (spawnSync("tar", ["xzf", "h.tgz"], { cwd: tmp }).status !== 0) fail("tar failed");
 const pkg = path.join(tmp, "package");
 
+// complete.json lists a surname reading first for many characters (都 "Dū: surname Du"
+// before "dōu: all"). Take the first common reading: lowercase pinyin, not a variant
+// pointer. Proper nouns such as 中国 have no such form and keep their first one.
+const commonForm = (forms) =>
+  forms.find(
+    (f) =>
+      /^\p{Ll}/u.test(f.transcriptions.pinyin) &&
+      !/^(old |unofficial )?variant of/i.test(f.meanings[0] ?? "")
+  ) ?? forms[0];
+
 const words = [];
 for (const e of JSON.parse(complete)) {
   const levels = e.level.filter((l) => /^new-[1-7]$/.test(l)).map((l) => Number(l.slice(4)));
   if (!levels.length) continue;
-  const form = e.forms[0];
+  const form = commonForm(e.forms);
   words.push({
     word: e.simplified,
     pinyin: form.transcriptions.pinyin,
@@ -68,6 +78,7 @@ for (const e of JSON.parse(complete)) {
 }
 words.sort((a, b) => a.level - b.level || a.frequency - b.frequency);
 const chars = [...new Set(words.flatMap((w) => [...w.word]).filter(isHan))];
+
 
 const selfCheck = () => {
   let bytes = 0;
@@ -82,8 +93,7 @@ const selfCheck = () => {
     fail("ARPHICPL.TXT differs from the tarball");
   const extra = fs.readdirSync(out.hanzi).filter((f) => /^[0-9a-f]+\.json$/.test(f)).length;
   if (extra !== chars.length) fail(`${extra} stroke files on disk, ${chars.length} characters needed`);
-  const shipped = JSON.parse(fs.readFileSync(out.hsk, "utf8"));
-  if (shipped.length !== words.length) fail("hsk.json word count differs");
+  if (fs.readFileSync(out.hsk, "utf8") !== JSON.stringify(words)) fail("hsk.json differs from a fresh build");
   console.log(`self-check ok: ${words.length} words, ${chars.length} characters, ${bytes} bytes`);
 };
 

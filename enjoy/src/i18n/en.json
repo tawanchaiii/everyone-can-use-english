@@ -548,7 +548,7 @@
   "learningAsrTimeoutError": "Transcription timed out. Retry or check your connection.",
   "learningAsrCancelled": "Transcription was cancelled.",
   "learningAsrNetworkError": "Could not connect to the transcription service.",
-  "learningAsrLocalServerUnavailable": "The local transcription server is not running. Start it, then retry.",
+  "learningAsrLocalServerUnavailable": "The local transcription server (ASR) is not running. Start it with `yarn local-ai:start` in the enjoy folder, then retry.",
   "learningAsrInvalidAudio": "The audio could not be prepared for transcription.",
   "learningAsrInvalidResponse": "The service did not return a complete validated timeline.",
   "learningAsrNoSpeech": "No usable speech was detected in this audio.",
@@ -1747,7 +1747,7 @@
       "acpAdapter": "ACP adapter is not ready. Please check the Enjoy installation and try again.",
       "speechAuth": "Speech service has not been verified. Please check the TTS credential in Settings and try again.",
       "speechNetwork": "Unable to connect to the speech service. Please check your connection to the TTS service and try again.",
-      "speechLocalServerUnavailable": "The local speech server is not running. Start it, then retry.",
+      "speechLocalServerUnavailable": "The local speech server (TTS) is not running. Start it with `yarn local-ai:start` in the enjoy folder, then retry.",
       "speechQuota": "The speech service has reached its usage quota. Please check the TTS quota and try again.",
       "azureAuth": "Azure OpenAI has not verified the API key. Please check the configuration in the AI Service.",
       "azureQuota": "Azure OpenAI has reached its quota limit or is currently limiting requests. Try again later.",
@@ -2186,6 +2186,25 @@
     "testHint": "Translates a short sentence into your native language.",
     "testing": "Testing…",
     "testSuccess": "Translation engine works: {{result}}",
-    "testFailed": "Translation engine failed: {{error}}"
+    "testFailed": "Translation engine failed: {{error}}",
+    "unavailable": "The local translation server (Hy-MT3) is not running. Start it with `yarn local-ai:start` in the enjoy folder, then retry."
+  },
+  "localAiStatus": {
+    "title": "Local servers",
+    "description": "Translation, transcription and speech each use a server on this computer. Start them with `yarn local-ai:start` in the enjoy folder.",
+    "refresh": "Refresh",
+    "runTest": "Run test requests",
+    "checking": "Checking…",
+    "failed": "Could not check the servers",
+    "role": {
+      "translation": "Translation server",
+      "asr": "Transcription server",
+      "tts": "Speech server"
+    },
+    "state": {
+      "ready": "Ready",
+      "not_running": "Stopped",
+      "not_ready": "Not ready"
+    }
   }
 }

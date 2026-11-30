@@ -41,6 +41,7 @@ import {
   SttSettings,
   TtsSettings,
   DefaultEngineSettings,
+  LocalAiStatusSettings,
   TranslationEngineSettings,
 } from "@renderer/components";
 import { DialogClose } from "@renderer/components/ui";
@@ -123,6 +124,7 @@ const tabs = (goTo: (tab: string) => void): PreferenceTab[] => [
             description={t("settings.advancedServicesHint")}
           >
             <div className="flex flex-col gap-5">
+              <LocalAiStatusSettings />
               <SttSettings />
               <TtsSettings />
               <DefaultEngineSettings />

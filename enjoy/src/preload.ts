@@ -600,6 +600,9 @@ contextBridge.exposeInMainWorld("__ENJOY_APP__", {
     translate: (text: string, nativeLanguage: string, engine: unknown) =>
       ipcRenderer.invoke("translation-engine-translate", text, nativeLanguage, engine),
   },
+  localAi: {
+    status: (deep?: boolean) => ipcRenderer.invoke("local-ai-status", deep === true),
+  },
   cloudflareTranscribe: {
     getConfig: () => ipcRenderer.invoke("cloudflare-transcribe-config-get"),
     setConfig: (update: import("./types/cloudflare-transcribe").CloudflareTranscribeConfigUpdate) => ipcRenderer.invoke("cloudflare-transcribe-config-set", update),

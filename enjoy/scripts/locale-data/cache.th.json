@@ -9881,8 +9881,8 @@
     "problems": []
   },
   "learningAsrLocalServerUnavailable": {
-    "source": "The local transcription server is not running. Start it, then retry.",
-    "target": "เซิร์ฟเวอร์ถอดเสียงในเครื่องไม่ทำงาน ให้เริ่มใช้งาน จากนั้นลองใหม่",
+    "source": "The local transcription server (ASR) is not running. Start it with `yarn local-ai:start` in the enjoy folder, then retry.",
+    "target": "เซิร์ฟเวอร์ถอดเสียงในเครื่อง (ASR) ไม่ทำงาน เริ่มเซิร์ฟเวอร์ด้วย `yarn local-ai:start` ในโฟลเดอร์ enjoy จากนั้นลองใหม่",
     "problems": []
   },
   "pronunciationAssessments.localReferenceRequired": {
@@ -9901,8 +9901,8 @@
     "problems": []
   },
   "learningStudio.generationError.speechLocalServerUnavailable": {
-    "source": "The local speech server is not running. Start it, then retry.",
-    "target": "เซิร์ฟเวอร์การพูดในเครื่องไม่ได้ทำงานอยู่ ให้เริ่มมัน จากนั้นลองใหม่",
+    "source": "The local speech server (TTS) is not running. Start it with `yarn local-ai:start` in the enjoy folder, then retry.",
+    "target": "เซิร์ฟเวอร์การพูดในเครื่อง (TTS) ไม่ได้ทำงานอยู่ ให้เริ่มเซิร์ฟเวอร์ด้วย `yarn local-ai:start` ในโฟลเดอร์ enjoy จากนั้นลองใหม่",
     "problems": []
   },
   "wordLookup.savedToVocabularyToast": {
@@ -9918,6 +9918,71 @@
   "wordLookup.aiMeaningLoading": {
     "source": "Asking the AI for the meaning…",
     "target": "กำลังขอความหมายจาก AI…",
+    "problems": []
+  },
+  "translationEngine.unavailable": {
+    "source": "The local translation server (Hy-MT3) is not running. Start it with `yarn local-ai:start` in the enjoy folder, then retry.",
+    "target": "เซิร์ฟเวอร์แปลในเครื่อง (Hy-MT3) ไม่ได้ทำงานอยู่ ให้เริ่มเซิร์ฟเวอร์ด้วย `yarn local-ai:start` ในโฟลเดอร์ enjoy จากนั้นลองใหม่",
+    "problems": []
+  },
+  "localAiStatus.title": {
+    "source": "Local servers",
+    "target": "เซิร์ฟเวอร์ในเครื่อง",
+    "problems": []
+  },
+  "localAiStatus.description": {
+    "source": "Translation, transcription and speech each use a server on this computer. Start them with `yarn local-ai:start` in the enjoy folder.",
+    "target": "การถอดเสียง ภาษาแปล และการพูดต่างใช้เซิร์ฟเวอร์บนคอมพิวเตอร์นี้ เริ่มใช้โดยกด `yarn local-ai:start` ในโฟลเดอร์ enjoy",
+    "problems": []
+  },
+  "localAiStatus.refresh": {
+    "source": "Refresh",
+    "target": "รีเฟรช",
+    "problems": []
+  },
+  "localAiStatus.runTest": {
+    "source": "Run test requests",
+    "target": "เรียกคำขอทดสอบ",
+    "problems": []
+  },
+  "localAiStatus.checking": {
+    "source": "Checking…",
+    "target": "กำลังตรวจสอบ...",
+    "problems": []
+  },
+  "localAiStatus.failed": {
+    "source": "Could not check the servers",
+    "target": "ไม่สามารถตรวจสอบเซิร์ฟเวอร์ได้",
+    "problems": []
+  },
+  "localAiStatus.role.translation": {
+    "source": "Translation server",
+    "target": "เซิร์ฟเวอร์แปล",
+    "problems": []
+  },
+  "localAiStatus.role.asr": {
+    "source": "Transcription server",
+    "target": "เซิร์ฟเวอร์ถอดเสียง",
+    "problems": []
+  },
+  "localAiStatus.role.tts": {
+    "source": "Speech server",
+    "target": "เซิร์ฟเวอร์เสียงพูด",
+    "problems": []
+  },
+  "localAiStatus.state.ready": {
+    "source": "Ready",
+    "target": "พร้อม",
+    "problems": []
+  },
+  "localAiStatus.state.not_running": {
+    "source": "Stopped",
+    "target": "หยุดแล้ว",
+    "problems": []
+  },
+  "localAiStatus.state.not_ready": {
+    "source": "Not ready",
+    "target": "ยังไม่พร้อม",
     "problems": []
   }
 }

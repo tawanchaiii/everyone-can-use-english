@@ -1752,7 +1752,7 @@
       "revisionConflict": "Nội dung đã có phiên bản mới. Hãy mở lại rồi tạo từ phiên bản mới nhất.",
       "speechNotConfigured": "Chưa cấu hình giọng đọc. Hãy chọn dịch vụ TTS trong Cài đặt rồi thử lại.",
       "generic": "Không thể tạo nội dung bằng {{name}}. Hãy kiểm tra kết nối rồi thử lại.",
-      "speechLocalServerUnavailable": "Server phát âm nội bộ không đang chạy. Khởi động nó, sau đó thử lại."
+      "speechLocalServerUnavailable": "Máy chủ giọng nói cục bộ (TTS) chưa chạy. Hãy khởi động bằng `yarn local-ai:start` trong thư mục enjoy, rồi thử lại."
     },
     "jobStatus": {
       "completed": "Đã tạo xong nội dung",
@@ -2180,12 +2180,31 @@
     "testHint": "Dịch một câu ngắn sang ngôn ngữ mẹ đẻ của bạn.",
     "testing": "Kiểm thử…",
     "testSuccess": "Công cụ dịch đang hoạt động: {{result}}",
-    "testFailed": "Công cụ dịch thất bại: {{error}}"
+    "testFailed": "Công cụ dịch thất bại: {{error}}",
+    "unavailable": "Máy chủ dịch cục bộ (Hy-MT3) chưa chạy. Hãy khởi động bằng `yarn local-ai:start` trong thư mục enjoy, rồi thử lại."
   },
   "localAsrServerName": "Server địa phương (tương thích với OpenAI)",
   "localAsrServerDescription": "Chuyển giọng nói thành văn bản trên máy tính này thông qua một máy chủ phát âm tương thích với OpenAI, chẳng hạn như Nemotron ASR do rapid-mlx cung cấp. Không cần mật khẩu API; hãy khởi động máy chủ trước khi chuyển giọng nói thành văn bản.",
   "localAsrServerBaseUrl": "URL cơ sở máy chủ",
-  "learningAsrLocalServerUnavailable": "Server chuyển giọng nói thành văn bản địa phương không đang chạy. Khởi động nó, sau đó thử lại.",
+  "learningAsrLocalServerUnavailable": "Máy chủ chuyển giọng nói thành văn bản cục bộ (ASR) chưa chạy. Hãy khởi động bằng `yarn local-ai:start` trong thư mục enjoy, rồi thử lại.",
   "localTtsServerName": "Máy chủ địa phương (OpenAI-tương thích)",
-  "localTtsServerDescription": "Tạo giọng nói trên máy tính này thông qua một máy chủ phát âm tương thích với OpenAI, chẳng hạn như Kokoro được cung cấp bởi rapid-mlx. Không cần khóa API; hãy khởi động máy chủ trước khi tạo giọng nói. Chọn giọng nói đã được thiết lập sẵn hoặc nhập bất kỳ ID giọng nói nào mà máy chủ hỗ trợ."
+  "localTtsServerDescription": "Tạo giọng nói trên máy tính này thông qua một máy chủ phát âm tương thích với OpenAI, chẳng hạn như Kokoro được cung cấp bởi rapid-mlx. Không cần khóa API; hãy khởi động máy chủ trước khi tạo giọng nói. Chọn giọng nói đã được thiết lập sẵn hoặc nhập bất kỳ ID giọng nói nào mà máy chủ hỗ trợ.",
+  "localAiStatus": {
+    "title": "Máy chủ cục bộ",
+    "description": "Dịch, chuyển giọng nói thành văn bản và giọng nói đều dùng một máy chủ trên máy này. Khởi động chúng bằng `yarn local-ai:start` trong thư mục enjoy.",
+    "refresh": "Làm mới",
+    "runTest": "Chạy yêu cầu thử",
+    "checking": "Đang kiểm tra…",
+    "failed": "Không thể kiểm tra các máy chủ",
+    "role": {
+      "translation": "Máy chủ dịch",
+      "asr": "Máy chủ chuyển giọng nói",
+      "tts": "Máy chủ giọng nói"
+    },
+    "state": {
+      "ready": "Sẵn sàng",
+      "not_running": "Đã dừng",
+      "not_ready": "Chưa sẵn sàng"
+    }
+  }
 }

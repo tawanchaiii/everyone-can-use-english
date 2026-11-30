@@ -10,8 +10,9 @@
 use super::seams::{Reason, SeamBounds, SeamMerge, merge_aligned_windows};
 use super::windows::{AudioWindow, Range, encode_pcm_window, plan_audio_windows};
 use super::{PcmWav, code, decode_16k_mono, parse_pcm_wav, plan_transcript_alignment, speech};
-use crate::alignment::{self, Entry, study};
+use crate::alignment::{self, Entry, Kind, study};
 use crate::asr::{AsrError, Format, Options, Provider, Transcript};
+use crate::commands::echogarden::encode_wave;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::future::Future;
@@ -199,10 +200,40 @@ impl Job<'_> {
             text.to_string(),
             self.language.clone(),
         );
-        let aligned = tauri::async_runtime::spawn_blocking(move || {
-            study::align_study_window(&samples[window], &owned, &language, start, end - start)
-        })
-        .await
+        let aligned = if language == "zh" && self.provider.can_force_align() {
+            // eSpeak and DTW cannot time Chinese: the server's aligner times each character
+            // and jieba groups them into words (ADR-032).
+            let wav =
+                encode_wave(&[samples[window].to_vec()], alignment::SAMPLE_RATE).map_err(failed)?;
+            let segments = self
+                .provider
+                .force_align(&wav, &owned, &language)
+                .await
+                .map_err(|mut error| {
+                    error.range.get_or_insert((start, end));
+                    error
+                })?;
+            let tokens: Vec<Entry> = segments
+                .into_iter()
+                .map(|s| Entry {
+                    kind: Kind::Word,
+                    text: s.text,
+                    start_time: s.start,
+                    end_time: s.end,
+                    timeline: Vec::new(),
+                    offsets: None,
+                })
+                .collect();
+            tauri::async_runtime::spawn_blocking(move || {
+                study::align_study_tokens(&tokens, &owned, start, end - start)
+            })
+            .await
+        } else {
+            tauri::async_runtime::spawn_blocking(move || {
+                study::align_study_window(&samples[window], &owned, &language, start, end - start)
+            })
+            .await
+        }
         .map_err(failed)?;
         let mut aligned = aligned.map_err(|mut error| {
             error.range.get_or_insert((start, end));

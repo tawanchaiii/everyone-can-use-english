@@ -91,6 +91,8 @@ pub enum Provider {
     },
 }
 
+/// The local server's forced aligner: times known text against audio, one segment per Han character.
+const LOCAL_ALIGNER_MODEL: &str = "qwen3-aligner";
 pub const MAI_MODEL: &str = "microsoft/mai-transcribe-2";
 pub const MAI_ENDPOINT: &str = "https://openrouter.ai/api/v1/audio/transcriptions";
 const DEFAULT_OPENAI_BASE_URL: &str = "https://api.openai.com/v1";
@@ -196,6 +198,58 @@ impl Provider {
             key: key.trim().to_string(),
             model,
         })
+    }
+
+    /// Only the local server has a forced aligner.
+    pub fn can_force_align(&self) -> bool {
+        matches!(self, Provider::LocalServer { .. })
+    }
+
+    /// Time `text` inside `audio` (WAV) with the local server's aligner: the segments it
+    /// returns, in order and relative to the audio start.
+    pub async fn force_align(
+        &self,
+        audio: &[u8],
+        text: &str,
+        language: &str,
+    ) -> AsrResult<Vec<Segment>> {
+        let Provider::LocalServer { endpoint, .. } = self else {
+            return fail("asr_failed", "This provider has no forced aligner.");
+        };
+        // The server rejects word granularity; it answers one segment per character.
+        let form = Form::new()
+            .part("file", audio_part(audio, Format::Wav))
+            .text("model", LOCAL_ALIGNER_MODEL)
+            .text("response_format", "verbose_json")
+            .text("language", language.to_string())
+            .text("text", text.to_string());
+        let request = client()?.post(guard(endpoint)?).multipart(form);
+        let response = send_json(request, SHORT_TIMEOUT, "Local forced aligner", true).await?;
+        let invalid = || -> AsrResult<Vec<Segment>> {
+            fail(
+                "asr_invalid_response",
+                "Local forced aligner returned invalid segments.",
+            )
+        };
+        let Some(items) = response["segments"].as_array() else {
+            return invalid();
+        };
+        let mut segments = Vec::with_capacity(items.len());
+        for item in items {
+            let (Some(text), Some(start), Some(end)) = (
+                item["text"].as_str(),
+                item["start"].as_f64(),
+                item["end"].as_f64(),
+            ) else {
+                return invalid();
+            };
+            segments.push(Segment {
+                text: text.to_string(),
+                start,
+                end,
+            });
+        }
+        Ok(segments)
     }
 
     pub async fn transcribe(&self, audio: &[u8], options: &Options<'_>) -> AsrResult<Transcript> {

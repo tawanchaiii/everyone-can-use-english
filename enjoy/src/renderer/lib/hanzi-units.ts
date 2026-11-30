@@ -141,13 +141,14 @@ export function searchHanzi(
   }
   const plain = plainPinyin(q);
   const escaped = q.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const meaning = new RegExp(`\\b${escaped}`);
+  // Whole English words only, and 3+ letters: "ta" must not match "talent".
+  const meaning = q.length >= 3 ? new RegExp(`\\b${escaped}\\b`) : null;
   const rank = (e: HanziEntry) =>
     e.plain === plain
       ? 0
       : e.plain.startsWith(plain)
         ? 1
-        : e.meanings.some((m) => meaning.test(m))
+        : meaning && e.meanings.some((m) => meaning.test(m))
           ? 2
           : 3;
   return index

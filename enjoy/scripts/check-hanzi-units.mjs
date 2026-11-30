@@ -40,6 +40,8 @@ for (const c of ["他", "她", "它"]) assert.ok(chars("ta").includes(c), `ta �
 assert.ok(chars("tā").includes("他"));
 assert.ok(chars("lv").includes("绿"), "lv → 绿");
 assert.ok(chars("water").includes("水"), "water → 水");
+assert.ok(chars("ta").every((c) => index.find((e) => e.char === c).plain.startsWith("ta")), "ta → pinyin matches only");
+assert.ok(!chars("dou").includes("呀"), "dou → no meaning prefix matches");
 assert.ok(chars("zh").length > 0 && chars("zh").length <= 60);
 assert.deepEqual(chars("   "), []);
 assert.deepEqual(chars("(("), []);

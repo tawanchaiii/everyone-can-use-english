@@ -78,7 +78,7 @@ export const AudioCard = (props: {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="size-6 rounded-lg bg-white/90 text-ej-ink flex items-center justify-center shadow-ej"
+                className="size-6 rounded-lg bg-white/90 text-neutral-900 flex items-center justify-center shadow-ej"
               >
                 <MoreVerticalIcon className="size-3.5" />
               </button>

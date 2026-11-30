@@ -61,15 +61,15 @@ async fn find_all(backend: &Backend, conn: &Connection, options: &Value) -> IpcR
 /// result is the video's, as in Electron.
 async fn create(backend: &Backend, conn: &Connection, uri: &Value, params: &Value) -> IpcResult {
     let uri = uri.as_str().unwrap_or_default();
-    let (file, source) = if uri.starts_with("http") {
-        let file = downloads::fetch_media(backend, uri).await?;
-        (file.display().to_string(), Some(Value::from(uri)))
+    let (file, source, title) = if uri.starts_with("http") {
+        let (file, title) = downloads::fetch_media(backend, uri).await?;
+        (file.display().to_string(), Some(Value::from(uri)), title)
     } else {
-        (uri.to_string(), None)
+        (uri.to_string(), None, None)
     };
     let field = |attr: &str| params.get(attr).cloned();
     let build = Params {
-        name: field("name"),
+        name: field("name").or(title.map(Value::from)),
         description: None,
         source,
         cover_url: field("coverUrl"),

@@ -102,7 +102,8 @@ export const MediaAddButton = (props: { type?: "Audio" | "Video" }) => {
         .create(uri, { compressing })
         .then((media) => {
           toast.success(t("resourceAdded"));
-          navigate(`/${type.toLowerCase()}s/${media.id}`);
+          // A file added as audio may turn out to be a video (a YouTube link), and the reverse.
+          navigate(`/${(media.mediaType || type).toLowerCase()}s/${media.id}`);
         })
         .catch((err) => {
           toast.error(err.message);

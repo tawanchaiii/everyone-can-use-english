@@ -106,7 +106,7 @@ export const MediaCard = (props: {
           )}
 
           {language && (
-            <span className="absolute left-2 top-2 h-[18px] px-1.5 rounded-md bg-white/90 text-[10px] font-bold uppercase text-ej-ink flex items-center">
+            <span className="absolute left-2 top-2 h-[18px] px-1.5 rounded-md bg-white/90 text-[10px] font-bold uppercase text-neutral-900 flex items-center">
               {language}
             </span>
           )}

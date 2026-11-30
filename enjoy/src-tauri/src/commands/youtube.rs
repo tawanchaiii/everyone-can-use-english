@@ -161,14 +161,14 @@ async fn fetch(downloader: &Downloader, url: &str) -> Result<Video, String> {
 }
 
 /// `downloadWithYtDlp`: H.264 up to 720p with AAC, into a fresh `youtube-*` folder of the
-/// cache, as `video.mp4`.
+/// cache, as `video.mp4`, with the video's title.
 async fn download(
     libraries: Libraries,
     url: &str,
     cache: &Path,
     proxy: Option<ProxyConfig>,
     on_progress: impl Fn(f64, &str) + Send + 'static,
-) -> Result<PathBuf, String> {
+) -> Result<(PathBuf, String), String> {
     let directory = cache.join(format!("youtube-{}", uuid::Uuid::new_v4().simple()));
     std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
     let result = async {
@@ -208,7 +208,7 @@ async fn download(
             .map_err(|_| "yt-dlp download timed out".to_string())?
             .map_err(|error| error.to_string())?;
         if std::fs::metadata(&output).is_ok_and(|meta| meta.len() > 0) {
-            Ok(output)
+            Ok((output, video.title.clone()))
         } else {
             Err("yt-dlp did not produce a non-empty MP4 file".into())
         }
@@ -221,7 +221,7 @@ async fn download(
 }
 
 /// `autoDownload`: the downloaded file's path.
-pub async fn auto_download(backend: &Backend, url: &str) -> Result<PathBuf, String> {
+pub async fn auto_download(backend: &Backend, url: &str) -> Result<(PathBuf, String), String> {
     let video_id = assert_allowed_yt_url(url)?;
     let proxy = proxy(backend)?;
     let paths = MediaPaths::from_backend(backend)?;
@@ -377,11 +377,12 @@ mod tests {
         .unwrap();
         assert_eq!(video.id, "jNQXAC9IVRw");
         println!("title: {}, duration: {:?}", video.title, video.duration);
-        let file = download(libraries, url, dir.path(), None, |p, s| {
+        let (file, title) = download(libraries, url, dir.path(), None, |p, s| {
             println!("{p:.0}% {s}")
         })
         .await
         .unwrap();
+        assert_eq!(title, video.title);
         println!(
             "{} bytes at {}",
             std::fs::metadata(&file).unwrap().len(),

@@ -10,6 +10,10 @@ use serde::Serialize;
 use std::sync::LazyLock;
 
 const TIME_TOLERANCE: f64 = 0.65;
+/// How close to a window's cut a word must start (or end) to count as clipped by it.
+const CUT_TOLERANCE: f64 = 0.05;
+/// How close two differently spelled words must start to count as one word (ADR-029).
+const SAME_START: f64 = 0.1;
 // A splice alone must not create a gap that the strict source-coverage gate
 // will necessarily classify as meaningful: 0.6s plus 0.15s per word edge.
 const COVERAGE_SAFE_SPLICE_GAP: f64 = 0.9;
@@ -189,6 +193,37 @@ fn join_splits(items: &[Item], words: &[Entry], other: &[Item]) -> Vec<Item> {
     joined
 }
 
+/// Two keys one edit apart (an insertion, a deletion or a substitution).
+fn one_edit_apart(a: &str, b: &str) -> bool {
+    let (a, b): (Vec<char>, Vec<char>) = (a.chars().collect(), b.chars().collect());
+    let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
+    if long.len() - short.len() > 1 {
+        return false;
+    }
+    let prefix = short.iter().zip(&long).take_while(|(x, y)| x == y).count();
+    if prefix == long.len() {
+        return false;
+    }
+    let skip = usize::from(short.len() == long.len());
+    short[prefix + skip.min(short.len() - prefix)..] == long[prefix + 1..]
+}
+
+/// The same word at the same time: the same key within 0.65 s, or (ADR-029, an intended
+/// difference from Electron) a key one edit apart that starts within 0.1 s, as one window
+/// hearing "and" where the other heard "an". Numbers and words under three letters must
+/// match exactly.
+fn same_word(a: &Item, b: &Item) -> bool {
+    if a.key == b.key {
+        return (a.center - b.center).abs() <= TIME_TOLERANCE;
+    }
+    let spelled = |key: &str| !key.starts_with('\u{0}') && key.chars().count() >= 2;
+    (a.start - b.start).abs() <= SAME_START
+        && a.key.chars().count().max(b.key.chars().count()) >= 3
+        && spelled(&a.key)
+        && spelled(&b.key)
+        && one_edit_apart(&a.key, &b.key)
+}
+
 fn center(word: &Entry) -> f64 {
     (word.start_time + word.end_time) / 2.0
 }
@@ -270,9 +305,7 @@ pub(super) fn plan_seam(left: &[Entry], right: &[Entry], bounds: &SeamBounds<'_>
     }
     let a = join_splits(&a, left, &b);
     let b = join_splits(&b, right, &a);
-    let can_match = |i: usize, j: usize| {
-        a[i].key == b[j].key && (a[i].center - b[j].center).abs() <= TIME_TOLERANCE
-    };
+    let can_match = |i: usize, j: usize| same_word(&a[i], &b[j]);
     // Longest common subsequence, scores[i][j] for a[i..] and b[j..].
     let width = b.len() + 1;
     let mut scores = vec![0u16; (a.len() + 1) * width];
@@ -306,11 +339,9 @@ pub(super) fn plan_seam(left: &[Entry], right: &[Entry], bounds: &SeamBounds<'_>
     if anchors < 2 {
         return failure(Reason::MissingAnchor, anchors);
     }
-    let interior = |items: &[Item], from: usize, to: usize| {
-        let keys: Vec<&str> = items[from..=to].iter().map(|x| x.key.as_str()).collect();
-        keys.join(" ")
-    };
-    if interior(&a, first.0, last.0) != interior(&b, first.1, last.1) {
+    let (inner_a, inner_b) = (&a[first.0..=last.0], &b[first.1..=last.1]);
+    let same_key = |x: &Item, y: &Item| x.key == y.key || same_word(x, y);
+    if inner_a.len() != inner_b.len() || inner_a.iter().zip(inner_b).any(|(x, y)| !same_key(x, y)) {
         return failure(Reason::Disagreement, anchors);
     }
     let mut a_matched = vec![false; a.len()];
@@ -328,12 +359,27 @@ pub(super) fn plan_seam(left: &[Entry], right: &[Entry], bounds: &SeamBounds<'_>
             .all(|x| x.start + 1e-6 >= left_final_end);
     // A clipped edge word may differ; an extra or missing word near the actual cut may not.
     let edge_margin = 0.45f64.min((end - start) / 5.0);
+    // A word the cut itself clipped may span more of the other window's words than the
+    // margin ("Reconsumption" against "memory consumption."), so it moves its edge to its
+    // own far end, at most a third of the overlap in. An intended difference from Electron
+    // (ADR-028).
+    let reach = (end - start) / 3.0;
+    let at_cut = |time: f64, cut: f64| (time - cut).abs() <= CUT_TOLERANCE;
+    let start_edge = match b.first() {
+        Some(x) if !b_matched[0] && at_cut(x.start, start) => {
+            (start + edge_margin).max(right[x.index].end_time.min(start + reach))
+        }
+        _ => start + edge_margin,
+    };
+    let end_edge = match a.last() {
+        Some(x) if !a_matched[a.len() - 1] && at_cut(left[x.index].end_time, end) => {
+            (end - edge_margin).min(x.start.max(end - reach))
+        }
+        _ => end - edge_margin,
+    };
     let unmatched_interior = |items: &[Item], matched: &[bool], ignore: &dyn Fn(usize) -> bool| {
         items.iter().enumerate().any(|(index, x)| {
-            !matched[index]
-                && !ignore(index)
-                && x.center > start + edge_margin
-                && x.center < end - edge_margin
+            !matched[index] && !ignore(index) && x.center > start_edge && x.center < end_edge
         })
     };
     if unmatched_interior(&a, &a_matched, &|_| false)
@@ -446,5 +492,90 @@ mod tests {
         let split = words("twenty@1.0-1.3 one@1.35-1.6 seven@1.7-2.0");
         let other = words("twentyone@0.9-1.1 twenty@1.0-1.3 one@1.35-1.6 seven@1.7-2.0");
         assert_eq!(join_splits(&items(&split), &split, &items(&other)).len(), 3);
+    }
+
+    #[test]
+    fn a_word_the_cut_clipped_may_cover_more_than_the_edge_margin() {
+        // The 43-47 s seam of "Tauri in 100 Seconds" on the local nemotron server: the right
+        // window starts inside "memory consumption" and hears one word.
+        let left = words(
+            "and@41.92-42.14 more@42.14-42.34 efficient@42.34-42.80 memory@42.98-43.18 \
+             consumption.@43.18-43.76 It@43.76-43.94 also@43.94-44.26 takes@44.26-44.48 \
+             security@44.48-44.90 very@44.90-45.16 seriously@45.16-45.78 and@45.78-46.02 \
+             provides@46.02-46.36 an@46.36-46.48 isolation.@46.48-46.98",
+        );
+        let right = |first: &str| {
+            words(&format!(
+                "{first} it@43.72-43.92 also@43.92-44.14 takes@44.14-44.48 \
+                 security@44.48-44.88 very@44.88-45.16 seriously@45.16-45.78 and@45.78-45.98 \
+                 provides@45.98-46.34 an@46.34-46.50 isolation@46.50-47.00 pattern@47.00-47.42"
+            ))
+        };
+        let bounds = SeamBounds {
+            overlap_start_time: 43.0,
+            overlap_end_time: 47.0,
+            boundary_time: 45.0,
+            silence_verified: false,
+            language: Some("en"),
+        };
+        let merged = merge_aligned_windows(&left, &right("Reconsumption@43.00-43.72"), &bounds);
+        assert_eq!(merged.reason, Reason::Matched);
+        let texts: Vec<&str> = merged.words.iter().map(|w| w.text.as_str()).collect();
+        assert!(texts.starts_with(&["and", "more", "efficient", "memory", "consumption."]));
+        assert_eq!(
+            texts.iter().filter(|t| **t == "very").count(),
+            1,
+            "{texts:?}"
+        );
+        assert_eq!(texts.last(), Some(&"pattern"));
+
+        // A different word that starts after the cut is a real disagreement, as before.
+        // (`late` keeps its clipped word unmatched: "reconsumption" is no edit of "it".)
+        let late = merge_aligned_windows(&left, &right("Reconsumption@43.20-43.72"), &bounds);
+        assert_eq!(late.reason, Reason::Disagreement);
+    }
+
+    #[test]
+    fn a_word_spelled_one_edit_apart_at_the_same_time_still_anchors_the_seam() {
+        // The 133-137 s seam of "Tauri in 100 Seconds": "and access" against "an access".
+        let left = words(
+            "with@132.98-133.15 a@133.15-133.22 single@133.23-133.52 line@133.53-133.73 \
+             of@133.78-133.80 code@133.83-134.10 from@134.10-134.33 the@134.33-134.40 \
+             Tower@134.43-134.73 API@134.78-135.31 and@135.43-135.62 access@135.62-136.15 \
+             to@136.17-136.30 any@136.30-136.51 API.@136.55-137.00",
+        );
+        let right = |an: &str| {
+            words(&format!(
+                "With@133.00-133.15 a@133.15-133.22 single@133.24-133.52 line@133.53-133.72 \
+                 of@133.77-133.81 code@133.83-134.10 from@134.10-134.30 the@134.30-134.39 \
+                 Tower@134.44-134.73 API,@134.78-135.33 {an} access@135.61-136.15 \
+                 to@136.17-136.31 any@136.31-136.52 API@136.56-136.93 method@136.94-137.32"
+            ))
+        };
+        let bounds = SeamBounds {
+            overlap_start_time: 133.0,
+            overlap_end_time: 137.0,
+            boundary_time: 135.0,
+            silence_verified: false,
+            language: Some("en"),
+        };
+        let merged = merge_aligned_windows(&left, &right("an@135.45-135.52"), &bounds);
+        assert_eq!(merged.reason, Reason::Matched);
+        let texts: Vec<&str> = merged.words.iter().map(|w| w.text.as_str()).collect();
+        assert_eq!(
+            texts.iter().filter(|t| t.starts_with("access")).count(),
+            1,
+            "{texts:?}"
+        );
+        assert_eq!(texts.last(), Some(&"method"));
+
+        // The same spelling difference 0.3 s apart, or two edits apart, still disagrees.
+        let later = merge_aligned_windows(&left, &right("an@135.73-135.80"), &bounds);
+        assert_eq!(later.reason, Reason::Disagreement);
+        let other = merge_aligned_windows(&left, &right("in@135.45-135.52"), &bounds);
+        assert_eq!(other.reason, Reason::Disagreement);
+        assert!(one_edit_apart("tauri", "taui") && one_edit_apart("rye", "rae"));
+        assert!(!one_edit_apart("rye", "rai") && !one_edit_apart("and", "in"));
+        assert!(!one_edit_apart("api", "api"));
     }
 }

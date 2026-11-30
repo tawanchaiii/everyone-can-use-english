@@ -48,7 +48,7 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "ffmpeg:build": "bash scripts/build-ffmpeg.sh",
-    "tauri:build":"node scripts/prepare-tauri-binaries.mjs && tauri build --config src-tauri/tauri.bundle.conf.json"
+    "tauri:build": "node scripts/prepare-tauri-binaries.mjs && tauri build --config src-tauri/tauri.bundle.conf.json"
   },
   "keywords": [],
   "author": {
@@ -221,6 +221,7 @@
     "@agentclientprotocol/codex-acp": "1.10.0",
     "@agentclientprotocol/sdk": "1.4.0",
     "@andrkrn/ffprobe-static": "^5.2.0",
+    "@fontsource-variable/noto-sans-sc": "5.3.1",
     "@modelcontextprotocol/sdk": "1.30.0",
     "@tauri-apps/api": "2.13.0",
     "@xyflow/react": "12.11.6",

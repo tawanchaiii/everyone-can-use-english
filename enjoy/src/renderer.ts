@@ -27,6 +27,8 @@
  */
 
 import { getNetworkPolicyDiagnostics, type NetworkPolicyDiagnostics } from "./lib/network-policy";
+// Chinese text (transcripts, Hanzi) renders in Noto Sans SC; 101 unicode-range slices, bundled offline.
+import "@fontsource-variable/noto-sans-sc/wght.css";
 import "./index.css";
 import "./renderer/index";
 

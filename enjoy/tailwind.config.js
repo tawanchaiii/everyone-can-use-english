@@ -55,12 +55,12 @@ module.exports = {
         xxxs: "0.5rem",
       },
       fontFamily: {
-        sans: ["Be Vietnam Pro", "IBM Plex Sans Thai Looped", "Noto Sans", ...defaultTheme.fontFamily.sans],
+        sans: ["Be Vietnam Pro", "IBM Plex Sans Thai Looped", "Noto Sans", "Noto Sans SC Variable", ...defaultTheme.fontFamily.sans],
         // English reading content: articles, transcripts, lesson bodies.
-        literata: ["Literata", "IBM Plex Sans Thai Looped", ...defaultTheme.fontFamily.serif],
+        literata: ["Literata", "IBM Plex Sans Thai Looped", "Noto Sans SC Variable", ...defaultTheme.fontFamily.serif],
         // Existing font-code utilities display IPA, not source code.
-        code: ["CharisSIL", "IBM Plex Sans Thai Looped", "Noto Sans", ...defaultTheme.fontFamily.sans],
-        ipa: ["CharisSIL", "IBM Plex Sans Thai Looped", "Noto Sans", ...defaultTheme.fontFamily.sans],
+        code: ["CharisSIL", "IBM Plex Sans Thai Looped", "Noto Sans", "Noto Sans SC Variable", ...defaultTheme.fontFamily.sans],
+        ipa: ["CharisSIL", "IBM Plex Sans Thai Looped", "Noto Sans", "Noto Sans SC Variable", ...defaultTheme.fontFamily.sans],
       },
       colors: {
         border: "hsl(var(--border))",

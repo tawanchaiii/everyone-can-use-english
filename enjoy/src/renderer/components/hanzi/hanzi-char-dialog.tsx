@@ -1,0 +1,101 @@
+import { useEffect, useRef, useState } from "react";
+import HanziWriter from "hanzi-writer";
+import { t } from "i18next";
+import { RotateCcwIcon } from "lucide-react";
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@renderer/components/ui";
+import { HskWord, pinyinOfChar } from "@renderer/lib/hanzi-units";
+
+const loadStrokes = (
+  char: string,
+  onComplete: (data: any) => void,
+  onError: (err?: unknown) => void
+) => {
+  fetch(`./assets/hanzi/${char.codePointAt(0)!.toString(16)}.json`)
+    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+    .then(onComplete)
+    .catch(onError);
+};
+
+export const HanziCharDialog = (props: {
+  char: string | null;
+  words: HskWord[];
+  onClose: () => void;
+}) => {
+  const { char, words, onClose } = props;
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const writer = useRef<HanziWriter>();
+  const [failed, setFailed] = useState(false);
+
+  // `box` is state because Radix mounts the dialog content after `char` is set.
+  useEffect(() => {
+    if (!char || !box) return;
+    setFailed(false);
+    box.innerHTML = "";
+    writer.current = HanziWriter.create(box, char, {
+      width: 200,
+      height: 200,
+      padding: 10,
+      charDataLoader: loadStrokes,
+      onLoadCharDataError: () => setFailed(true),
+      onLoadCharDataSuccess: () => writer.current?.animateCharacter(),
+    });
+    return () => {
+      writer.current?.cancelQuiz();
+      writer.current = undefined;
+    };
+  }, [char, box]);
+
+  const using = char ? words.filter((w) => w.word.includes(char)) : [];
+
+  return (
+    <Dialog open={!!char} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="text-ej-ink">
+            {char}{" "}
+            <span className="text-sm font-normal text-ej-muted">
+              {char && pinyinOfChar(char, using)}
+            </span>
+          </DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col items-center gap-2">
+          <div
+            ref={setBox}
+            className="rounded-ej-lg border border-ej-line bg-ej-surface"
+          />
+          {failed && (
+            <div className="text-xs text-ej-bad">{t("hanzi.loadFailed")}</div>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => writer.current?.animateCharacter()}
+          >
+            <RotateCcwIcon className="size-3.5 mr-1" />
+            {t("hanzi.replay")}
+          </Button>
+        </div>
+        <div>
+          <div className="ej-label mb-1 text-ej-muted">{t("hanzi.words")}</div>
+          <ul className="max-h-48 overflow-y-auto divide-y divide-ej-line text-sm">
+            {using.map((w) => (
+              <li key={w.word} className="flex gap-3 py-1.5">
+                <span className="text-ej-ink">{w.word}</span>
+                <span className="text-ej-muted">{w.pinyin}</span>
+                <span className="min-w-0 flex-1 truncate text-ej-ink2">
+                  {w.meaning}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};

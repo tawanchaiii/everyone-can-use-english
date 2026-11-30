@@ -12,6 +12,7 @@ import Audios from "./pages/audios";
 import Videos from "./pages/videos";
 import Stories from "./pages/stories";
 import LearningStudio from "./pages/learning-studio";
+import Hanzi from "./pages/hanzi";
 import Story from "./pages/story";
 import Documents from "./pages/documents";
 import Document from "./pages/document";
@@ -149,6 +150,14 @@ export default createHashRouter([
         element: (
           <ProtectedPage>
             <LearningStudio />
+          </ProtectedPage>
+        ),
+      },
+      {
+        path: "/hanzi",
+        element: (
+          <ProtectedPage>
+            <Hanzi />
           </ProtectedPage>
         ),
       },

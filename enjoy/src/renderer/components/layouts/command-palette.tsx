@@ -4,6 +4,7 @@ import {
   BookMarkedIcon,
   BookOpenIcon,
   BotIcon,
+  CaseSensitiveIcon,
   HeadphonesIcon,
   HomeIcon,
   LanguagesIcon,
@@ -43,6 +44,7 @@ const ROUTES: PaletteEntry[] = [
   { id: "r-documents", title: "sidebar.documents", kind: "titleBar.screen", href: "/documents", Icon: NewspaperIcon },
   { id: "r-stories", title: "sidebar.stories", kind: "titleBar.screen", href: "/stories", Icon: BookOpenIcon },
   { id: "r-studio", title: "sidebar.learningStudio", kind: "titleBar.screen", href: "/learning-studio", Icon: BookMarkedIcon },
+  { id: "r-hanzi", title: "sidebar.hanzi", kind: "titleBar.screen", href: "/hanzi", Icon: CaseSensitiveIcon },
   { id: "r-conversations", title: "sidebar.aiAssistant", kind: "titleBar.screen", href: "/conversations", Icon: BotIcon },
   { id: "r-assess", title: "pronunciationAssessment", kind: "titleBar.screen", href: "/pronunciation_assessments", Icon: SpeechIcon },
   { id: "r-vocabulary", title: "sidebar.vocabulary", kind: "titleBar.screen", href: "/vocabulary", Icon: BookMarkedIcon },
@@ -59,7 +61,7 @@ export const CommandPalette = (props: {
 }) => {
   const { open, onOpenChange } = props;
   const { t } = useTranslation();
-  const { EnjoyApp, nativeLanguage } = useContext(AppSettingsProviderContext);
+  const { EnjoyApp, nativeLanguage, learningLanguage } = useContext(AppSettingsProviderContext);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [media, setMedia] = useState<PaletteEntry[]>([]);
@@ -107,7 +109,11 @@ export const CommandPalette = (props: {
   }, [open]);
 
   const results = useMemo(() => {
-    const routes = hasBilingualDictionary(nativeLanguage) ? ROUTES : ROUTES.filter((route) => route.href !== "/dictionary");
+    const routes = ROUTES.filter(
+      (route) =>
+        (route.href !== "/dictionary" || hasBilingualDictionary(nativeLanguage)) &&
+        (route.href !== "/hanzi" || learningLanguage?.startsWith("zh"))
+    );
     const all = [...routes.map((route) => ({ ...route, title: t(route.title), kind: t(route.kind) })), ...media];
     const keyword = query.trim().toLowerCase();
     if (!keyword) return all.slice(0, MAX_RESULTS);
@@ -118,7 +124,7 @@ export const CommandPalette = (props: {
           .includes(keyword)
       )
       .slice(0, MAX_RESULTS);
-  }, [query, media, t, nativeLanguage]);
+  }, [query, media, t, nativeLanguage, learningLanguage]);
 
   useEffect(() => setActiveIndex(0), [query]);
 

@@ -28,6 +28,7 @@ import {
   LibraryBigIcon,
   UserIcon,
   RepeatIcon,
+  CaseSensitiveIcon,
 } from "lucide-react";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { t } from "i18next";
@@ -56,7 +57,7 @@ type NavGroup = {
 };
 
 // The offline dictionary page is English-Vietnamese only.
-const navGroups = (showDictionary: boolean): NavGroup[] => [
+const navGroups = (showDictionary: boolean, showHanzi: boolean): NavGroup[] => [
   {
     items: [
       { href: "/", label: t("sidebar.home"), Icon: HomeIcon, exact: true },
@@ -76,6 +77,9 @@ const navGroups = (showDictionary: boolean): NavGroup[] => [
         Icon: LibraryBigIcon,
         testid: "sidebar-learning-studio",
       },
+      ...(showHanzi
+        ? [{ href: "/hanzi", label: t("sidebar.hanzi"), Icon: CaseSensitiveIcon }]
+        : []),
     ],
   },
   {
@@ -113,7 +117,7 @@ export const Sidebar = (props: {
   const { setIsCollapsed } = props;
   const location = useLocation();
   const activeTab = location.pathname;
-  const { EnjoyApp, displayPreferences, setDisplayPreferences, nativeLanguage } =
+  const { EnjoyApp, displayPreferences, setDisplayPreferences, nativeLanguage, learningLanguage } =
     useContext(AppSettingsProviderContext);
   const { forceRail } = useContext(LayoutProviderContext);
 
@@ -165,7 +169,7 @@ export const Sidebar = (props: {
         <SidebarHeader isCollapsed={isCollapsed} />
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 pb-3">
-          {navGroups(hasBilingualDictionary(nativeLanguage)).map((group, index) => (
+          {navGroups(hasBilingualDictionary(nativeLanguage), Boolean(learningLanguage?.startsWith("zh"))).map((group, index) => (
             <div key={group.label ?? `group-${index}`} className="mb-1.5">
               {group.label && !isCollapsed && (
                 <div className="ej-label px-2.5 pt-3 pb-1.5">{group.label}</div>

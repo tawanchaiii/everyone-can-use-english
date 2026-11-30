@@ -1348,6 +1348,9 @@
   },
   "customizeShortcutsRecording": "Nhấn phím…",
   "sourceCode": "Mã nguồn",
+  "licenses": "Giấy phép dữ liệu",
+  "viewLicense": "Xem giấy phép",
+  "licenseLoadFailed": "Không thể tải nội dung giấy phép.",
   "hotkeyDescriptions": {
     "quitApp": "Thoát ứng dụng",
     "openPreferences": "Mở bảng cài đặt",

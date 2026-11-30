@@ -3,6 +3,7 @@ import { useContext } from "react";
 import { ExternalLinkIcon } from "lucide-react";
 import { Button, toast } from "@renderer/components/ui";
 import { AppSettingsProviderContext } from "@renderer/context";
+import { Licenses } from "./licenses";
 
 export const About = () => {
   const { version, distribution, EnjoyApp } = useContext(
@@ -78,6 +79,8 @@ export const About = () => {
       >
         {t("feedback")}
       </button>
+
+      <Licenses />
     </div>
   );
 };

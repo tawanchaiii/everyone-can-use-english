@@ -10064,5 +10064,20 @@
     "source": "Unknown collection type.",
     "target": "ประเภทคอลเลกชันที่ไม่รู้จัก",
     "problems": []
+  },
+  "licenses": {
+    "source": "Data licenses",
+    "target": "ใบอนุญาตข้อมูล",
+    "problems": []
+  },
+  "viewLicense": {
+    "source": "View license",
+    "target": "ดูใบอนุญาต",
+    "problems": []
+  },
+  "licenseLoadFailed": {
+    "source": "Could not load the license text.",
+    "target": "ไม่สามารถโหลดข้อความใบอนุญาตได้",
+    "problems": []
   }
 }

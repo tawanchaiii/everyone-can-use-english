@@ -1,6 +1,6 @@
 # Flagged th translations
 
-1 of 2008 keys need review. Fix a row by adding the key to `overrides.th.json`, or edit the glossary and run with `--retry-flagged`.
+1 of 2011 keys need review. Fix a row by adding the key to `overrides.th.json`, or edit the glossary and run with `--retry-flagged`.
 
 ### `settings.index.assistantKeywords`
 - problems: no Thai text

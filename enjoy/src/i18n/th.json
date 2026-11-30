@@ -1354,6 +1354,9 @@
   },
   "customizeShortcutsRecording": "กดปุ่มหนึ่ง…",
   "sourceCode": "โค้ดต้นทาง",
+  "licenses": "ใบอนุญาตข้อมูล",
+  "viewLicense": "ดูใบอนุญาต",
+  "licenseLoadFailed": "ไม่สามารถโหลดข้อความใบอนุญาตได้",
   "hotkeyDescriptions": {
     "quitApp": "ออกจากแอป",
     "openPreferences": "เปิดแผงการตั้งค่า",

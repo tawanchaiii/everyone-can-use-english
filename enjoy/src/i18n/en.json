@@ -242,6 +242,7 @@
     "groupLearn": "LEARN",
     "groupPractice": "PRACTICE & TOOLS",
     "learningStudio": "Learning studio",
+    "hanzi": "Hanzi",
     "localData": "Local data",
     "profileStats": "Profile & stats",
     "dataLibrary": "Data & library",
@@ -2229,5 +2230,15 @@
       "not_running": "Stopped",
       "not_ready": "Not ready"
     }
+  },
+  "hanzi": {
+    "description": "Characters from the HSK 3.0 word list, in units of 20.",
+    "progress": "{{known}} of {{total}} characters known",
+    "unit": "Unit {{n}}",
+    "replay": "Replay animation",
+    "words": "Words",
+    "loadFailed": "Could not load Hanzi data.",
+    "searchPlaceholder": "Search by character, pinyin or meaning",
+    "noResults": "No characters match."
   }
 }

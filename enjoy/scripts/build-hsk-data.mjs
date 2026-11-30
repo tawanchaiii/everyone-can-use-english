@@ -4,6 +4,7 @@
 //
 // Outputs (committed):
 //   src/constants/hsk.json                 [{ word, pinyin, level, frequency, meaning }]
+//   src/constants/hsk-chars.json           { char: HSK 2.0 level } for HSK 3.0 characters in HSK 2.0
 //   assets/hanzi/<codepoint hex>.json      hanzi-writer-data stroke files, byte-identical
 //   assets/hanzi/ARPHICPL.TXT              Arphic Public License, byte-identical
 //   assets/licenses/complete-hsk-vocabulary.txt   MIT text at the pinned commit
@@ -24,6 +25,7 @@ const WRITER_INTEGRITY =
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = {
   hsk: path.join(root, "src/constants/hsk.json"),
+  hsk2: path.join(root, "src/constants/hsk-chars.json"),
   hanzi: path.join(root, "assets/hanzi"),
   licenses: path.join(root, "assets/licenses"),
 };
@@ -53,11 +55,21 @@ fs.writeFileSync(path.join(tmp, "h.tgz"), tgz);
 if (spawnSync("tar", ["xzf", "h.tgz"], { cwd: tmp }).status !== 0) fail("tar failed");
 const pkg = path.join(tmp, "package");
 
+// complete.json lists a surname reading first for many characters (都 "Dū: surname Du"
+// before "dōu: all"). Take the first common reading: lowercase pinyin, not a variant
+// pointer. Proper nouns such as 中国 have no such form and keep their first one.
+const commonForm = (forms) =>
+  forms.find(
+    (f) =>
+      /^\p{Ll}/u.test(f.transcriptions.pinyin) &&
+      !/^(old |unofficial )?variant of/i.test(f.meanings[0] ?? "")
+  ) ?? forms[0];
+
 const words = [];
 for (const e of JSON.parse(complete)) {
   const levels = e.level.filter((l) => /^new-[1-7]$/.test(l)).map((l) => Number(l.slice(4)));
   if (!levels.length) continue;
-  const form = e.forms[0];
+  const form = commonForm(e.forms);
   words.push({
     word: e.simplified,
     pinyin: form.transcriptions.pinyin,
@@ -68,6 +80,16 @@ for (const e of JSON.parse(complete)) {
 }
 words.sort((a, b) => a.level - b.level || a.frequency - b.frequency);
 const chars = [...new Set(words.flatMap((w) => [...w.word]).filter(isHan))];
+
+// HSK 2.0 level of each character: the lowest "old-N" of any word containing it, over the
+// whole list (HSK 2.0 words missing from HSK 3.0 count too, e.g. 第).
+const hsk2 = {};
+for (const e of JSON.parse(complete)) {
+  const old = e.level.filter((l) => /^old-[1-6]$/.test(l)).map((l) => Number(l.slice(4)));
+  if (!old.length) continue;
+  for (const ch of e.simplified) if (isHan(ch)) hsk2[ch] = Math.min(hsk2[ch] ?? 9, ...old);
+}
+const charsHsk2 = Object.fromEntries(chars.filter((c) => c in hsk2).map((c) => [c, hsk2[c]]));
 
 const selfCheck = () => {
   let bytes = 0;
@@ -82,9 +104,9 @@ const selfCheck = () => {
     fail("ARPHICPL.TXT differs from the tarball");
   const extra = fs.readdirSync(out.hanzi).filter((f) => /^[0-9a-f]+\.json$/.test(f)).length;
   if (extra !== chars.length) fail(`${extra} stroke files on disk, ${chars.length} characters needed`);
-  const shipped = JSON.parse(fs.readFileSync(out.hsk, "utf8"));
-  if (shipped.length !== words.length) fail("hsk.json word count differs");
-  console.log(`self-check ok: ${words.length} words, ${chars.length} characters, ${bytes} bytes`);
+  if (fs.readFileSync(out.hsk, "utf8") !== JSON.stringify(words)) fail("hsk.json differs from a fresh build");
+  if (fs.readFileSync(out.hsk2, "utf8") !== JSON.stringify(charsHsk2)) fail("hsk-chars.json differs from a fresh build");
+  console.log(`self-check ok: ${words.length} words, ${chars.length} characters (${Object.keys(charsHsk2).length} in HSK 2.0), ${bytes} bytes`);
 };
 
 if (!checkOnly) {
@@ -99,6 +121,7 @@ if (!checkOnly) {
   fs.copyFileSync(path.join(pkg, "ARPHICPL.TXT"), path.join(out.hanzi, "ARPHICPL.TXT"));
   fs.writeFileSync(path.join(out.licenses, "complete-hsk-vocabulary.txt"), await fetchBuf(`${VOCAB_BASE}/LICENSE`));
   fs.writeFileSync(out.hsk, JSON.stringify(words));
+  fs.writeFileSync(out.hsk2, JSON.stringify(charsHsk2));
 }
 selfCheck();
 fs.rmSync(tmp, { recursive: true, force: true });

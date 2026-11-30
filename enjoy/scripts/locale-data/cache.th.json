@@ -10079,5 +10079,50 @@
     "source": "Could not load the license text.",
     "target": "ไม่สามารถโหลดข้อความใบอนุญาตได้",
     "problems": []
+  },
+  "sidebar.hanzi": {
+    "source": "Hanzi",
+    "target": "ตัวอักษรจีน",
+    "problems": []
+  },
+  "hanzi.description": {
+    "source": "Characters from the HSK 3.0 word list, in units of 20.",
+    "target": "ตัวอักษรจากรายการคำ HSK 3.0 ในหน่วย 20 ตัว",
+    "problems": []
+  },
+  "hanzi.progress": {
+    "source": "{{known}} of {{total}} characters known",
+    "target": "{{known}} จาก {{total}} อักขระที่รู้จัก",
+    "problems": []
+  },
+  "hanzi.unit": {
+    "source": "Unit {{n}}",
+    "target": "หน่วย {{n}}",
+    "problems": []
+  },
+  "hanzi.replay": {
+    "source": "Replay animation",
+    "target": "แอนิเมชันรีเพลย์",
+    "problems": []
+  },
+  "hanzi.words": {
+    "source": "Words",
+    "target": "คำศัพท์",
+    "problems": []
+  },
+  "hanzi.loadFailed": {
+    "source": "Could not load Hanzi data.",
+    "target": "ไม่สามารถโหลดข้อมูลฮั่นจื่อได้",
+    "problems": []
+  },
+  "hanzi.searchPlaceholder": {
+    "source": "Search by character, pinyin or meaning",
+    "target": "ค้นหาโดยอักษร ปินยิน หรือความหมาย",
+    "problems": []
+  },
+  "hanzi.noResults": {
+    "source": "No characters match.",
+    "target": "ไม่มีอักขระที่ตรงกัน",
+    "problems": []
   }
 }

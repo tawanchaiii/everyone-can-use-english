@@ -22,6 +22,7 @@ import { ConversationShortcuts } from "@renderer/components";
 import { EjIconButton } from "@renderer/components/enjoy";
 import { TimelineEntry } from "echogarden/dist/utilities/Timeline.d.js";
 import { convertWordIpaToNormal } from "@/utils";
+import { pinyinOf } from "@renderer/lib/word-reading";
 import { useCopyToClipboard } from "@uidotdev/usehooks";
 import { cn } from "@renderer/lib/utils";
 
@@ -72,15 +73,17 @@ export const MediaCaptionActions = (props: {
 
   const handleCopy = () => {
     if (displayIpa) {
+      const language = transcription.language || learningLanguage;
       const text = caption.timeline
         .map((word) => {
-          const ipas = word.timeline.map((entry) =>
-            entry.timeline.map((phoneme) => phoneme.text).join("")
+          const ipas = (word.timeline || []).map((entry) =>
+            (entry.timeline || []).map((phoneme) => phoneme.text).join("")
           );
           return `${word.text}(${
-            (transcription.language || learningLanguage).startsWith("en")
+            pinyinOf(word.text, language) ??
+            (language.startsWith("en")
               ? convertWordIpaToNormal(ipas, { mappings: ipaMappings }).join("")
-              : ipas.join("")
+              : ipas.join(""))
           })`;
         })
         .join(" ");

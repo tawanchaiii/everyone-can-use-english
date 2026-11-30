@@ -1,5 +1,6 @@
 import { TimelineEntry } from "echogarden/dist/utilities/Timeline.d.js";
 import { convertWordIpaToNormal } from "@/utils";
+import { pinyinOf } from "@renderer/lib/word-reading";
 
 /** A token is a word only when it carries letters or digits; punctuation is inert. */
 export const isLexical = (token: string) => /[\p{L}\p{N}]/u.test(token);
@@ -86,6 +87,7 @@ export const captionIpas = (
   ipaMappings: any
 ): string[] =>
   caption.timeline.map((word) =>
+    pinyinOf(word.text, language) ??
     (word.timeline || [])
       .map((entry: any) =>
         entry.timeline && language.startsWith("en")

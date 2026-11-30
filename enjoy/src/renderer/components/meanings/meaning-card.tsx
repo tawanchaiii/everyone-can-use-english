@@ -1,5 +1,6 @@
 import { t } from "i18next";
 import { useState } from "react";
+import { pinyinOf } from "@renderer/lib/word-reading";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import type { LocalMeaning, LocalStudyLookup } from "../../../types/local-study-api";
 
@@ -30,9 +31,9 @@ export const MeaningCard = (props: {
         {pos && (
           <span className="text-xs italic text-ej-muted">{pos}</span>
         )}
-        {pronunciation && (
+        {(pinyinOf(word) || pronunciation) && (
           <span className="font-ipa text-xs text-ej-accent-ink">
-            /{pronunciation}/
+            {pinyinOf(word) ?? `/${pronunciation}/`}
           </span>
         )}
         {lemma && lemma !== word && (

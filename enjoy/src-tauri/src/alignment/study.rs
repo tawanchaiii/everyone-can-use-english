@@ -877,6 +877,7 @@ mod repair_tests {
 }
 
 #[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "tests fail loudly")]
 mod chinese_tests {
     use super::*;
 

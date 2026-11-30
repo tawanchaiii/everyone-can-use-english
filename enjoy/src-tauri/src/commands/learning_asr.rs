@@ -886,6 +886,12 @@ mod tests {
             words.len(),
             started.elapsed().as_secs_f64()
         );
+        for word in words.iter().take(8) {
+            println!(
+                "word {:?} {:.2}-{:.2}",
+                word.text, word.start_time, word.end_time
+            );
+        }
         println!("validation {}", result["validation"]);
         println!("transcript {transcript}");
         // Chinese is short enough for the whole path, which the local server prefers.

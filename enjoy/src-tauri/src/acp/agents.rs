@@ -16,6 +16,9 @@ pub struct AgentSpec {
     pub npx_package: Option<&'static str>,
     /// The agent's own CLI. Without an ACP program, its presence only picks the reason.
     pub cli: Option<&'static str>,
+    /// The variable that points the adapter at that CLI (`acp-client.ts` `CODEX_PATH`,
+    /// `CLAUDE_CODE_EXECUTABLE`), so it runs the user's install, not its bundled copy.
+    pub cli_env: Option<&'static str>,
     /// ADR-023: OpenCode gets the MCP server through its config with Code Mode off.
     pub mcp_via_config: bool,
 }
@@ -26,6 +29,7 @@ pub const AGENTS: [AgentSpec; 4] = [
         programs: &[("opencode", &["acp"])],
         npx_package: None,
         cli: None,
+        cli_env: None,
         mcp_via_config: true,
     },
     AgentSpec {
@@ -33,6 +37,7 @@ pub const AGENTS: [AgentSpec; 4] = [
         programs: &[("gemini", &["--acp"])],
         npx_package: None,
         cli: None,
+        cli_env: None,
         mcp_via_config: false,
     },
     AgentSpec {
@@ -40,6 +45,7 @@ pub const AGENTS: [AgentSpec; 4] = [
         programs: &[("claude-agent-acp", &[]), ("claude-code-acp", &[])],
         npx_package: Some("@agentclientprotocol/claude-agent-acp"),
         cli: Some("claude"),
+        cli_env: Some("CLAUDE_CODE_EXECUTABLE"),
         mcp_via_config: false,
     },
     AgentSpec {
@@ -47,6 +53,7 @@ pub const AGENTS: [AgentSpec; 4] = [
         programs: &[("codex-acp", &[])],
         npx_package: Some("@agentclientprotocol/codex-acp"),
         cli: Some("codex"),
+        cli_env: Some("CODEX_PATH"),
         mcp_via_config: false,
     },
 ];
@@ -99,6 +106,10 @@ pub fn resolve(
         .unwrap_or_default();
     let mut env = proxy.to_vec();
     env.push(("PATH".into(), path));
+    let cli = spec.cli.and_then(|cli| find_in(cli, dirs));
+    if let (Some(var), Some(found)) = (spec.cli_env, &cli) {
+        env.push((var.into(), found.to_string_lossy().into_owned()));
+    }
     for (program, args) in spec.programs {
         if let Some(found) = find_in(program, dirs) {
             return Ok(Launch {
@@ -120,13 +131,11 @@ pub fn resolve(
             None => Err("acp_adapter_missing"),
         };
     }
-    Err(
-        if spec.cli.is_some_and(|cli| find_in(cli, dirs).is_some()) {
-            "acp_adapter_missing"
-        } else {
-            "native_unavailable"
-        },
-    )
+    Err(if cli.is_some() {
+        "acp_adapter_missing"
+    } else {
+        "native_unavailable"
+    })
 }
 
 /// `OPENCODE_CONFIG_CONTENT` for one session: our MCP server as a remote server with
@@ -221,6 +230,15 @@ mod tests {
         install(empty.path(), "npx");
         let launch = resolve(spec("codex").unwrap(), &dirs, &[]).unwrap();
         assert_eq!(launch.args, ["-y", "@agentclientprotocol/codex-acp"]);
+        // The adapter runs the installed CLI, not the copy npx bundles with it.
+        let codex = std::fs::canonicalize(empty.path().join("codex")).unwrap();
+        assert!(
+            launch
+                .env
+                .contains(&("CODEX_PATH".into(), codex.to_string_lossy().into_owned())),
+            "{:?}",
+            launch.env
+        );
         install(empty.path(), "codex-acp");
         assert!(
             resolve(spec("codex").unwrap(), &dirs, &[])

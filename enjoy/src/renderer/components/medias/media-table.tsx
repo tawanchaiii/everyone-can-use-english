@@ -26,6 +26,9 @@ const COLUMNS =
   "minmax(200px, 2.2fr) 80px 90px 80px 130px 110px 40px";
 const COLUMNS_FLUID =
   "minmax(200px, 2.2fr) 80px 90px 80px 130px 110px minmax(120px, 1fr) 110px 40px";
+// Both tracks go through variables: an inline grid-template-columns would beat the
+// fluid: class, and the two extra fluid cells would wrap onto a second line.
+const GRID = { "--cols": COLUMNS, "--cols-fluid": COLUMNS_FLUID } as React.CSSProperties;
 
 const statusOf = (item: MediaRow) => {
   if (item.transcribing)
@@ -61,13 +64,8 @@ export const MediaTable = (props: {
     <div className="rounded-[14px] border border-ej-line bg-ej-surface overflow-x-auto">
       <div className="min-w-[820px]">
         <div
-          className="grid items-center gap-3 px-4 h-9 border-b border-ej-line ej-label fluid:[grid-template-columns:var(--cols-fluid)]"
-          style={
-            {
-              gridTemplateColumns: COLUMNS,
-              "--cols-fluid": COLUMNS_FLUID,
-            } as React.CSSProperties
-          }
+          className="grid items-center gap-3 px-4 h-9 border-b border-ej-line ej-label [grid-template-columns:var(--cols)] fluid:[grid-template-columns:var(--cols-fluid)]"
+          style={GRID}
         >
           <div>{t("models.audio.name")}</div>
           <div>{t("language")}</div>
@@ -85,13 +83,8 @@ export const MediaTable = (props: {
           return (
             <div
               key={item.id}
-              className="grid items-center gap-3 px-4 h-[58px] border-b border-ej-line last:border-b-0 hover:bg-ej-surface2/60 transition-colors duration-ej fluid:[grid-template-columns:var(--cols-fluid)]"
-              style={
-                {
-                  gridTemplateColumns: COLUMNS,
-                  "--cols-fluid": COLUMNS_FLUID,
-                } as React.CSSProperties
-              }
+              className="grid items-center gap-3 px-4 h-[58px] border-b border-ej-line last:border-b-0 hover:bg-ej-surface2/60 transition-colors duration-ej [grid-template-columns:var(--cols)] fluid:[grid-template-columns:var(--cols-fluid)]"
+              style={GRID}
             >
               <div className="min-w-0 flex items-center gap-2.5">
                 <GradientCover

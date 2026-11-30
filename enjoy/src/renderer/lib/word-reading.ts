@@ -15,7 +15,3 @@ export const pinyinOf = (word: string, language?: string) => {
   if (!chinese) return undefined;
   return pinyin(word, { toneType: "symbol", type: "array", nonZh: "removed" }).join("");
 };
-
-/** What to show as the pronunciation of a word: pinyin for Chinese, else its IPA. */
-export const wordReading = (word: string, ipa?: string, language?: string) =>
-  pinyinOf(word, language) ?? ipa;

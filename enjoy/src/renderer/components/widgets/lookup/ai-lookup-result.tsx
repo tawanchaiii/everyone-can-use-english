@@ -87,10 +87,10 @@ export const AiLookupResult = (props: {
                   {result.meaning.pos}
                 </span>
               )}
-              {(pinyinOf(word, learningLanguage) ||
+              {(pinyinOf(word) ||
                 result.meaning?.pronunciation) && (
                 <span className="text-sm font-code mr-2">
-                  {pinyinOf(word, learningLanguage) ??
+                  {pinyinOf(word) ??
                     `/${result.meaning.pronunciation.replaceAll("/", "")}/`}
                 </span>
               )}

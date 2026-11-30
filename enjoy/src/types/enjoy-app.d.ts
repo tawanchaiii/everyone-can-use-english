@@ -224,6 +224,20 @@ type EnjoyAppType = {
     ) => Promise<string>;
     cleanUp: () => Promise<void>;
   };
+  collections: {
+    findAll: (kind: CollectionKind) => Promise<CollectionType[]>;
+    create: (kind: CollectionKind, name: string) => Promise<CollectionType>;
+    rename: (id: string, name: string) => Promise<CollectionType>;
+    destroy: (id: string) => Promise<void>;
+    addItems: (id: string, targetIds: string[]) => Promise<CollectionType>;
+    removeItems: (id: string, targetIds: string[]) => Promise<CollectionType>;
+    moveItem: (
+      id: string,
+      targetId: string,
+      toIndex: number
+    ) => Promise<CollectionType>;
+    forTarget: (kind: CollectionKind, targetId: string) => Promise<string[]>;
+  };
   recordings: {
     findAll: (where: any) => Promise<RecordingType[]>;
     findOne: (where: any) => Promise<RecordingType>;

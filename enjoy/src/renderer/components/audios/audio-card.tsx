@@ -15,6 +15,7 @@ import { MediaCard, MediaCardStatus } from "@renderer/components/enjoy";
 import { formatDuration } from "@renderer/lib/utils";
 import { resolveDisplayResource } from "@renderer/lib/retired-resource";
 import { t } from "i18next";
+import type { ReactNode } from "react";
 
 const statusOf = (audio: Partial<AudioType>): MediaCardStatus => {
   if (audio.transcribing) return "processing";
@@ -33,8 +34,10 @@ export const AudioCard = (props: {
   className?: string;
   onDelete?: () => void;
   onEdit?: () => void;
+  /** Extra dropdown entries, such as the collection actions. */
+  menuItems?: ReactNode;
 }) => {
-  const { audio, className, onDelete, onEdit } = props;
+  const { audio, className, onDelete, onEdit, menuItems } = props;
   const status = statusOf(audio);
   const coverResource = resolveDisplayResource(audio.coverUrl);
 
@@ -73,7 +76,7 @@ export const AudioCard = (props: {
         ) : undefined
       }
       actions={
-        onDelete || onEdit ? (
+        onDelete || onEdit || menuItems ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -90,6 +93,7 @@ export const AudioCard = (props: {
                   {t("edit")}
                 </DropdownMenuItem>
               )}
+              {menuItems}
               {onDelete && (
                 <DropdownMenuItem
                   className="cursor-pointer gap-2 text-ej-bad focus:text-ej-bad"

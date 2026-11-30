@@ -87,6 +87,7 @@ pub async fn dispatch_backend(
         chat_messages,
         audios,
         videos,
+        collections,
         ffmpeg,
         audiowaveform,
         echogarden,

@@ -48,6 +48,11 @@ import {
 import { audiosReducer } from "@renderer/reducers";
 import { useDebounce } from "@uidotdev/usehooks";
 import { LANGUAGES } from "@/constants";
+import {
+  CollectionFilter,
+  CollectionItemMenu,
+  useCollections,
+} from "@renderer/components/collections";
 
 export const AudiosComponent = () => {
   const { addDblistener, removeDbListener } = useContext(DbProviderContext);
@@ -67,13 +72,27 @@ export const AudiosComponent = () => {
 
   const [tab, setTab] = useState("grid");
 
+  // null shows the whole library; a collection id lists its members in the user's order.
+  const [collectionId, setCollectionId] = useState<string | null>(null);
+  const {
+    collections,
+    reload: reloadCollections,
+    nameDialog,
+    create: createCollection,
+    rename: renameCollection,
+  } = useCollections("Audio", {
+    onCreated: (collection, targetId) => {
+      if (!targetId) setCollectionId(collection.id);
+    },
+  });
+
   useEffect(() => {
     addDblistener(onAudiosUpdate);
 
     return () => {
       removeDbListener(onAudiosUpdate);
     };
-  }, []);
+  }, [collectionId]);
 
   useEffect(() => {
     EnjoyApp.cacheObjects.get("audios-page-tab").then((value) => {
@@ -92,7 +111,8 @@ export const AudiosComponent = () => {
     const { offset = audios.length } = options || {};
 
     setLoading(true);
-    const limit = 20;
+    // A collection is shown whole, so a move or remove can refetch the exact order.
+    const limit = collectionId ? undefined : 20;
 
     let order = [];
     switch (orderBy) {
@@ -126,9 +146,10 @@ export const AudiosComponent = () => {
         order,
         where,
         query: debouncedQuery,
+        collectionId,
       })
       .then((_audios) => {
-        setHasMore(_audios.length >= limit);
+        setHasMore(!!limit && _audios.length >= limit);
 
         if (offset === 0) {
           dispatchAudios({ type: "set", records: _audios });
@@ -151,8 +172,9 @@ export const AudiosComponent = () => {
     if (model === "Audio") {
       if (action === "destroy") {
         dispatchAudios({ type: "destroy", record });
+        reloadCollections();
       } else if (action === "create") {
-        dispatchAudios({ type: "create", record });
+        if (!collectionId) dispatchAudios({ type: "create", record });
       } else if (action === "update") {
         dispatchAudios({ type: "update", record });
       }
@@ -170,7 +192,25 @@ export const AudiosComponent = () => {
 
   useEffect(() => {
     fetchAudios({ offset: 0 });
-  }, [debouncedQuery, language, orderBy]);
+  }, [debouncedQuery, language, orderBy, collectionId]);
+
+  const onCollectionChanged = () => {
+    reloadCollections();
+    if (collectionId) fetchAudios({ offset: 0 });
+  };
+
+  const collectionMenu = (id: string, index: number) => (
+    <CollectionItemMenu
+      kind="Audio"
+      targetId={id}
+      collections={collections}
+      active={
+        collectionId ? { id: collectionId, index, count: audios.length } : null
+      }
+      onCreate={createCollection}
+      onChanged={onCollectionChanged}
+    />
+  );
 
   return (
     <>
@@ -216,6 +256,18 @@ export const AudiosComponent = () => {
           placeholder={t("library.searchPlaceholder")}
         />
 
+        <CollectionFilter
+          collections={collections}
+          value={collectionId}
+          onChange={setCollectionId}
+          onCreate={createCollection}
+          onRename={renameCollection}
+          onDeleted={() => {
+            setCollectionId(null);
+            reloadCollections();
+          }}
+        />
+
         <Select value={language} onValueChange={setLanguage}>
           <SelectTrigger className={`${EJ_CONTROL_CLASS} w-[128px]`}>
             <SelectValue />
@@ -232,24 +284,26 @@ export const AudiosComponent = () => {
           </SelectContent>
         </Select>
 
-        <Select value={orderBy} onValueChange={setOrderBy}>
-          <SelectTrigger className={`${EJ_CONTROL_CLASS} w-[176px]`}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="updatedAtDesc">{t("updatedAtDesc")}</SelectItem>
-              <SelectItem value="createdAtDesc">{t("createdAtDesc")}</SelectItem>
-              <SelectItem value="createdAtAsc">{t("createdAtAsc")}</SelectItem>
-              <SelectItem value="recordingsDurationDesc">
-                {t("recordingsDurationDesc")}
-              </SelectItem>
-              <SelectItem value="recordingsCountDesc">
-                {t("recordingsCountDesc")}
-              </SelectItem>
-            </SelectGroup>
-          </SelectContent>
-        </Select>
+        {!collectionId && (
+          <Select value={orderBy} onValueChange={setOrderBy}>
+            <SelectTrigger className={`${EJ_CONTROL_CLASS} w-[176px]`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="updatedAtDesc">{t("updatedAtDesc")}</SelectItem>
+                <SelectItem value="createdAtDesc">{t("createdAtDesc")}</SelectItem>
+                <SelectItem value="createdAtAsc">{t("createdAtAsc")}</SelectItem>
+                <SelectItem value="recordingsDurationDesc">
+                  {t("recordingsDurationDesc")}
+                </SelectItem>
+                <SelectItem value="recordingsCountDesc">
+                  {t("recordingsCountDesc")}
+                </SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        )}
 
         <div className="ml-auto flex items-center gap-2">
           <span className="text-xs text-ej-muted ej-tabular">
@@ -286,12 +340,13 @@ export const AudiosComponent = () => {
         )
       ) : tab === "grid" ? (
         <EjMediaGrid>
-          {audios.map((audio) => (
+          {audios.map((audio, index) => (
             <AudioCard
               audio={audio}
               key={audio.id}
               onEdit={() => setEditing(audio)}
               onDelete={() => setDeleting(audio)}
+              menuItems={collectionMenu(audio.id, index)}
             />
           ))}
         </EjMediaGrid>
@@ -301,6 +356,7 @@ export const AudiosComponent = () => {
           items={audios}
           onEdit={(audio) => setEditing(audio)}
           onDelete={(audio) => setDeleting(audio)}
+          menuItems={(item, index) => collectionMenu(item.id, index)}
         />
       )}
 
@@ -311,6 +367,8 @@ export const AudiosComponent = () => {
           </Button>
         </div>
       )}
+
+      {nameDialog}
 
       <Dialog
         open={!!editing}

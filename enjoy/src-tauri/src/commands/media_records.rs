@@ -4,6 +4,7 @@
 //! only videos have. Importing a file of the other kind hands over to that kind's model,
 //! as `buildFromLocalFile` does.
 
+use super::collections;
 use super::sequelize::{self, changed, col, content_id, now_iso, stamped, text, truthy};
 use super::transcriptions;
 use crate::backend::{Backend, Connected, EventSink, notify};
@@ -497,9 +498,25 @@ pub async fn find_all(
         find.clauses.push("`name` LIKE ?".into());
         find.params.push(format!("%{query}%").into());
     }
-    find = match options.get("order") {
-        Some(order) => find.order_value(&m.model, Some(order))?,
-        None => find.order_by(&m.model, "updatedAt", "DESC")?,
+    // Inside a collection the user's order wins; its params follow the WHERE ones, as the
+    // ORDER BY text does.
+    find = if let Some(collection) = options.get("collectionId").filter(|id| !id.is_null()) {
+        let collection = rows::encode(collection, Kind::Text);
+        find.clauses.push(
+            "`id` IN (SELECT `target_id` FROM `collection_items` WHERE `collection_id` = ?)"
+                .into(),
+        );
+        find.order.push(format!(
+            "(SELECT `position` FROM `collection_items` WHERE `collection_id` = ? AND `target_id` = `{}`.`id`)",
+            m.model.table
+        ));
+        find.params.extend([collection.clone(), collection]);
+        find
+    } else {
+        match options.get("order") {
+            Some(order) => find.order_value(&m.model, Some(order))?,
+            None => find.order_by(&m.model, "updatedAt", "DESC")?,
+        }
     }
     .page(options.get("limit"), options.get("offset"));
     let mut loaded = Vec::new();
@@ -615,6 +632,7 @@ async fn destroy_row(
                 .join(format!("{}.jpg", text(data.get("md5")))),
         );
     }
+    collections::forget_target(conn, id).await?;
     let tables: &[&str] = if m.is_video() {
         &["recordings"]
     } else {

@@ -1416,6 +1416,26 @@
     "hideOnlineSuggestions": "Hide online suggestions",
     "addChannel": "Add channel"
   },
+  "collections": {
+    "allItems": "All items",
+    "new": "New collection…",
+    "create": "New collection",
+    "rename": "Rename collection",
+    "delete": "Delete collection",
+    "deleteConfirmation": "Delete the collection \"{{name}}\"? Its items stay in your library.",
+    "name": "Collection name",
+    "addTo": "Add to collection",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "removeFrom": "Remove from collection",
+    "errors": {
+      "collection_name_required": "Enter a name for the collection.",
+      "collection_name_taken": "A collection with this name already exists.",
+      "collection_not_found": "This collection no longer exists.",
+      "collection_target_missing": "This item is no longer in your library.",
+      "collection_kind_invalid": "Unknown collection type."
+    }
+  },
   "library": {
     "audios": "Audios",
     "videos": "Videos",

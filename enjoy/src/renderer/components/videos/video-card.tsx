@@ -14,7 +14,7 @@ import {
 import { MediaCard, MediaCardStatus } from "@renderer/components/enjoy";
 import { formatDuration } from "@renderer/lib/utils";
 import { t } from "i18next";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { getYoutubeThumbnailUrl } from "@/utils/youtube";
 import { resolveDisplayResource } from "@renderer/lib/retired-resource";
 
@@ -35,8 +35,10 @@ export const VideoCard = (props: {
   className?: string;
   onDelete?: () => void;
   onEdit?: () => void;
+  /** Extra dropdown entries, such as the collection actions. */
+  menuItems?: ReactNode;
 }) => {
-  const { video, className, onDelete, onEdit } = props;
+  const { video, className, onDelete, onEdit, menuItems } = props;
   const fallbackCover = resolveDisplayResource(video.coverUrl);
   const preferredCoverUrl =
     resolveDisplayResource(getYoutubeThumbnailUrl(video.source)).url ||
@@ -86,7 +88,7 @@ export const VideoCard = (props: {
         ) : undefined
       }
       actions={
-        onDelete || onEdit ? (
+        onDelete || onEdit || menuItems ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
@@ -103,6 +105,7 @@ export const VideoCard = (props: {
                   {t("edit")}
                 </DropdownMenuItem>
               )}
+              {menuItems}
               {onDelete && (
                 <DropdownMenuItem
                   className="cursor-pointer gap-2 text-ej-bad focus:text-ej-bad"

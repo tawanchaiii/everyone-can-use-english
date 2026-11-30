@@ -1410,6 +1410,26 @@
     "hideOnlineSuggestions": "Ẩn đề xuất trực tuyến",
     "addChannel": "Thêm kênh"
   },
+  "collections": {
+    "allItems": "Tất cả mục",
+    "new": "Bộ sưu tập mới...",
+    "create": "Bộ sưu tập mới",
+    "rename": "Đổi tên bộ sưu tập",
+    "delete": "Xóa bộ sưu tập",
+    "deleteConfirmation": "Xóa bộ sưu tập \"{{name}}\"? Các vật phẩm của nó sẽ vẫn ở trong thư viện của bạn.",
+    "name": "Tên bộ sưu tập",
+    "addTo": "Thêm vào bộ sưu tập",
+    "moveUp": "Di lên",
+    "moveDown": "Di xuống",
+    "removeFrom": "Xóa khỏi bộ sưu tập",
+    "errors": {
+      "collection_name_required": "Nhập tên cho bộ sưu tập.",
+      "collection_name_taken": "Bộ sưu tập có tên này đã tồn tại.",
+      "collection_not_found": "Bộ sưu tập này không còn tồn tại nữa.",
+      "collection_target_missing": "Đây không còn trong thư viện của bạn nữa.",
+      "collection_kind_invalid": "Loại bộ sưu tập không rõ."
+    }
+  },
   "library": {
     "audios": "Âm thanh",
     "videos": "Video",

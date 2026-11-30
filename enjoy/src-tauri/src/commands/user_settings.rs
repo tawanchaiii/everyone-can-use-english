@@ -17,9 +17,10 @@ pub async fn handle(backend: &Backend, channel: &str, args: &[Value]) -> Option<
             Ok(connected) => cloudflare_transcribe_config(&connected).await,
             Err(error) => Err(error),
         },
-        "user-settings-get" if key == AZURE_OPENAI => {
-            Err(crate::ipc::not_ported("user-settings-get:azure_openai"))
-        }
+        "user-settings-get" if key == AZURE_OPENAI => match backend.connected().await {
+            Ok(connected) => get(&connected, key).await.map(locked_azure_provider_config),
+            Err(error) => Err(error),
+        },
         "user-settings-get" => match backend.connected().await {
             Ok(connected) => get(&connected, key).await,
             Err(error) => Err(error),
@@ -102,6 +103,23 @@ pub async fn delete(connected: &Connected, key: Option<&str>) -> Result<(), Stri
         None => rows::execute(&conn, "DELETE FROM `user_settings`", vec![]).await?,
     };
     Ok(())
+}
+
+/// `readAzureProviderConfig`: the saved Azure OpenAI config without its key. Reading
+/// Electron's safeStorage is not ported, so a saved key reads as a locked one, which the
+/// renderer shows as "enter the key again"; failing instead stopped every provider loading.
+fn locked_azure_provider_config(saved: Value) -> Value {
+    match saved {
+        Value::Null => Value::Null,
+        Value::Object(mut config) => {
+            if config.remove("encryptedKey").is_some() {
+                config.remove("key");
+                config.insert("credentialError".into(), "azure_key_unavailable".into());
+            }
+            Value::Object(config)
+        }
+        _ => serde_json::json!({ "credentialError": "azure_key_unavailable" }),
+    }
 }
 
 /// `getCloudflareTranscribeConfig()`: the base URL, and whether a token is saved,
@@ -189,5 +207,42 @@ mod tests {
         assert_eq!(get(&connected, "hotkeys").await.unwrap(), Value::Null);
         delete(&connected, None).await.unwrap();
         assert_eq!(get(&connected, "language").await.unwrap(), Value::Null);
+    }
+
+    #[tokio::test]
+    async fn the_azure_provider_reads_without_its_key_so_other_providers_still_load() {
+        let tmp = tempfile::tempdir().unwrap();
+        let library = tmp.path().join("EnjoyLibrary");
+        std::fs::create_dir_all(&library).unwrap();
+        let settings = crate::settings::SettingsStore::new(&tmp.path().join("settings"));
+        settings
+            .set("library", json!(library.display().to_string()))
+            .unwrap();
+        settings
+            .set("user", json!({"id": "local", "name": "Local"}))
+            .unwrap();
+        let backend = Backend::new(settings, tmp.path().join("Documents"), Box::new(|_, _| {}));
+        let call = |channel: &'static str, args: Vec<Value>| {
+            let backend = &backend;
+            async move { handle(backend, channel, &args).await.unwrap() }
+        };
+        crate::ipc::dispatch_backend(&backend, "db-connect", &[])
+            .await
+            .unwrap()
+            .unwrap();
+        let read = || call("user-settings-get", vec![json!(AZURE_OPENAI)]);
+        assert_eq!(read().await.unwrap(), Value::Null);
+
+        let saved = json!({"endpoint": "https://x.openai.azure.com", "encryptedKey": "djEwAAAA", "models": {"default": "gpt"}});
+        let connected = backend.connected().await.unwrap();
+        set(&connected, AZURE_OPENAI, saved).await.unwrap();
+        assert_eq!(
+            read().await.unwrap(),
+            json!({"endpoint": "https://x.openai.azure.com", "models": {"default": "gpt"}, "credentialError": "azure_key_unavailable"})
+        );
+        set(&connected, AZURE_OPENAI, json!({"endpoint": "https://y"}))
+            .await
+            .unwrap();
+        assert_eq!(read().await.unwrap(), json!({"endpoint": "https://y"}));
     }
 }

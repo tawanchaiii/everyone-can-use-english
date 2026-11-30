@@ -6,6 +6,7 @@
 use super::{Entry, Kind, SAMPLE_RATE, align};
 use crate::asr::AsrError;
 use icu_normalizer::ComposingNormalizerBorrowed;
+use jieba_rs::Jieba;
 use regex::Regex;
 use std::sync::LazyLock;
 use unicode_segmentation::UnicodeSegmentation;
@@ -34,6 +35,12 @@ static NON_LEXICAL: LazyLock<Regex> = LazyLock::new(|| pattern(r"[^\p{L}\p{M}\p{
 static UNIT: LazyLock<Regex> =
     LazyLock::new(|| pattern(r"[\p{L}\p{M}\p{N}]+(?:['.-][\p{L}\p{M}\p{N}]+)*"));
 
+static HAN: LazyLock<Regex> = LazyLock::new(|| pattern(r"\p{Han}"));
+/// A lexical unit of Chinese text is one Han character; any other run stays whole.
+static UNIT_PIECE: LazyLock<Regex> = LazyLock::new(|| pattern(r"\p{Han}|[^\p{Han}]+"));
+static JIEBA: LazyLock<Jieba> = LazyLock::new(Jieba::new);
+
+#[derive(Debug)]
 pub struct StudyAlignment {
     pub words: Vec<Entry>,
     pub omitted_phone_timings: usize,
@@ -69,6 +76,16 @@ pub fn lexical_units(text: &str) -> Vec<String> {
     UNIT.find_iter(&folded)
         .map(|m| lexical_key(m.as_str()))
         .filter(|k| !k.is_empty())
+        .flat_map(|k| {
+            if HAN.is_match(&k) {
+                UNIT_PIECE
+                    .find_iter(&k)
+                    .map(|m| m.as_str().to_string())
+                    .collect()
+            } else {
+                vec![k]
+            }
+        })
         .collect()
 }
 
@@ -77,16 +94,27 @@ pub fn equal_text(left: &str, right: &str) -> bool {
     lexical_units(left) == lexical_units(right)
 }
 
-/// `joinWordText`.
+/// Han, CJK punctuation and fullwidth forms: text that Chinese writes without spaces.
+fn is_cjk(c: char) -> bool {
+    matches!(c, '\u{3000}'..='\u{303F}' | '\u{3400}'..='\u{4DBF}' | '\u{4E00}'..='\u{9FFF}'
+        | '\u{F900}'..='\u{FAFF}' | '\u{FF00}'..='\u{FFEF}' | '\u{20000}'..='\u{2FFFF}')
+}
+
+/// `joinWordText`, except that no space goes next to Han or CJK punctuation, so Chinese
+/// words join back into the transcript they were cut from.
 pub fn join_word_text(words: &[Entry]) -> String {
     static BEFORE_CLOSING: LazyLock<Regex> = LazyLock::new(|| pattern(r"\s+([,.;:!?%)\]}])"));
     static AFTER_OPENING: LazyLock<Regex> = LazyLock::new(|| pattern(r"([\[({])\s+"));
     static CLOCK: LazyLock<Regex> = LazyLock::new(|| pattern(r"(\d):\s+(\d)"));
-    let joined = words
-        .iter()
-        .map(|w| w.text.as_str())
-        .collect::<Vec<_>>()
-        .join(" ");
+    let mut joined = String::new();
+    for word in words {
+        let glued = joined.chars().next_back().is_some_and(is_cjk)
+            || word.text.chars().next().is_some_and(is_cjk);
+        if !joined.is_empty() && !glued {
+            joined.push(' ');
+        }
+        joined.push_str(&word.text);
+    }
     let joined = BEFORE_CLOSING.replace_all(&joined, "$1");
     let joined = AFTER_OPENING.replace_all(&joined, "$1");
     // JS uses a lookahead for the digit after the colon; put it back.
@@ -100,13 +128,28 @@ struct Span {
     key: String,
 }
 
+/// One span per word; a run containing Han is cut into words by jieba (the same text always
+/// gives the same cut), and a cut piece without a lexical key is left to the text between spans.
 fn text_spans(text: &str) -> Vec<Span> {
+    let span = |text: &str, start: usize| Span {
+        text: text.into(),
+        start,
+        end: start + text.len(),
+        key: lexical_key(text),
+    };
     WORD.find_iter(text)
-        .map(|m| Span {
-            text: m.as_str().into(),
-            start: m.start(),
-            end: m.end(),
-            key: lexical_key(m.as_str()),
+        .flat_map(|m| {
+            if !HAN.is_match(m.as_str()) {
+                return vec![span(m.as_str(), m.start())];
+            }
+            let mut start = m.start();
+            let mut spans = Vec::new();
+            for piece in JIEBA.cut(m.as_str(), true) {
+                spans.push(span(piece.word, start));
+                start += piece.word.len();
+            }
+            spans.retain(|s| !s.key.is_empty());
+            spans
         })
         .collect()
 }
@@ -368,8 +411,19 @@ fn convert_words(
         previous_end = word.end_time;
     }
     let spans = text_spans(transcript);
+    let (words, omitted) = words_by_span(raw, &spans, transcript)?;
+    validate_study_words(&words, transcript, duration)?;
+    Ok((words, omitted))
+}
+
+/// One study word per transcript span, from the raw entries that make up its key.
+fn words_by_span(
+    raw: &[Entry],
+    spans: &[Span],
+    transcript: &str,
+) -> Result<(Vec<Entry>, usize), AsrError> {
     let (mut words, mut omitted) = (Vec::new(), 0);
-    for (span_index, start, end, _) in group_words(raw, &spans, false)? {
+    for (span_index, start, end, _) in group_words(raw, spans, false)? {
         let group = &raw[start..end];
         let (start_time, end_time) = (group[0].start_time, group[group.len() - 1].end_time);
         let children: Vec<Entry> = group.iter().flat_map(|w| w.timeline.clone()).collect();
@@ -377,14 +431,13 @@ fn convert_words(
         omitted += lost;
         words.push(Entry {
             kind: Kind::Word,
-            text: display_text(&spans, span_index, transcript),
+            text: display_text(spans, span_index, transcript),
             start_time,
             end_time,
             timeline: children,
             offsets: None,
         });
     }
-    validate_study_words(&words, transcript, duration)?;
     Ok((words, omitted))
 }
 
@@ -632,6 +685,36 @@ pub fn align_study_window(
     })
 }
 
+/// The Chinese counterpart of `align_study_window`: `tokens` are the forced aligner's
+/// entries (one per Han character, one per Latin or digit run), timed from the window start,
+/// which is `offset_seconds` into the media. Characters may have no duration of their own (the
+/// aligner gives some zero-length ones), so only the grouped words are checked and repaired.
+pub fn align_study_tokens(
+    tokens: &[Entry],
+    text: &str,
+    offset_seconds: f64,
+    duration_seconds: f64,
+) -> Result<StudyAlignment, AsrError> {
+    let (mut words, omitted) = words_by_span(tokens, &text_spans(text), text)?;
+    let repaired = validate_word_ranges(&words, text, 0.0, duration_seconds).is_err()
+        && repair_word_ranges(&mut words, 0.0, duration_seconds);
+    let words: Vec<Entry> = words
+        .into_iter()
+        .map(|w| offset_entry(w, offset_seconds))
+        .collect();
+    validate_word_ranges(
+        &words,
+        text,
+        offset_seconds,
+        offset_seconds + duration_seconds,
+    )?;
+    Ok(StudyAlignment {
+        words,
+        omitted_phone_timings: omitted,
+        repaired,
+    })
+}
+
 /// `sentencePieces`: Unicode sentence breaks, with a lone abbreviation merged into the next sentence.
 fn sentence_pieces(transcript: &str) -> Vec<(String, usize, usize)> {
     let mut merged: Vec<(String, usize, usize)> = Vec::new();
@@ -664,6 +747,15 @@ pub fn build_study_timeline(
 ) -> Result<Vec<Entry>, AsrError> {
     validate_study_words(words, transcript, duration)?;
     let spans = text_spans(transcript);
+    // Chinese words were cut per window or block; cut again across their seams, since the
+    // words and the transcript's spans must match one to one.
+    let regrouped;
+    let words = if HAN.is_match(transcript) {
+        regrouped = words_by_span(words, &spans, transcript)?.0;
+        &regrouped[..]
+    } else {
+        words
+    };
     let normalized: Vec<Entry> = words
         .iter()
         .enumerate()
@@ -781,5 +873,104 @@ mod repair_tests {
     fn leaves_valid_words_alone() {
         let mut words = vec![word("good", 0.0, 0.4), word("morning", 0.4, 0.9)];
         assert!(!repair_word_ranges(&mut words, 0.0, 1.0));
+    }
+}
+
+#[cfg(test)]
+mod chinese_tests {
+    use super::*;
+
+    const TEXT: &str = "学习一门GPT新语言需要3.5年时间。我每天早上七点起床！";
+
+    /// What the local aligner answered for this text: one segment per Han character, one per
+    /// Latin or digit run ("3.5" lost its dot and became "3", "5"), punctuation left out. "新"
+    /// has no length of its own, as the aligner sometimes answers.
+    fn tokens() -> Vec<Entry> {
+        let times = |texts: &str, from: f64| -> Vec<Entry> {
+            texts
+                .split('|')
+                .enumerate()
+                .map(|(i, text)| Entry {
+                    kind: Kind::Word,
+                    text: text.into(),
+                    start_time: from + i as f64 * 0.2,
+                    end_time: from + (i + 1) as f64 * 0.2,
+                    timeline: Vec::new(),
+                    offsets: None,
+                })
+                .collect()
+        };
+        let mut all = times("学|习|一|门|GPT|新|语|言|需|要|3|5|年|时|间", 0.0);
+        all[5].end_time = all[5].start_time;
+        all.extend(times("我|每|天|早|上|七|点|起|床", 4.0));
+        all
+    }
+
+    fn texts(words: &[Entry]) -> Vec<&str> {
+        words.iter().map(|w| w.text.as_str()).collect()
+    }
+
+    #[test]
+    fn a_lexical_unit_is_one_han_character() {
+        assert_eq!(
+            lexical_units("学习GPT，3.5年"),
+            ["学", "习", "gpt", "35", "年"]
+        );
+        assert_eq!(lexical_units("hello world"), ["hello", "world"]);
+    }
+
+    #[test]
+    fn groups_characters_into_jieba_words_and_validates() {
+        let aligned = align_study_tokens(&tokens(), TEXT, 10.0, 6.0).unwrap();
+        let words = &aligned.words;
+        assert!(texts(words).contains(&"学习"));
+        assert!(texts(words).contains(&"GPT"));
+        assert!(words.iter().any(|w| w.text.starts_with("3.5")));
+        let study = words.iter().find(|w| w.text == "学习").unwrap();
+        assert_eq!((study.start_time, study.end_time), (10.0, 10.4));
+        // A word starts at its first character and ends at its last.
+        let end = words.iter().find(|w| w.text.starts_with("时间")).unwrap();
+        assert_eq!(end.end_time, 10.0 + 0.2 * 15.0);
+        assert!(validate_word_ranges(words, TEXT, 10.0, 16.0).is_ok());
+        assert_eq!(join_word_text(words), TEXT);
+    }
+
+    #[test]
+    fn builds_sentences_on_chinese_full_stops() {
+        let aligned = align_study_tokens(&tokens(), TEXT, 0.0, 6.0).unwrap();
+        let sentences = build_study_timeline(&aligned.words, TEXT, 6.0).unwrap();
+        let sentence_texts: Vec<&str> = sentences.iter().map(|s| s.text.as_str()).collect();
+        assert_eq!(
+            sentence_texts,
+            ["学习一门GPT新语言需要3.5年时间。", "我每天早上七点起床！"]
+        );
+    }
+
+    #[test]
+    fn words_cut_on_other_boundaries_are_regrouped_into_the_transcript_words() {
+        // Per-character words, as a window seam can leave them.
+        let text = "学习一门新语言需要年时间。我每天早上七点起床！";
+        let mut characters: Vec<Entry> = tokens()
+            .into_iter()
+            .filter(|t| !matches!(t.text.as_str(), "GPT" | "3" | "5"))
+            .collect();
+        let mut previous_end = 0.0;
+        for t in &mut characters {
+            t.end_time = t.end_time.max(t.start_time + 0.1);
+            t.start_time = t.start_time.max(previous_end);
+            t.end_time = t.end_time.max(t.start_time + 0.1);
+            previous_end = t.end_time;
+        }
+        let sentences = build_study_timeline(&characters, text, 6.0).unwrap();
+        assert_eq!(sentences.len(), 2);
+        assert!(sentences[0].timeline.iter().any(|w| w.text == "学习"));
+    }
+
+    #[test]
+    fn a_missing_token_is_a_review_error() {
+        let mut tokens = tokens();
+        tokens.remove(4);
+        let error = align_study_tokens(&tokens, TEXT, 0.0, 6.0).unwrap_err();
+        assert_eq!(error.code, "asr_review_required");
     }
 }

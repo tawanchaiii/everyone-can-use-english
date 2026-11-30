@@ -288,6 +288,28 @@ async fn for_target(conn: &Connection, options: &Value) -> IpcResult {
     json(ids)
 }
 
+/// A media row is gone: drop it from every collection and close the gap it leaves.
+pub async fn forget_target(conn: &Connection, target_id: &Value) -> Result<(), String> {
+    let affected = rows::query_column(
+        conn,
+        "SELECT `collection_id` FROM `collection_items` WHERE `target_id` = ?",
+        vec![text(target_id)],
+    )
+    .await?;
+    rows::execute(
+        conn,
+        "DELETE FROM `collection_items` WHERE `target_id` = ?",
+        vec![text(target_id)],
+    )
+    .await?;
+    for collection in affected {
+        let id = Value::from(collection);
+        let order = ordered(conn, &id).await?;
+        write_order(conn, &id, &order).await?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 #[expect(clippy::unwrap_used, reason = "tests fail loudly on setup errors")]
 mod tests {
@@ -556,5 +578,74 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(audio, json!([]));
+    }
+
+    #[tokio::test]
+    async fn a_collection_lists_only_its_members_in_position_order() {
+        let lib = Library::open().await;
+        for id in ["v1", "v2", "v3"] {
+            lib.media("videos", id).await;
+        }
+        let trips = lib.create("Video", "Trips").await;
+        lib.call(
+            "collections-add-items",
+            vec![json!(trips), json!(["v3", "v1"])],
+        )
+        .await
+        .unwrap();
+        let ids = |list: Value| -> Vec<String> {
+            list.as_array()
+                .unwrap()
+                .iter()
+                .map(|video| video["id"].as_str().unwrap().to_string())
+                .collect()
+        };
+        let list = |options: Value| async {
+            ids(lib.call("videos-find-all", vec![options]).await.unwrap())
+        };
+        // `order` is ignored inside a collection: the backend owns the rank.
+        let options = json!({"collectionId": trips, "order": [["name", "ASC"]]});
+        assert_eq!(list(options).await, ["v3", "v1"]);
+        lib.call(
+            "collections-move-item",
+            vec![json!(trips), json!("v1"), json!(0)],
+        )
+        .await
+        .unwrap();
+        assert_eq!(list(json!({"collectionId": trips})).await, ["v1", "v3"]);
+        assert_eq!(
+            list(json!({"collectionId": trips, "query": "v3"})).await,
+            ["v3"]
+        );
+        assert_eq!(list(json!({})).await.len(), 3);
+        // A video collection has no audios.
+        let audios = lib
+            .call("audios-find-all", vec![json!({"collectionId": trips})])
+            .await
+            .unwrap();
+        assert_eq!(audios, json!([]));
+    }
+
+    #[tokio::test]
+    async fn destroying_a_video_removes_it_from_its_collections() {
+        let lib = Library::open().await;
+        for id in ["v1", "v2", "v3"] {
+            lib.media("videos", id).await;
+        }
+        let trips = lib.create("Video", "Trips").await;
+        lib.call(
+            "collections-add-items",
+            vec![json!(trips), json!(["v1", "v2", "v3"])],
+        )
+        .await
+        .unwrap();
+        lib.call("videos-destroy", vec![json!("v2")]).await.unwrap();
+        assert_eq!(lib.members(&trips).await, ["v1", "v3"]);
+        assert_eq!(lib.positions(&trips).await, [0, 1]);
+        let found = lib
+            .call("collections-find-all", vec![json!({"kind": "Video"})])
+            .await
+            .unwrap();
+        assert_eq!(found[0]["itemsCount"], 2);
     }
 }

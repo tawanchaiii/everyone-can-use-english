@@ -17,6 +17,8 @@ pub struct AsrError {
     pub code: &'static str,
     pub message: String,
     pub retry_after_ms: Option<u64>,
+    /// `LearningAsrError.range`: the seconds a review error points at, sent to the renderer.
+    pub range: Option<(f64, f64)>,
 }
 
 fn fail<T>(code: &'static str, message: impl Into<String>) -> AsrResult<T> {
@@ -24,6 +26,7 @@ fn fail<T>(code: &'static str, message: impl Into<String>) -> AsrResult<T> {
         code,
         message: message.into(),
         retry_after_ms: None,
+        range: None,
     })
 }
 
@@ -112,6 +115,31 @@ impl Provider {
                 ("cloudflare_workers_ai", "@cf/openai/whisper-large-v3-turbo")
             }
             Provider::OpenAi { model, .. } => ("openai", model),
+        }
+    }
+
+    /// `preferWhole`: try one request for the whole audio before source windows.
+    pub fn prefers_whole(&self) -> bool {
+        match self {
+            Provider::LocalServer { .. } | Provider::Cloudflare { .. } => true,
+            Provider::Mai { .. } => false,
+            Provider::OpenAi { model, .. } => *model == "whisper-1",
+        }
+    }
+
+    /// `maxWholeRequestBytes`.
+    pub fn max_whole_request_bytes(&self) -> Option<usize> {
+        match self {
+            Provider::LocalServer { .. } | Provider::OpenAi { .. } => Some(MAX_OPENAI_AUDIO_BYTES),
+            Provider::Mai { .. } | Provider::Cloudflare { .. } => None,
+        }
+    }
+
+    /// `minRequestIntervalMs`.
+    pub fn min_request_interval(&self) -> Duration {
+        match self {
+            Provider::Mai { .. } => Duration::from_secs(7),
+            _ => Duration::ZERO,
         }
     }
 
@@ -489,6 +517,7 @@ fn status_error(response: &reqwest::Response, provider: &str) -> AsrError {
         code,
         message,
         retry_after_ms: retry,
+        range: None,
     }
 }
 

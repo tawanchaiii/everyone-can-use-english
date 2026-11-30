@@ -3,22 +3,24 @@
 //!
 //! Ported: request validation, profile check, provider selection from user settings
 //! (local server, MAI Transcribe, OpenAI; Cloudflare once its token can be decrypted),
-//! trusted-cache audio, one provider request for the whole WAV, error codes, progress
-//! and cancellation.
-//!
-//! After the provider answers, [`align_and_build_timeline`] aligns the transcript to words
-//! with the echogarden port (`crate::alignment`, W5.1) and builds the study timeline.
-//! Not ported: windowed recognition of long audio, the speech-coverage check (voice
-//! activity detection) and the checkpoint store.
+//! trusted-cache audio, error codes, progress and cancellation. [`service::transcribe`]
+//! runs `service.ts`: the whole-audio attempt, then source windows ([`windows`]) merged at
+//! their seams ([`seams`]), with `hasSpeech` from [`speech`].
+
+#[cfg(test)]
+mod cases_tests;
+mod seams;
+mod service;
+mod speech;
+mod windows;
 
 use crate::alignment::{self, study};
-use crate::asr::{AsrError, Format, Options, Provider, Transcript};
+use crate::asr::{AsrError, Provider, Transcript};
 use crate::backend::Backend;
 use crate::commands::user_settings;
 use crate::ipc::{IpcResult, json, not_ported};
 use crate::media::paths::MediaPaths;
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::{Arc, LazyLock, Mutex};
@@ -65,14 +67,20 @@ pub async fn handle(backend: &Backend, channel: &str, args: &[Value]) -> Option<
 }
 
 fn failure(error: &AsrError) -> IpcResult {
-    Ok(json!({ "ok": false, "error": { "code": error.code } }))
+    let mut body = json!({ "code": error.code });
+    if let Some((start, end)) = error.range {
+        body["startTime"] = json!(start);
+        body["endTime"] = json!(end);
+    }
+    Ok(json!({ "ok": false, "error": body }))
 }
 
-fn code(code: &'static str, message: &str) -> AsrError {
+pub(super) fn code(code: &'static str, message: &str) -> AsrError {
     AsrError {
         code,
         message: message.into(),
         retry_after_ms: None,
+        range: None,
     }
 }
 
@@ -189,15 +197,6 @@ async fn run(
     connected: &crate::backend::Connected,
     request: &Request,
 ) -> Result<Result<Value, AsrError>, String> {
-    let progress = |stage: &str, completed: u32, total: u32, percent: u32| {
-        (backend.events)(
-            PROGRESS,
-            vec![json!({
-                "jobId": request.job_id, "stage": stage, "completed": completed,
-                "total": total, "percent": percent, "resumed": 0,
-            })],
-        );
-    };
     let provider = match provider_for(connected, request).await? {
         Ok(provider) => provider,
         Err(error) => return Ok(Err(error)),
@@ -207,137 +206,16 @@ async fn run(
         Ok(wav) => wav,
         Err(error) => return Ok(Err(error)),
     };
-    let Some(pcm) = parse_pcm_wav(&wav) else {
-        return Ok(Err(code(
-            "asr_invalid_audio",
-            "A valid PCM WAV is required.",
-        )));
-    };
-    let duration = pcm.duration();
-    progress("preparing", 0, 1, 0);
-    progress("recognizing", 0, 1, 3);
-    let language = request.language.split('-').next().unwrap_or("en");
-    let options = Options {
-        format: Format::Wav,
-        language,
-        duration,
-    };
-    let transcript = match provider.transcribe(&wav, &options).await {
-        Ok(transcript) => transcript,
-        Err(error) => return Ok(Err(error)),
-    };
-    progress("aligning", 0, 1, 35);
-    align_and_build_timeline(&provider, &transcript, &wav, language, &progress).await
-}
-
-/// The whole-audio branch of `createLearningAsrService.transcribe` after recognition: align
-/// the transcript in bounded blocks (`planTranscriptAlignment`, `alignStudyWindow`), check
-/// the words cover it, and build the study timeline.
-///
-/// Not ported: the speech-coverage check and its repairs (`findUncoveredSpeech` needs the
-/// webrtc and Silero voice activity detectors), so `speechGapCheck` reads `not-run`; and
-/// the fallback to windowed recognition when the whole transcript cannot be planned.
-async fn align_and_build_timeline(
-    provider: &Provider,
-    transcript: &Transcript,
-    wav: &[u8],
-    language: &str,
-    progress: &impl Fn(&str, u32, u32, u32),
-) -> Result<Result<Value, AsrError>, String> {
-    let Some(pcm) = parse_pcm_wav(wav) else {
-        return Ok(Err(code(
-            "asr_invalid_audio",
-            "A valid PCM WAV is required.",
-        )));
-    };
-    let duration = pcm.duration();
-    if study::lexical_units(&transcript.transcript).is_empty() {
-        return Ok(Err(code(
-            "asr_no_speech",
-            "No usable speech was recognized.",
-        )));
-    }
-    let Some(blocks) = plan_transcript_alignment(transcript, &pcm) else {
-        return Err(not_ported("learning-asr-windows"));
-    };
-    let samples = Arc::new(decode_16k_mono(wav, &pcm)?);
-    let rate = f64::from(pcm.sample_rate);
-    let (mut words, mut omitted, mut repaired_windows) = (Vec::new(), 0, 0);
-    for (index, block) in blocks.iter().enumerate() {
-        let percent = 35 + 55 * index / blocks.len();
-        progress(
-            "aligning",
-            index as u32,
-            blocks.len() as u32,
-            percent as u32,
+    let progress = |stage: &str, completed: usize, total: usize, percent: f64| {
+        (backend.events)(
+            PROGRESS,
+            vec![json!({
+                "jobId": request.job_id, "stage": stage, "completed": completed,
+                "total": total, "percent": percent, "resumed": 0,
+            })],
         );
-        let (start, end) = (
-            block.start_sample as f64 / rate,
-            block.end_sample as f64 / rate,
-        );
-        let to_16k = |seconds: f64| (seconds * alignment::SAMPLE_RATE as f64).round() as usize;
-        let window = to_16k(start)..to_16k(end).min(samples.len());
-        let (samples, text, language) = (samples.clone(), block.text.clone(), language.to_string());
-        let aligned = tauri::async_runtime::spawn_blocking(move || {
-            let window = samples.get(window).unwrap_or_default();
-            study::align_study_window(window, &text, &language, start, end - start)
-        })
-        .await
-        .map_err(|e| e.to_string())?;
-        let mut aligned = match aligned {
-            Ok(aligned) => aligned,
-            Err(error) => return Ok(Err(error)),
-        };
-        // `isAligned`: the block's words cover its text and stay inside its range.
-        let is_aligned = |words: &[alignment::Entry]| {
-            words
-                .iter()
-                .all(|w| w.start_time >= start - 0.001 && w.end_time <= end + 0.001)
-                && study::validate_study_words(words, &block.text, duration).is_ok()
-        };
-        // Electron retried such a block with echogarden's whisper engine; Rust repairs the
-        // DTW ranges instead (ADR-021, an intended difference the user approved).
-        let repaired = !is_aligned(&aligned.words)
-            && study::repair_word_ranges(&mut aligned.words, start, end);
-        repaired_windows += usize::from(repaired || aligned.repaired);
-        if !is_aligned(&aligned.words) {
-            return Ok(Err(code(
-                "asr_review_required",
-                "Alignment requires review.",
-            )));
-        }
-        words.extend(aligned.words);
-        omitted += aligned.omitted_phone_timings;
-        let so_far = study::join_word_text(&words);
-        if let Err(error) = study::validate_study_words(&words, &so_far, duration) {
-            return Ok(Err(error));
-        }
-    }
-    progress("validating", 0, 1, 95);
-    let text = &transcript.transcript;
-    let timeline = match study::validate_study_words(&words, text, duration)
-        .and_then(|()| study::build_study_timeline(&words, text, duration))
-    {
-        Ok(timeline) => timeline,
-        Err(error) => return Ok(Err(error)),
     };
-    let (engine, model) = provider.engine_and_model();
-    let digest: String = Sha256::digest(wav)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
-    Ok(Ok(json!({
-        "engine": engine, "model": model, "transcript": text, "language": language,
-        "duration": duration, "timeline": timeline,
-        "validation": {
-            "version": 1, "sourceSha256": digest, "sourceSamples": pcm.frames,
-            "sampleRate": pcm.sample_rate, "transport": "whole", "requestWindows": 1,
-            "resumedWindows": 0, "retries": 0, "repairedSeams": 0, "repairedSpeechGaps": 0,
-            "repairedAlignmentWindows": repaired_windows, "omittedPhoneTimings": omitted,
-            "sourceCoverage": "complete", "textCoverage": "matched", "timestampChecks": "passed",
-            "speechGapCheck": "not-run", "recognitionAccuracy": "not-measured",
-        },
-    })))
+    Ok(service::transcribe(&provider, &wav, &request.language, &progress).await)
 }
 
 struct Block {
@@ -611,6 +489,7 @@ pub fn parse_pcm_wav(bytes: &[u8]) -> Option<PcmWav<'_>> {
 #[expect(clippy::unwrap_used, reason = "tests fail loudly")]
 mod tests {
     use super::*;
+    use crate::asr::{Format, Options};
 
     fn fixture(name: &str) -> Vec<u8> {
         let path = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -692,8 +571,8 @@ mod tests {
         }
     }
 
-    /// Runs a recorded speech clip through the local server provider (mocked to answer the
-    /// clip's transcript as one segment) and the align step.
+    /// Runs a recorded speech clip through `service::transcribe` with the local server provider,
+    /// mocked to answer the clip's transcript as one segment to every request.
     async fn study_timeline_for(name: &str) -> (f64, Result<Value, AsrError>) {
         use crate::http::test_http::{MockServer, Reply};
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../rust/app-cases/alignment");
@@ -712,15 +591,8 @@ mod tests {
         let reply = Reply::json(200, json!({ "text": text, "segments": segments }));
         let server = MockServer::start(vec![reply]).await;
         let provider = Provider::local_server(&server.base_url("/v1"), "nemotron-asr").unwrap();
-        let options = Options {
-            format: Format::Wav,
-            language: "en",
-            duration,
-        };
-        let transcript = provider.transcribe(&wav, &options).await.unwrap();
-        assert_eq!(transcript.transcript, text);
-        let result = align_and_build_timeline(&provider, &transcript, &wav, "en", &|_, _, _, _| {});
-        (duration, result.await.unwrap())
+        let result = service::transcribe(&provider, &wav, "en", &|_, _, _, _| {}).await;
+        (duration, result)
     }
 
     #[tokio::test]
@@ -870,5 +742,68 @@ mod tests {
             "asr round trip: {:?}",
             provider.transcribe(&wav, &options).await
         );
+    }
+
+    /// Live windowed run of a long 16 kHz WAV through `service::transcribe` and the local server:
+    /// `ENJOY_LIVE_WAV=<wav> [ENJOY_LIVE_MODEL=<id>] cargo test live_windowed -- --ignored --nocapture`.
+    #[tokio::test]
+    #[ignore = "needs the local ASR server on :15001 and ENJOY_LIVE_WAV"]
+    async fn live_windowed_recognition() {
+        let wav = std::fs::read(std::env::var("ENJOY_LIVE_WAV").unwrap()).unwrap();
+        let model = std::env::var("ENJOY_LIVE_MODEL")
+            .unwrap_or_else(|_| "mlx-community/nemotron-3.5-asr-streaming-0.6b".into());
+        let provider = Provider::local_server(LOCAL_ASR_DEFAULT_URL, &model).unwrap();
+        let pcm = parse_pcm_wav(&wav).unwrap();
+        let duration = pcm.duration();
+        let plan = windows::plan_audio_windows(&pcm);
+        for w in &plan {
+            let s = |sample: usize| sample as f64 / f64::from(pcm.sample_rate);
+            println!(
+                "window {} {:.2}-{:.2} s (core {:.2}-{:.2}, {:?})",
+                w.index,
+                s(w.start_sample),
+                s(w.end_sample),
+                s(w.core_start_sample),
+                s(w.core_end_sample),
+                w.cut_kind
+            );
+        }
+        let stages = Mutex::new(Vec::new());
+        let started = std::time::Instant::now();
+        let result =
+            service::transcribe(&provider, &wav, "en-US", &|stage, done, total, percent| {
+                println!(
+                    "{:>6.1} s {stage} {done}/{total} {percent:.1}%",
+                    started.elapsed().as_secs_f64()
+                );
+                stages.lock().unwrap().push(stage.to_string());
+            })
+            .await
+            .unwrap_or_else(|error| panic!("{error:?}"));
+        let words: Vec<alignment::Entry> = result["timeline"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|sentence| sentence["timeline"].as_array().unwrap().clone())
+            .map(|word| serde_json::from_value(word).unwrap())
+            .collect();
+        let transcript = result["transcript"].as_str().unwrap();
+        study::validate_study_words(&words, transcript, duration).unwrap();
+        let repairing = stages
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|s| *s == "repairing")
+            .count();
+        println!(
+            "duration {duration:.3} s, {} windows, {} seams, {repairing} needed a bridge, words {}, validate_study_words passed, {:.1} s",
+            plan.len(),
+            plan.len().saturating_sub(1),
+            words.len(),
+            started.elapsed().as_secs_f64()
+        );
+        println!("validation {}", result["validation"]);
+        println!("transcript {transcript}");
+        assert_eq!(result["validation"]["transport"], "windows");
     }
 }

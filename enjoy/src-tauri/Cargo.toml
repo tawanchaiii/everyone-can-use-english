@@ -49,9 +49,14 @@ realfft = "3.5"
 speexdsp-resampler = "0.1"
 unicode-segmentation = "1.13"
 yt-dlp = "2.10.0"
+# hasDetectedSpeech: echogarden's webrtc engine is libfvad (vendored C) and its Silero engine ONNX Runtime (ADR-026).
+webrtc-vad = "0.4"
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "tls-native"] }
 
 [dev-dependencies]
 tempfile = "3.27"
+# Replays parse recorded JavaScript numbers exactly (the default parse is off by one bit at times).
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net", "io-util"] }
 
 [lints.clippy]

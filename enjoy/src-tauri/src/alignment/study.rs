@@ -5,6 +5,7 @@
 
 use super::{Entry, Kind, SAMPLE_RATE, align};
 use crate::asr::AsrError;
+use icu_normalizer::ComposingNormalizerBorrowed;
 use regex::Regex;
 use std::sync::LazyLock;
 use unicode_segmentation::UnicodeSegmentation;
@@ -45,19 +46,26 @@ fn review(message: &str) -> AsrError {
         code: "asr_review_required",
         message: message.into(),
         retry_after_ms: None,
+        range: None,
     }
 }
 
-/// `lexicalKey`. shortcut: no NFKC folding (no normalization crate); both sides come from the same transcript.
+/// `text.normalize("NFKC").toLocaleLowerCase().replace(/[’‘`]/gu, "'")`.
+fn fold(text: &str) -> String {
+    ComposingNormalizerBorrowed::new_nfkc()
+        .normalize(text)
+        .to_lowercase()
+        .replace(['’', '‘', '`'], "'")
+}
+
+/// `lexicalKey`.
 pub fn lexical_key(text: &str) -> String {
-    NON_LEXICAL
-        .replace_all(&text.to_lowercase().replace(['’', '‘', '`'], "'"), "")
-        .into_owned()
+    NON_LEXICAL.replace_all(&fold(text), "").into_owned()
 }
 
 /// `lexicalUnits`.
 pub fn lexical_units(text: &str) -> Vec<String> {
-    let folded = text.to_lowercase().replace(['’', '‘', '`'], "'");
+    let folded = fold(text);
     UNIT.find_iter(&folded)
         .map(|m| lexical_key(m.as_str()))
         .filter(|k| !k.is_empty())
@@ -567,6 +575,7 @@ pub fn align_study_window(
             code: "asr_invalid_audio",
             message: "Alignment audio is empty.".into(),
             retry_after_ms: None,
+            range: None,
         });
     }
     if !offset_seconds.is_finite()
@@ -578,6 +587,7 @@ pub fn align_study_window(
             code: "asr_invalid_audio",
             message: "Alignment window bounds are invalid.".into(),
             retry_after_ms: None,
+            range: None,
         });
     }
     if lexical_units(text).is_empty() {

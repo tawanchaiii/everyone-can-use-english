@@ -1354,6 +1354,9 @@
   },
   "customizeShortcutsRecording": "Press a key…",
   "sourceCode": "Source code",
+  "licenses": "Data licenses",
+  "viewLicense": "View license",
+  "licenseLoadFailed": "Could not load the license text.",
   "hotkeyDescriptions": {
     "quitApp": "Quit the app",
     "openPreferences": "Open the settings panel",

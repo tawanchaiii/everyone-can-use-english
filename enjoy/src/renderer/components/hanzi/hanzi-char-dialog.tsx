@@ -37,10 +37,14 @@ export const HanziCharDialog = (props: {
     if (!char || !box) return;
     setFailed(false);
     box.innerHTML = "";
+    // HanziWriter's default grays vanish on the dark theme: take the theme's ink and line colors.
+    const theme = getComputedStyle(box);
     writer.current = HanziWriter.create(box, char, {
       width: 200,
       height: 200,
       padding: 10,
+      strokeColor: theme.color,
+      outlineColor: theme.borderTopColor,
       charDataLoader: loadStrokes,
       onLoadCharDataError: () => setFailed(true),
       onLoadCharDataSuccess: () => writer.current?.animateCharacter(),
@@ -67,7 +71,7 @@ export const HanziCharDialog = (props: {
         <div className="flex flex-col items-center gap-2">
           <div
             ref={setBox}
-            className="rounded-ej-lg border border-ej-line bg-ej-surface"
+            className="rounded-ej-lg border border-ej-line bg-ej-surface text-ej-ink"
           />
           {failed && (
             <div className="text-xs text-ej-bad">{t("hanzi.loadFailed")}</div>

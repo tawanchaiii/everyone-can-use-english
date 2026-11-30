@@ -35,6 +35,8 @@ pub const MIGRATIONS: [&str; 21] = [
 ];
 
 const SCHEMA: &str = include_str!("schema.sql");
+/// Rust-owned tables, applied after the schema check on every open (ADR-030).
+const EXTENSIONS: &str = include_str!("extensions.sql");
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub struct Db {
@@ -56,6 +58,9 @@ impl Db {
         let db = Self { database };
         let conn = db.conn()?;
         db.ensure_schema(&conn, existed).await?;
+        conn.execute_batch(EXTENSIONS)
+            .await
+            .map_err(|error| format!("Failed to create the Rust-owned tables: {error}"))?;
         Ok(db)
     }
 
@@ -198,5 +203,54 @@ mod tests {
             error.contains("1788876000000-create-local-study-data.js"),
             "{error}"
         );
+    }
+
+    #[tokio::test]
+    async fn the_rust_owned_tables_exist_once_however_often_the_file_is_opened() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("enjoy_database_dev.sqlite");
+        for _ in 0..2 {
+            let db = Db::open(&path, &dir.path().join("backup")).await.unwrap();
+            let conn = db.conn().unwrap();
+            let names = rows::query_column(
+                &conn,
+                "SELECT name FROM sqlite_master WHERE name LIKE 'collection%' ORDER BY name",
+                vec![],
+            )
+            .await
+            .unwrap();
+            assert_eq!(
+                names,
+                [
+                    "collection_items",
+                    "collection_items_target",
+                    "collections",
+                    "collections_kind_name"
+                ]
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn an_existing_database_without_the_tables_gets_them() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("old.sqlite");
+        {
+            let db = Db::open(&path, &dir.path().join("backup")).await.unwrap();
+            let conn = db.conn().unwrap();
+            conn.execute("DROP TABLE collection_items", ())
+                .await
+                .unwrap();
+            conn.execute("DROP TABLE collections", ()).await.unwrap();
+        }
+        let db = Db::open(&path, &dir.path().join("backup")).await.unwrap();
+        let count = rows::query_scalar(
+            &db.conn().unwrap(),
+            "SELECT count(*) FROM sqlite_master WHERE name IN ('collections', 'collection_items')",
+            vec![],
+        )
+        .await
+        .unwrap();
+        assert_eq!(count, Some(serde_json::json!(2)));
     }
 }

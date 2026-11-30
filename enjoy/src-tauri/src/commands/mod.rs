@@ -18,6 +18,7 @@ pub mod chat_members;
 pub mod chat_messages;
 pub mod chats;
 pub mod cloudflare_transcribe;
+pub mod collections;
 pub mod conversations;
 pub mod db;
 pub mod decompress;

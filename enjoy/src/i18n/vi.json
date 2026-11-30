@@ -2233,9 +2233,9 @@
   },
   "hanzi": {
     "description": "Ký tự từ danh sách từ HSK 3.0, chia theo đơn vị 20.",
-    "progress": "{{known}} / {{total}} đã biết",
+    "progress": "{{known}} trong {{total}} ký tự đã biết",
     "unit": "Đơn vị {{n}}",
-    "replay": "Phát lại",
+    "replay": "Chuyển động phát lại",
     "words": "Từ",
     "loadFailed": "Không thể tải dữ liệu Hán tự."
   }

@@ -2233,9 +2233,9 @@
   },
   "hanzi": {
     "description": "Characters from the HSK 3.0 word list, in units of 20.",
-    "progress": "{{known}} / {{total}} known",
+    "progress": "{{known}} of {{total}} characters known",
     "unit": "Unit {{n}}",
-    "replay": "Replay",
+    "replay": "Replay animation",
     "words": "Words",
     "loadFailed": "Could not load Hanzi data."
   }

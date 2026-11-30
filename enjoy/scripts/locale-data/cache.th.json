@@ -10091,8 +10091,8 @@
     "problems": []
   },
   "hanzi.progress": {
-    "source": "{{known}} / {{total}} known",
-    "target": "{{known}} / {{total}} เป็นที่รู้กัน",
+    "source": "{{known}} of {{total}} characters known",
+    "target": "{{known}} จาก {{total}} อักขระที่รู้จัก",
     "problems": []
   },
   "hanzi.unit": {
@@ -10101,8 +10101,8 @@
     "problems": []
   },
   "hanzi.replay": {
-    "source": "Replay",
-    "target": "เล่นซ้ำ",
+    "source": "Replay animation",
+    "target": "แอนิเมชันรีเพลย์",
     "problems": []
   },
   "hanzi.words": {

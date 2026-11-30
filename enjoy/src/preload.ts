@@ -413,6 +413,33 @@ contextBridge.exposeInMainWorld("__ENJOY_APP__", {
       return ipcRenderer.invoke("videos-clean-up");
     },
   },
+  // Rust-only (ADR-030): Electron's main process has no handler for these channels.
+  collections: {
+    findAll: (kind: CollectionKind) => {
+      return ipcRenderer.invoke("collections-find-all", { kind });
+    },
+    create: (kind: CollectionKind, name: string) => {
+      return ipcRenderer.invoke("collections-create", { kind, name });
+    },
+    rename: (id: string, name: string) => {
+      return ipcRenderer.invoke("collections-update", id, { name });
+    },
+    destroy: (id: string) => {
+      return ipcRenderer.invoke("collections-destroy", id);
+    },
+    addItems: (id: string, targetIds: string[]) => {
+      return ipcRenderer.invoke("collections-add-items", id, targetIds);
+    },
+    removeItems: (id: string, targetIds: string[]) => {
+      return ipcRenderer.invoke("collections-remove-items", id, targetIds);
+    },
+    moveItem: (id: string, targetId: string, toIndex: number) => {
+      return ipcRenderer.invoke("collections-move-item", id, targetId, toIndex);
+    },
+    forTarget: (kind: CollectionKind, targetId: string) => {
+      return ipcRenderer.invoke("collections-for-target", { kind, targetId });
+    },
+  },
   recordings: {
     findAll: (params?: {
       targetId?: string;

@@ -52,8 +52,10 @@ export const MediaTable = (props: {
   kind: "audios" | "videos";
   onEdit?: (item: MediaRow) => void;
   onDelete?: (item: MediaRow) => void;
+  /** Extra dropdown entries for a row, such as the collection actions. */
+  menuItems?: (item: MediaRow, index: number) => React.ReactNode;
 }) => {
-  const { items, kind, onEdit, onDelete } = props;
+  const { items, kind, onEdit, onDelete, menuItems } = props;
 
   return (
     <div className="rounded-[14px] border border-ej-line bg-ej-surface overflow-x-auto">
@@ -78,7 +80,7 @@ export const MediaTable = (props: {
           <div />
         </div>
 
-        {items.map((item) => {
+        {items.map((item, index) => {
           const status = statusOf(item);
           return (
             <div
@@ -131,7 +133,7 @@ export const MediaTable = (props: {
               </Cell>
 
               <div className="flex justify-end">
-                {(onEdit || onDelete) && (
+                {(onEdit || onDelete || menuItems) && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <button
@@ -151,6 +153,7 @@ export const MediaTable = (props: {
                           {t("edit")}
                         </DropdownMenuItem>
                       )}
+                      {menuItems?.(item, index)}
                       {onDelete && (
                         <DropdownMenuItem
                           className="text-ej-bad focus:text-ej-bad"

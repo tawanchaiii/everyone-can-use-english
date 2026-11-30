@@ -28,8 +28,8 @@ import {
   LibraryBigIcon,
   UserIcon,
   RepeatIcon,
-  CaseSensitiveIcon,
 } from "lucide-react";
+import { HanziIcon } from "@renderer/components/hanzi/hanzi-icon";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { t } from "i18next";
 import { Preferences } from "@renderer/components";
@@ -78,7 +78,7 @@ const navGroups = (showDictionary: boolean, showHanzi: boolean): NavGroup[] => [
         testid: "sidebar-learning-studio",
       },
       ...(showHanzi
-        ? [{ href: "/hanzi", label: t("sidebar.hanzi"), Icon: CaseSensitiveIcon }]
+        ? [{ href: "/hanzi", label: t("sidebar.hanzi"), Icon: HanziIcon }]
         : []),
     ],
   },

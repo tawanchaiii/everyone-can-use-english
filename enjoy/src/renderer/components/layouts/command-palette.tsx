@@ -4,7 +4,6 @@ import {
   BookMarkedIcon,
   BookOpenIcon,
   BotIcon,
-  CaseSensitiveIcon,
   HeadphonesIcon,
   HomeIcon,
   LanguagesIcon,
@@ -17,6 +16,7 @@ import {
   UserIcon,
   VideoIcon,
 } from "lucide-react";
+import { HanziIcon } from "@renderer/components/hanzi/hanzi-icon";
 import { AppSettingsProviderContext } from "@renderer/context";
 import { hasBilingualDictionary } from "@/constants/bilingual-dictionaries";
 import { Dialog, DialogContent, DialogTitle } from "@renderer/components/ui";
@@ -44,7 +44,7 @@ const ROUTES: PaletteEntry[] = [
   { id: "r-documents", title: "sidebar.documents", kind: "titleBar.screen", href: "/documents", Icon: NewspaperIcon },
   { id: "r-stories", title: "sidebar.stories", kind: "titleBar.screen", href: "/stories", Icon: BookOpenIcon },
   { id: "r-studio", title: "sidebar.learningStudio", kind: "titleBar.screen", href: "/learning-studio", Icon: BookMarkedIcon },
-  { id: "r-hanzi", title: "sidebar.hanzi", kind: "titleBar.screen", href: "/hanzi", Icon: CaseSensitiveIcon },
+  { id: "r-hanzi", title: "sidebar.hanzi", kind: "titleBar.screen", href: "/hanzi", Icon: HanziIcon },
   { id: "r-conversations", title: "sidebar.aiAssistant", kind: "titleBar.screen", href: "/conversations", Icon: BotIcon },
   { id: "r-assess", title: "pronunciationAssessment", kind: "titleBar.screen", href: "/pronunciation_assessments", Icon: SpeechIcon },
   { id: "r-vocabulary", title: "sidebar.vocabulary", kind: "titleBar.screen", href: "/vocabulary", Icon: BookMarkedIcon },

@@ -185,7 +185,7 @@ async fn start(backend: &Backend, raw: &Value) -> IpcResult {
         jobs.remove(&request.job_id);
     }
     match outcome {
-        Ok(Ok(result)) => json(result),
+        Ok(Ok(result)) => Ok(json!({ "ok": true, "result": result })),
         Ok(Err(error)) => failure(&error),
         Err(error) => Err(error),
     }
@@ -638,6 +638,56 @@ mod tests {
             assert_eq!(word["timeline"][0]["type"], "token", "{word}");
             previous_end = end;
         }
+    }
+
+    /// `learning-asr-start` through the IPC dispatcher answers `{ok, result}` like ipc.ts.
+    #[tokio::test]
+    async fn the_start_channel_wraps_the_result_like_ipc_ts() {
+        use crate::http::test_http::{MockServer, Reply};
+        use crate::ipc::dispatch_backend;
+        use crate::settings::SettingsStore;
+        let tmp = tempfile::tempdir().unwrap();
+        let library = tmp.path().join("EnjoyLibrary");
+        std::fs::create_dir_all(library.join("cache")).unwrap();
+        let clip = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../rust/app-cases/alignment/kokoro-morning.wav");
+        std::fs::copy(&clip, library.join("cache/morning.wav")).unwrap();
+        let settings = SettingsStore::new(&tmp.path().join("settings"));
+        settings
+            .set("library", json!(library.display().to_string()))
+            .unwrap();
+        settings
+            .set("user", json!({"id": "local", "name": "Local"}))
+            .unwrap();
+        let backend = Backend::new(settings, tmp.path().join("Documents"), Box::new(|_, _| {}));
+        let call = |channel: &'static str, args: Vec<Value>| {
+            let backend = &backend;
+            async move { dispatch_backend(backend, channel, &args).await.unwrap() }
+        };
+        let connected = call("db-connect", vec![]).await.unwrap();
+        let text = "Good morning. Let us practice speaking English together. Reading aloud every day builds confidence.";
+        let duration = parse_pcm_wav(&std::fs::read(&clip).unwrap())
+            .unwrap()
+            .duration();
+        let segments = json!([{ "start": 0.0, "end": duration, "text": text }]);
+        let server = MockServer::start(vec![Reply::json(
+            200,
+            json!({ "text": text, "segments": segments }),
+        )])
+        .await;
+        let saved = json!({ "baseUrl": server.base_url("/v1"), "model": "nemotron-asr" });
+        call("user-settings-set", vec![json!("local_asr_server"), saved])
+            .await
+            .unwrap();
+        let request = json!({
+            "jobId": "job-12345678", "profileId": connected["profileId"],
+            "connectionId": connected["connectionId"],
+            "audioUrl": "enjoy://library/cache/morning.wav", "service": "local_server", "language": "en-US",
+        });
+        let response = call("learning-asr-start", vec![request]).await.unwrap();
+        assert_eq!(response["ok"], true, "{response}");
+        assert_eq!(response["result"]["validation"]["transport"], "whole");
+        assert_eq!(response["result"]["transcript"], text);
     }
 
     #[tokio::test]

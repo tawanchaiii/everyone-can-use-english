@@ -59,7 +59,8 @@ export const HanziCharDialog = (props: {
 
   return (
     <Dialog open={!!char} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-md">
+      {/* The dialog is a grid; minmax(0,1fr) keeps a long meaning from widening it past its frame. */}
+      <DialogContent className="max-w-md grid-cols-[minmax(0,1fr)]">
         <DialogHeader>
           <DialogTitle className="text-ej-ink">
             {char}{" "}
@@ -89,10 +90,10 @@ export const HanziCharDialog = (props: {
           <div className="ej-label mb-1 text-ej-muted">{t("hanzi.words")}</div>
           <ul className="max-h-48 overflow-y-auto divide-y divide-ej-line text-sm">
             {using.map((w) => (
-              <li key={w.word} className="flex gap-3 py-1.5">
-                <span className="text-ej-ink">{w.word}</span>
-                <span className="text-ej-muted">{w.pinyin}</span>
-                <span className="min-w-0 flex-1 truncate text-ej-ink2">
+              <li key={w.word} className="flex items-baseline gap-3 py-1.5">
+                <span className="shrink-0 text-ej-ink">{w.word}</span>
+                <span className="shrink-0 text-ej-muted">{w.pinyin}</span>
+                <span className="min-w-0 flex-1 break-words text-ej-ink2">
                   {w.meaning}
                 </span>
               </li>

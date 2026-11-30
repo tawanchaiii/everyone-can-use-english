@@ -32,6 +32,12 @@ export const LICENSES: LicenseEntry[] = [
     license: "Arphic Public License",
     textPath: "./assets/hanzi/ARPHICPL.TXT",
   },
+  {
+    name: "hanzi-writer",
+    sourceUrl: "https://github.com/chanind/hanzi-writer",
+    license: "MIT",
+    textPath: "./assets/licenses/hanzi-writer.txt",
+  },
 ];
 
 export const Licenses = () => {

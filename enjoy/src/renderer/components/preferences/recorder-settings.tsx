@@ -62,7 +62,9 @@ export const RecorderSettings = () => {
   const frameRef = useRef<number>();
   const stopTimer = useRef<ReturnType<typeof setTimeout>>();
 
-  useEffect(() => {
+  // WebKit (Tauri) lists inputs without ids until the microphone is allowed, so this runs
+  // again after a successful test.
+  const loadDevices = () =>
     navigator.mediaDevices
       ?.enumerateDevices()
       .then((list) =>
@@ -77,6 +79,9 @@ export const RecorderSettings = () => {
         ])
       )
       .catch(() => setDevices([]));
+
+  useEffect(() => {
+    loadDevices();
   }, []);
 
   const stopTest = () => {
@@ -95,10 +100,13 @@ export const RecorderSettings = () => {
   const startTest = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
+        // Not `exact`, like useAudioRecorder: a saved id this engine does not know (one
+        // Electron saved) falls back to the default input instead of failing.
         audio: recorderConfig?.deviceId
-          ? { deviceId: { exact: recorderConfig.deviceId } }
+          ? { deviceId: recorderConfig.deviceId }
           : true,
       });
+      loadDevices();
       const context = new AudioContext();
       const analyser = context.createAnalyser();
       analyser.fftSize = 64;
@@ -138,7 +146,11 @@ export const RecorderSettings = () => {
       <SettingCard>
         <SettingRow label={t("settings.inputDevice")}>
           <SettingSelect
-            value={recorderConfig?.deviceId || ""}
+            value={
+              devices.some((device) => device.value === recorderConfig?.deviceId)
+                ? recorderConfig?.deviceId
+                : ""
+            }
             options={
               devices.length
                 ? devices

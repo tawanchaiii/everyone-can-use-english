@@ -69,20 +69,20 @@ async fn find_all(backend: &Backend, conn: &Connection, options: &Value) -> IpcR
 /// wrapped in `models.video.failedToAdd`.
 async fn create(backend: &Backend, conn: &Connection, uri: &Value, params: &Value) -> IpcResult {
     let uri = uri.as_str().unwrap_or_default();
-    let (file, source) = if uri.starts_with("http") {
-        let file = downloads::fetch_media(backend, uri)
+    let (file, source, title) = if uri.starts_with("http") {
+        let (file, title) = downloads::fetch_media(backend, uri)
             .await
             .map_err(|error| {
                 eprintln!("[videos] download of {uri} failed: {error}");
                 t("models.video.failedToDownloadFile", &[("file", uri)])
             })?;
-        (file.display().to_string(), Some(Value::from(uri)))
+        (file.display().to_string(), Some(Value::from(uri)), title)
     } else {
-        (uri.to_string(), None)
+        (uri.to_string(), None, None)
     };
     let field = |attr: &str| params.get(attr).cloned();
     let build = Params {
-        name: field("name"),
+        name: field("name").or(title.map(Value::from)),
         description: field("description"),
         // `{ source, ...params }`: an explicit source in the params wins.
         source: field("source").or(source),

@@ -135,12 +135,17 @@ pub async fn handle(backend: &Backend, channel: &str, args: &[Value]) -> Option<
 }
 
 /// `audios-create` and `videos-create` with an `http` URI: YouTube links go to yt-dlp,
-/// anything else to the downloader.
-pub async fn fetch_media(backend: &Backend, uri: &str) -> Result<PathBuf, String> {
+/// anything else to the downloader. A YouTube download also gives the video's title, the
+/// name when the caller passes none (Electron named such a video after `video.mp4`).
+pub async fn fetch_media(
+    backend: &Backend,
+    uri: &str,
+) -> Result<(PathBuf, Option<String>), String> {
     if youtube::is_youtube_url(uri) {
-        return youtube::auto_download(backend, uri).await;
+        let (file, title) = youtube::auto_download(backend, uri).await?;
+        return Ok((file, Some(title).filter(|title| !title.trim().is_empty())));
     }
-    fetch_file(backend, uri).await
+    Ok((fetch_file(backend, uri).await?, None))
 }
 
 /// `downloader.download` for a caller that needs the file: `Failed to download file` when

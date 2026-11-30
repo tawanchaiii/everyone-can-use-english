@@ -2237,6 +2237,8 @@
     "unit": "Đơn vị {{n}}",
     "replay": "Chuyển động phát lại",
     "words": "Từ",
-    "loadFailed": "Không thể tải dữ liệu Hán tự."
+    "loadFailed": "Không thể tải dữ liệu Hán tự.",
+    "searchPlaceholder": "Tìm kiếm theo ký tự, bính âm hoặc ý nghĩa",
+    "noResults": "Không có ký tự trùng khớp."
   }
 }

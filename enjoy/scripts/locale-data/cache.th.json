@@ -10114,5 +10114,15 @@
     "source": "Could not load Hanzi data.",
     "target": "ไม่สามารถโหลดข้อมูลฮั่นจื่อได้",
     "problems": []
+  },
+  "hanzi.searchPlaceholder": {
+    "source": "Search by character, pinyin or meaning",
+    "target": "ค้นหาโดยอักษร ปินยิน หรือความหมาย",
+    "problems": []
+  },
+  "hanzi.noResults": {
+    "source": "No characters match.",
+    "target": "ไม่มีอักขระที่ตรงกัน",
+    "problems": []
   }
 }

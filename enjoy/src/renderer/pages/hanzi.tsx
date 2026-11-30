@@ -1,6 +1,6 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { t } from "i18next";
-import { EjPage, EjPageHeader } from "@renderer/components/enjoy";
+import { EjPage, EjPageHeader, EjSearchInput } from "@renderer/components/enjoy";
 import { Progress } from "@renderer/components/ui";
 import { AppSettingsProviderContext } from "@renderer/context";
 import { HanziCharDialog } from "@renderer/components/hanzi/hanzi-char-dialog";
@@ -8,9 +8,11 @@ import {
   HanziLevel,
   HanziUnit,
   HskWord,
+  buildHanziIndex,
   buildHanziLevels,
   hskLevelName,
   knownCharsOf,
+  searchHanzi,
 } from "@renderer/lib/hanzi-units";
 import { cn } from "@renderer/lib/utils";
 
@@ -42,6 +44,7 @@ export default function HanziPage() {
   const [levels, setLevels] = useState<HanziLevel[]>([]);
   const [hsk2, setHsk2] = useState<Record<string, number>>({});
   const [known, setKnown] = useState<Set<string>>(new Set());
+  const [query, setQuery] = useState("");
   const [error, setError] = useState(false);
   const [open, setOpen] = useState<{ char: string; unit: HanziUnit } | null>(null);
 
@@ -71,15 +74,42 @@ export default function HanziPage() {
     })().catch(() => setError(true));
   }, [EnjoyApp]);
 
+  const index = useMemo(() => buildHanziIndex(levels), [levels]);
+  const hits = useMemo(() => searchHanzi(index, query), [index, query]);
+  const searching = query.trim() !== "";
+
   return (
     <EjPage>
       <EjPageHeader
         title={t("sidebar.hanzi")}
         description={t("hanzi.description")}
       />
+      <EjSearchInput
+        value={query}
+        onChange={setQuery}
+        placeholder={t("hanzi.searchPlaceholder")}
+        className="mb-6 max-w-[420px]"
+      />
       {error && <div className="text-xs text-ej-bad">{t("hanzi.loadFailed")}</div>}
 
-      {levels.map((level) => {
+      {searching ? (
+        hits.length ? (
+          <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
+            {hits.map((hit) => (
+              <CharTile
+                key={hit.char}
+                char={hit.char}
+                known={known.has(hit.char)}
+                caption={`${hit.pinyin} · HSK ${hskLevelName(hit.unit.level)}`}
+                onClick={() => setOpen({ char: hit.char, unit: hit.unit })}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-xs text-ej-muted">{t("hanzi.noResults")}</div>
+        )
+      ) : (
+        levels.map((level) => {
           const knownCount = level.chars.filter((c) => known.has(c)).length;
           return (
             <section key={level.level} className="mb-8">
@@ -120,7 +150,8 @@ export default function HanziPage() {
               </div>
             </section>
           );
-        })}
+        })
+      )}
       <HanziCharDialog
         char={open?.char ?? null}
         words={open?.unit.words ?? []}

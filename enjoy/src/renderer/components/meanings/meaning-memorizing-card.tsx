@@ -1,4 +1,5 @@
 import { t } from "i18next";
+import { pinyinOf } from "@renderer/lib/word-reading";
 import { Volume2Icon } from "lucide-react";
 import { toast } from "@renderer/components/ui";
 import { speakText } from "@renderer/lib/speak";
@@ -82,7 +83,9 @@ export const MeaningMemorizingCard = (props: {
   const contextTranslation = lookups?.find(
     (lookup) => lookup.contextTranslation
   )?.contextTranslation;
-  const ipa = pronunciation ? `/${pronunciation.replaceAll("/", "")}/` : "";
+  const ipa =
+    pinyinOf(word) ??
+    (pronunciation ? `/${pronunciation.replaceAll("/", "")}/` : "");
   const synonyms = nearMeanings(translation);
 
   return (

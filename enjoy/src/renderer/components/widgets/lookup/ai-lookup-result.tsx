@@ -4,6 +4,7 @@ import { Button, toast } from "@renderer/components/ui";
 import { useAiCommand } from "@renderer/hooks";
 import { LoaderIcon } from "lucide-react";
 import { t } from "i18next";
+import { pinyinOf } from "@renderer/lib/word-reading";
 
 
 export const AiLookupResult = (props: {
@@ -86,9 +87,11 @@ export const AiLookupResult = (props: {
                   {result.meaning.pos}
                 </span>
               )}
-              {result.meaning?.pronunciation && (
+              {(pinyinOf(word) ||
+                result.meaning?.pronunciation) && (
                 <span className="text-sm font-code mr-2">
-                  /{result.meaning.pronunciation.replaceAll("/", "")}/
+                  {pinyinOf(word) ??
+                    `/${result.meaning.pronunciation.replaceAll("/", "")}/`}
                 </span>
               )}
               {result.meaning?.lemma &&

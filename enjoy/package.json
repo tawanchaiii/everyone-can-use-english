@@ -233,6 +233,7 @@
     "fs-extra": "^11.3.0",
     "hanzi-writer": "3.7.3",
     "microsoft-cognitiveservices-speech-sdk": "^1.42.0",
+    "pinyin-pro": "3.29.5",
     "reflect-metadata": "^0.2.2",
     "sequelize": "^6.37.6",
     "sequelize-typescript": "^2.1.6",

@@ -2239,6 +2239,21 @@
     "words": "Words",
     "loadFailed": "Could not load Hanzi data.",
     "searchPlaceholder": "Search by character, pinyin or meaning",
-    "noResults": "No characters match."
+    "noResults": "No characters match.",
+    "testOut": "Test out",
+    "testUnitTitle": "Test out of unit {{n}}",
+    "testLevelTitle": "Test out of HSK {{level}}",
+    "testProgress": "Question {{n}} of {{total}}",
+    "testAskPinyin": "What is the pinyin of this word?",
+    "testAskMeaning": "What does this word mean?",
+    "testCorrect": "Correct.",
+    "testWrong": "Not quite. The answer is: {{answer}}",
+    "testNext": "Next",
+    "testFinish": "See result",
+    "testPassed": "You passed with {{score}} of {{total}} correct. The words you were tested on are now marked as known.",
+    "testFailed": "You got {{score}} of {{total}} correct and needed {{pass}}. Nothing was changed.",
+    "testSaveFailed": "Could not save your result.",
+    "testEmpty": "There are no words to test here.",
+    "testClose": "Close"
   }
 }

@@ -1416,6 +1416,26 @@
     "hideOnlineSuggestions": "ซ่อนข้อเสนอแนะออนไลน์",
     "addChannel": "เพิ่มช่อง"
   },
+  "collections": {
+    "allItems": "รายการทั้งหมด",
+    "new": "คอลเลกชันใหม่…",
+    "create": "คอลเลกชันใหม่",
+    "rename": "เปลี่ยนชื่อคอลเลกชัน",
+    "delete": "ลบคอลเลกชัน",
+    "deleteConfirmation": "ลบคอลเลกชัน \"{{name}}\" ไหม? ไอเทมในนั้นจะยังอยู่ในคลังของคุณ",
+    "name": "ชื่อคอลเลกชัน",
+    "addTo": "เพิ่มเข้าสู่คอลเลกชัน",
+    "moveUp": "ย้ายขึ้น",
+    "moveDown": "เลื่อนลง",
+    "removeFrom": "ลบออกจากคอลเลกชัน",
+    "errors": {
+      "collection_name_required": "กรอกชื่อสำหรับคอลเลกชัน",
+      "collection_name_taken": "คอลเลกชันที่มีชื่อนี้มีอยู่แล้ว",
+      "collection_not_found": "คอลเลกชันนี้ไม่มีอยู่แล้ว",
+      "collection_target_missing": "รายการนี้ไม่ได้อยู่ในคลังของคุณอีกต่อไป",
+      "collection_kind_invalid": "ประเภทคอลเลกชันที่ไม่รู้จัก"
+    }
+  },
   "library": {
     "audios": "เสียง",
     "videos": "วิดีโอ",

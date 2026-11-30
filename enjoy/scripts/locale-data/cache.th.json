@@ -9984,5 +9984,85 @@
     "source": "Not ready",
     "target": "ยังไม่พร้อม",
     "problems": []
+  },
+  "collections.allItems": {
+    "source": "All items",
+    "target": "รายการทั้งหมด",
+    "problems": []
+  },
+  "collections.new": {
+    "source": "New collection…",
+    "target": "คอลเลกชันใหม่…",
+    "problems": []
+  },
+  "collections.create": {
+    "source": "New collection",
+    "target": "คอลเลกชันใหม่",
+    "problems": []
+  },
+  "collections.rename": {
+    "source": "Rename collection",
+    "target": "เปลี่ยนชื่อคอลเลกชัน",
+    "problems": []
+  },
+  "collections.delete": {
+    "source": "Delete collection",
+    "target": "ลบคอลเลกชัน",
+    "problems": []
+  },
+  "collections.deleteConfirmation": {
+    "source": "Delete the collection \"{{name}}\"? Its items stay in your library.",
+    "target": "ลบคอลเลกชัน \"{{name}}\" ไหม? ไอเทมในนั้นจะยังอยู่ในคลังของคุณ",
+    "problems": []
+  },
+  "collections.name": {
+    "source": "Collection name",
+    "target": "ชื่อคอลเลกชัน",
+    "problems": []
+  },
+  "collections.addTo": {
+    "source": "Add to collection",
+    "target": "เพิ่มเข้าสู่คอลเลกชัน",
+    "problems": []
+  },
+  "collections.moveUp": {
+    "source": "Move up",
+    "target": "ย้ายขึ้น",
+    "problems": []
+  },
+  "collections.moveDown": {
+    "source": "Move down",
+    "target": "เลื่อนลง",
+    "problems": []
+  },
+  "collections.removeFrom": {
+    "source": "Remove from collection",
+    "target": "ลบออกจากคอลเลกชัน",
+    "problems": []
+  },
+  "collections.errors.collection_name_required": {
+    "source": "Enter a name for the collection.",
+    "target": "กรอกชื่อสำหรับคอลเลกชัน",
+    "problems": []
+  },
+  "collections.errors.collection_name_taken": {
+    "source": "A collection with this name already exists.",
+    "target": "คอลเลกชันที่มีชื่อนี้มีอยู่แล้ว",
+    "problems": []
+  },
+  "collections.errors.collection_not_found": {
+    "source": "This collection no longer exists.",
+    "target": "คอลเลกชันนี้ไม่มีอยู่แล้ว",
+    "problems": []
+  },
+  "collections.errors.collection_target_missing": {
+    "source": "This item is no longer in your library.",
+    "target": "รายการนี้ไม่ได้อยู่ในคลังของคุณอีกต่อไป",
+    "problems": []
+  },
+  "collections.errors.collection_kind_invalid": {
+    "source": "Unknown collection type.",
+    "target": "ประเภทคอลเลกชันที่ไม่รู้จัก",
+    "problems": []
   }
 }

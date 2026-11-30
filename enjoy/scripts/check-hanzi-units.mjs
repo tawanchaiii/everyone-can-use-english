@@ -1,7 +1,7 @@
 // Run: node scripts/check-hanzi-units.mjs (Node 24 imports .ts directly).
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { buildHanziLevels, knownCharsOf, pinyinOfChar } from "../src/renderer/lib/hanzi-units.ts";
+import { buildHanziIndex, buildHanziLevels, knownCharsOf, pinyinOfChar, searchHanzi } from "../src/renderer/lib/hanzi-units.ts";
 
 const words = JSON.parse(readFileSync(new URL("../src/constants/hsk.json", import.meta.url), "utf8"));
 
@@ -30,3 +30,19 @@ assert.equal(pinyinOfChar("行", [{ word: "银行", pinyin: "yín háng", level:
 
 console.log(`levels: ${levels.map((l) => `${l.level}:${l.units.length}u/${l.chars.length}c`).join(" ")}`);
 console.log(`units build: ${ms.toFixed(1)} ms; PASS`);
+
+const index = buildHanziIndex(levels);
+assert.equal(index.length, 2970);
+const chars = (q) => searchHanzi(index, q).map((e) => e.char);
+assert.deepEqual(chars("他"), ["他"]);
+assert.deepEqual(chars("建议"), ["建", "议"]);
+for (const c of ["他", "她", "它"]) assert.ok(chars("ta").includes(c), `ta → ${c}`);
+assert.ok(chars("tā").includes("他"));
+assert.ok(chars("lv").includes("绿"), "lv → 绿");
+assert.ok(chars("water").includes("水"), "water → 水");
+assert.ok(chars("zh").length > 0 && chars("zh").length <= 60);
+assert.deepEqual(chars("   "), []);
+assert.deepEqual(chars("(("), []);
+const s0 = performance.now();
+for (let i = 0; i < 100; i++) searchHanzi(index, "zh");
+console.log(`search: ${((performance.now() - s0) / 100).toFixed(2)} ms per query`);

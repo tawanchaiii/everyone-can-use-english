@@ -83,3 +83,77 @@ export function pinyinOfChar(char: string, words: HskWord[]): string {
   }
   return "";
 }
+
+export type HanziEntry = {
+  char: string;
+  unit: HanziUnit;
+  pinyin: string;
+  /** Pinyin without tone marks, ü as u: what a learner types. */
+  plain: string;
+  /** Meanings of the HSK words that are this character alone. */
+  meanings: string[];
+};
+
+const plainPinyin = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/v/g, "u")
+    .replace(/\s+/g, "");
+
+/** One entry per character, in level and unit order, for search. */
+export function buildHanziIndex(levels: HanziLevel[]): HanziEntry[] {
+  return levels.flatMap((level) =>
+    level.units.flatMap((unit) =>
+      unit.chars.map((char) => {
+        const pinyin = pinyinOfChar(char, unit.words);
+        return {
+          char,
+          unit,
+          pinyin,
+          plain: plainPinyin(pinyin),
+          meanings: unit.words
+            .filter((w) => w.word === char)
+            .map((w) => w.meaning.toLowerCase()),
+        };
+      })
+    )
+  );
+}
+
+/**
+ * Characters for a query: the Han characters it contains, else pinyin (tone marks
+ * optional; a whole syllable ranks before a prefix) or an English meaning.
+ */
+export function searchHanzi(
+  index: HanziEntry[],
+  query: string,
+  limit = 60
+): HanziEntry[] {
+  const q = query.trim();
+  if (!q) return [];
+  if (HAN.test(q)) {
+    const chars = [...new Set([...q].filter((c) => HAN.test(c)))];
+    return chars
+      .map((c) => index.find((e) => e.char === c))
+      .filter((e): e is HanziEntry => !!e);
+  }
+  const plain = plainPinyin(q);
+  const escaped = q.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const meaning = new RegExp(`\\b${escaped}`);
+  const rank = (e: HanziEntry) =>
+    e.plain === plain
+      ? 0
+      : e.plain.startsWith(plain)
+        ? 1
+        : e.meanings.some((m) => meaning.test(m))
+          ? 2
+          : 3;
+  return index
+    .map((e) => ({ e, r: rank(e) }))
+    .filter(({ r }) => r < 3)
+    .sort((a, b) => a.r - b.r)
+    .slice(0, limit)
+    .map(({ e }) => e);
+}

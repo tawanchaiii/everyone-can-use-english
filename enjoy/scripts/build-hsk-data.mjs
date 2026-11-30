@@ -4,6 +4,7 @@
 //
 // Outputs (committed):
 //   src/constants/hsk.json                 [{ word, pinyin, level, frequency, meaning }]
+//   src/constants/hsk-chars.json           { char: HSK 2.0 level } for HSK 3.0 characters in HSK 2.0
 //   assets/hanzi/<codepoint hex>.json      hanzi-writer-data stroke files, byte-identical
 //   assets/hanzi/ARPHICPL.TXT              Arphic Public License, byte-identical
 //   assets/licenses/complete-hsk-vocabulary.txt   MIT text at the pinned commit
@@ -24,6 +25,7 @@ const WRITER_INTEGRITY =
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const out = {
   hsk: path.join(root, "src/constants/hsk.json"),
+  hsk2: path.join(root, "src/constants/hsk-chars.json"),
   hanzi: path.join(root, "assets/hanzi"),
   licenses: path.join(root, "assets/licenses"),
 };
@@ -79,6 +81,15 @@ for (const e of JSON.parse(complete)) {
 words.sort((a, b) => a.level - b.level || a.frequency - b.frequency);
 const chars = [...new Set(words.flatMap((w) => [...w.word]).filter(isHan))];
 
+// HSK 2.0 level of each character: the lowest "old-N" of any word containing it, over the
+// whole list (HSK 2.0 words missing from HSK 3.0 count too, e.g. 第).
+const hsk2 = {};
+for (const e of JSON.parse(complete)) {
+  const old = e.level.filter((l) => /^old-[1-6]$/.test(l)).map((l) => Number(l.slice(4)));
+  if (!old.length) continue;
+  for (const ch of e.simplified) if (isHan(ch)) hsk2[ch] = Math.min(hsk2[ch] ?? 9, ...old);
+}
+const charsHsk2 = Object.fromEntries(chars.filter((c) => c in hsk2).map((c) => [c, hsk2[c]]));
 
 const selfCheck = () => {
   let bytes = 0;
@@ -94,7 +105,8 @@ const selfCheck = () => {
   const extra = fs.readdirSync(out.hanzi).filter((f) => /^[0-9a-f]+\.json$/.test(f)).length;
   if (extra !== chars.length) fail(`${extra} stroke files on disk, ${chars.length} characters needed`);
   if (fs.readFileSync(out.hsk, "utf8") !== JSON.stringify(words)) fail("hsk.json differs from a fresh build");
-  console.log(`self-check ok: ${words.length} words, ${chars.length} characters, ${bytes} bytes`);
+  if (fs.readFileSync(out.hsk2, "utf8") !== JSON.stringify(charsHsk2)) fail("hsk-chars.json differs from a fresh build");
+  console.log(`self-check ok: ${words.length} words, ${chars.length} characters (${Object.keys(charsHsk2).length} in HSK 2.0), ${bytes} bytes`);
 };
 
 if (!checkOnly) {
@@ -109,6 +121,7 @@ if (!checkOnly) {
   fs.copyFileSync(path.join(pkg, "ARPHICPL.TXT"), path.join(out.hanzi, "ARPHICPL.TXT"));
   fs.writeFileSync(path.join(out.licenses, "complete-hsk-vocabulary.txt"), await fetchBuf(`${VOCAB_BASE}/LICENSE`));
   fs.writeFileSync(out.hsk, JSON.stringify(words));
+  fs.writeFileSync(out.hsk2, JSON.stringify(charsHsk2));
 }
 selfCheck();
 fs.rmSync(tmp, { recursive: true, force: true });

@@ -2,6 +2,12 @@
   "$schema": "https://schema.tauri.app/config/2",
   "bundle": {
     "externalBin": ["binaries/ffmpeg", "binaries/ffprobe"],
-    "resources": { "../samples/jfk.wav": "samples/jfk.wav" }
+    "resources": {
+      "../samples/jfk.wav": "samples/jfk.wav",
+      "binaries/espeak-ng-data/": "espeak-ng-data/"
+    },
+    "macOS": {
+      "frameworks": ["binaries/libespeak-ng.1.dylib", "binaries/libpcaudio.0.dylib"]
+    }
   }
 }

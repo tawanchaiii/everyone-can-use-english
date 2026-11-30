@@ -32,6 +32,24 @@ const PROGRESS: &str = "learning-asr-progress";
 const CACHE_URL_PREFIX: &str = "enjoy://library/cache/";
 pub(crate) const LOCAL_ASR_DEFAULT_URL: &str = "http://127.0.0.1:15001/v1";
 pub(crate) const LOCAL_ASR_DEFAULT_MODEL: &str = "nemotron-asr";
+/// Qwen3-ASR punctuates Chinese, but writes English numbers as digits that local alignment
+/// cannot time ("2020", "14%"), so it serves Chinese only (ADR-031).
+const LOCAL_ASR_CHINESE_MODEL: &str = "qwen3-asr-0.6b";
+
+/// The local server's model for a request: Chinese media always gets Qwen3-ASR, any other
+/// language the saved model or the default.
+fn local_asr_model(saved: &str, language: &str) -> String {
+    if language
+        .get(..2)
+        .is_some_and(|l| l.eq_ignore_ascii_case("zh"))
+    {
+        LOCAL_ASR_CHINESE_MODEL.into()
+    } else if saved.is_empty() {
+        LOCAL_ASR_DEFAULT_MODEL.into()
+    } else {
+        saved.into()
+    }
+}
 
 /// Running jobs, `jobs` in ipc.ts: one at a time, cancellable by id.
 static JOBS: LazyLock<Mutex<HashMap<String, Arc<Notify>>>> =
@@ -376,7 +394,7 @@ async fn provider_for(
             };
             Provider::local_server(
                 &or(field(&saved, "baseUrl"), LOCAL_ASR_DEFAULT_URL),
-                &or(field(&saved, "model"), LOCAL_ASR_DEFAULT_MODEL),
+                &local_asr_model(&field(&saved, "model"), &request.language),
             )
         }
     })
@@ -505,6 +523,15 @@ mod tests {
         assert!((duration(&fixture("two-seconds.wav")).unwrap() - 2.0).abs() < 0.01);
         assert_eq!(duration(b"RIFF....WAVE"), None);
         assert_eq!(duration(b"not a wav"), None);
+    }
+
+    #[test]
+    fn chinese_media_uses_qwen_and_other_languages_keep_the_saved_model() {
+        assert_eq!(local_asr_model("", "zh-CN"), "qwen3-asr-0.6b");
+        assert_eq!(local_asr_model("my-model", "ZH-tw"), "qwen3-asr-0.6b");
+        assert_eq!(local_asr_model("", "en-US"), "nemotron-asr");
+        assert_eq!(local_asr_model("my-model", "en-US"), "my-model");
+        assert_eq!(local_asr_model("", ""), "nemotron-asr");
     }
 
     #[test]
@@ -757,7 +784,8 @@ mod tests {
         .unwrap();
         println!("tts: {} bytes {}", speech.bytes.len(), speech.mime_type);
 
-        let provider = Provider::local_server("http://127.0.0.1:15001/v1", "nemotron-asr").unwrap();
+        let provider =
+            Provider::local_server(LOCAL_ASR_DEFAULT_URL, LOCAL_ASR_DEFAULT_MODEL).unwrap();
         let wav = fixture("two-seconds.wav");
         let duration = parse_pcm_wav(&wav).unwrap().duration();
         let options = Options {
@@ -795,14 +823,16 @@ mod tests {
     }
 
     /// Live windowed run of a long 16 kHz WAV through `service::transcribe` and the local server:
-    /// `ENJOY_LIVE_WAV=<wav> [ENJOY_LIVE_MODEL=<id>] cargo test live_windowed -- --ignored --nocapture`.
+    /// `ENJOY_LIVE_WAV=<wav> [ENJOY_LIVE_LANGUAGE=<code>] [ENJOY_LIVE_URL=<base>] [ENJOY_LIVE_MODEL=<id>] cargo test live_windowed -- --ignored --nocapture`.
     #[tokio::test]
     #[ignore = "needs the local ASR server on :15001 and ENJOY_LIVE_WAV"]
     async fn live_windowed_recognition() {
         let wav = std::fs::read(std::env::var("ENJOY_LIVE_WAV").unwrap()).unwrap();
-        let model = std::env::var("ENJOY_LIVE_MODEL")
-            .unwrap_or_else(|_| "mlx-community/nemotron-3.5-asr-streaming-0.6b".into());
-        let provider = Provider::local_server(LOCAL_ASR_DEFAULT_URL, &model).unwrap();
+        let url = std::env::var("ENJOY_LIVE_URL").unwrap_or_else(|_| LOCAL_ASR_DEFAULT_URL.into());
+        let language = std::env::var("ENJOY_LIVE_LANGUAGE").unwrap_or_else(|_| "en-US".into());
+        let model =
+            std::env::var("ENJOY_LIVE_MODEL").unwrap_or_else(|_| local_asr_model("", &language));
+        let provider = Provider::local_server(&url, &model).unwrap();
         let pcm = parse_pcm_wav(&wav).unwrap();
         let duration = pcm.duration();
         let plan = windows::plan_audio_windows(&pcm);
@@ -820,16 +850,20 @@ mod tests {
         }
         let stages = Mutex::new(Vec::new());
         let started = std::time::Instant::now();
-        let result =
-            service::transcribe(&provider, &wav, "en-US", &|stage, done, total, percent| {
+        let result = service::transcribe(
+            &provider,
+            &wav,
+            &language,
+            &|stage, done, total, percent| {
                 println!(
                     "{:>6.1} s {stage} {done}/{total} {percent:.1}%",
                     started.elapsed().as_secs_f64()
                 );
                 stages.lock().unwrap().push(stage.to_string());
-            })
-            .await
-            .unwrap_or_else(|error| panic!("{error:?}"));
+            },
+        )
+        .await
+        .unwrap_or_else(|error| panic!("{error:?}"));
         let words: Vec<alignment::Entry> = result["timeline"]
             .as_array()
             .unwrap()

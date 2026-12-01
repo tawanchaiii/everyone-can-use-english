@@ -16,3 +16,11 @@ CREATE TABLE IF NOT EXISTS `collection_items` (
   PRIMARY KEY (`collection_id`, `target_id`)
 );
 CREATE INDEX IF NOT EXISTS `collection_items_target` ON `collection_items` (`target_id`);
+-- The language each saved word belongs to, as its primary subtag (`en`, `zh`), so the
+-- Vocabulary page lists one learning language at a time (ADR-033).
+CREATE TABLE IF NOT EXISTS `local_meaning_languages` (
+  `meaning_id` VARCHAR(255) NOT NULL PRIMARY KEY,
+  `profile_id` VARCHAR(255) NOT NULL,
+  `language` VARCHAR(255) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS `local_meaning_languages_language` ON `local_meaning_languages` (`profile_id`, `language`);

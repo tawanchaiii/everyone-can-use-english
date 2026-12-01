@@ -367,6 +367,8 @@
   "logout": "Đăng xuất",
   "logoutConfirmation": "Bạn có chắc muốn đăng xuất?",
   "reset": "Đặt lại",
+  "databaseInUse": "{{app}} (chương trình {{pid}}) đang sử dụng cơ sở dữ liệu của tài khoản này. Đóng {{app}}, sau đó mở Enjoy lại.",
+  "databaseInICloud": "iCloud Drive đang đồng bộ cơ sở dữ liệu của tài khoản này, vì thư viện nằm trong một thư mục mà iCloud Drive đồng bộ, ví dụ như Documents. Di chuyển thư mục thư viện ra ngoài iCloud Drive, sau đó mở Enjoy lại.",
   "resetAll": "Đặt lại tất cả",
   "resetAllConfirmation": "Thao tác này sẽ xóa toàn bộ dữ liệu cá nhân của bạn. Bạn có chắc muốn tiếp tục?",
   "resetSettings": "Đặt lại cài đặt",

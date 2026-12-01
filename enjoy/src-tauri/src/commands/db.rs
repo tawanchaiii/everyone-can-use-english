@@ -3,6 +3,7 @@
 use crate::backend::{Backend, Connected};
 use crate::commands::{learning, user_settings};
 use crate::db::Db;
+use crate::i18n::t;
 use crate::ipc::{IpcResult, json};
 use serde_json::{Value, json as value};
 use std::fs;
@@ -61,10 +62,8 @@ pub async fn connect_internal(backend: &Backend) -> Result<Arc<Connected>, Strin
         return Ok(connected);
     }
     let path = backend.db_path()?.ok_or("Db path is not ready")?;
-    if let Some(pid) = other_process_with_file_open(&path) {
-        return Err(format!(
-            "The Electron app (process {pid}) has this profile open; quit it first"
-        ));
+    if let Some((pid, command)) = other_process_with_file_open(&path) {
+        return Err(file_in_use_error(pid, &command));
     }
     let backup_dir = backup_dir(backend)?;
     let db = Db::open(&path, &backup_dir).await?;
@@ -198,23 +197,52 @@ async fn restore(backend: &Backend, source: &Path) -> Result<(), String> {
 }
 
 /// ADR-012: Turso must not share a database file with another writer.
-fn other_process_with_file_open(path: &Path) -> Option<u32> {
+fn other_process_with_file_open(path: &Path) -> Option<(u32, String)> {
     let output = std::process::Command::new("/usr/sbin/lsof")
-        .arg("-t")
-        .arg("--")
+        .args(["+c", "0", "-F", "pc", "--"])
         .arg(path)
         .output()
         .ok()?;
-    let own = std::process::id();
-    String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .filter_map(|line| line.trim().parse::<u32>().ok())
-        .find(|pid| *pid != own)
+    other_holder(&String::from_utf8_lossy(&output.stdout), std::process::id())
+}
+
+/// The first process other than `own` in `lsof -F pc` output, with its command name.
+fn other_holder(lsof: &str, own: u32) -> Option<(u32, String)> {
+    let mut pid = None;
+    for line in lsof.lines() {
+        if let Some(found) = line.strip_prefix('p') {
+            pid = found.parse::<u32>().ok().filter(|found| *found != own);
+        } else if let (Some(found), Some(command)) = (pid, line.strip_prefix('c')) {
+            return Some((found, command.to_string()));
+        }
+    }
+    None
+}
+
+/// iCloud Drive's daemon opens files in the folders it syncs (Desktop and Documents), so
+/// a library there is blocked whenever iCloud is uploading it.
+fn file_in_use_error(pid: u32, command: &str) -> String {
+    if matches!(command, "fileproviderd" | "bird") {
+        t("databaseInICloud", &[])
+    } else {
+        t(
+            "databaseInUse",
+            &[("app", command), ("pid", &pid.to_string())],
+        )
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_the_other_process_that_holds_the_database() {
+        let lsof = "p100\ncenjoy\nf12\np744\ncfileproviderd\nf39\n";
+        assert_eq!(other_holder(lsof, 100), Some((744, "fileproviderd".into())));
+        assert_eq!(other_holder("p100\ncenjoy\nf12\n", 100), None);
+        assert_eq!(other_holder("", 100), None);
+    }
 
     #[test]
     fn finds_the_backup_timestamp() {

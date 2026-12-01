@@ -6,7 +6,9 @@
     "OpenRouter",
     "Nemotron ASR",
     "rapid-mlx",
-    "Kokoro"
+    "Kokoro",
+    "iCloud Drive",
+    "iCloud"
   ],
   "keep": [
     "shadowing",

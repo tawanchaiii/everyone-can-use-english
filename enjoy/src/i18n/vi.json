@@ -2250,9 +2250,11 @@
     "testWrong": "Không hoàn toàn. Câu trả lời là: {{answer}}",
     "testNext": "Tiếp theo",
     "testFinish": "Xem kết quả",
-    "testPassed": "Bạn đã vượt qua. Bạn đã trả lời {{score}} câu trong tổng số {{total}} câu đúng. Những từ trong bài kiểm tra này giờ đã được lưu dưới dạng những từ mà bạn biết.",
-    "testFailed": "Bạn đã không vượt qua. Bạn đã trả lời {{score}} câu trong tổng số {{total}} câu đúng, và bạn cần {{pass}} đáp án đúng. Không có gì được lưu lại.",
+    "testPassed": "Bạn đã vượt qua. Bạn đã trả lời {{score}} trong tổng số {{total}} câu đúng ngay lần đầu. Những từ bạn trả lời đúng giờ đây đã được lưu thành những từ bạn biết.",
+    "testFailed": "Bạn đã không vượt qua. Bạn đã trả lời {{score}} câu trong {{total}} câu đúng lần đầu, và bạn cần {{pass}} đáp án đúng.",
     "testSaveFailed": "Không thể lưu kết quả của bạn.",
+    "testReviewProgress": "Luyện tập những từ bạn đã bỏ sót. Còn {{n}} câu hỏi.",
+    "testMissedSaved": "Những từ bạn đã bỏ lỡ đã được lưu trong vốn từ của bạn, vì vậy bạn có thể xem lại chúng sau này.",
     "testEmpty": "Ở đây không có từ nào để kiểm tra.",
     "testClose": "Đóng"
   }

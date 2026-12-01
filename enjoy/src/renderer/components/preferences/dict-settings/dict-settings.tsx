@@ -1,7 +1,7 @@
 import { useContext } from "react";
-import { DictProviderContext } from "@renderer/context";
+import { AppSettingsProviderContext, DictProviderContext } from "@renderer/context";
 import { toast } from "@renderer/components/ui";
-import { BILINGUAL_DICTIONARIES } from "@/constants/bilingual-dictionaries";
+import { BILINGUAL_DICTIONARIES, hasBilingualDictionary } from "@/constants/bilingual-dictionaries";
 import { t } from "i18next";
 import { SettingGroup } from "../settings-primitives";
 import { DictImportButton } from "./dict-import-button";
@@ -11,6 +11,9 @@ import { InstalledDictList } from "./installed-dict-list";
 export const DictSettings = () => {
   const { settings, installedDicts, setDefault } =
     useContext(DictProviderContext);
+  const { nativeLanguage } = useContext(AppSettingsProviderContext);
+  // Only presets the dictionary picker can use; the others would never be selected.
+  const presets = hasBilingualDictionary(nativeLanguage) ? [...BILINGUAL_DICTIONARIES] : [];
 
   const handleSelect = async (dict: DictItem) => {
     if (settings.default === dict.value) return;
@@ -23,7 +26,7 @@ export const DictSettings = () => {
     }
   };
 
-  const count = BILINGUAL_DICTIONARIES.length + installedDicts.length;
+  const count = presets.length + installedDicts.length;
 
   return (
     <SettingGroup
@@ -32,7 +35,7 @@ export const DictSettings = () => {
     >
       <div className="overflow-hidden rounded-ej border border-ej-line bg-ej-surface">
         <div className="[&>*+*]:border-t [&>*+*]:border-ej-line">
-          {BILINGUAL_DICTIONARIES.map(({ value, key }) => (
+          {presets.map(({ value, key }) => (
             <DictRow
               key={value}
               name={t(key)}

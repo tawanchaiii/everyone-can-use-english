@@ -24,7 +24,7 @@ Consequences: The Tauri app is partly usable during the port. Cut-over deletes E
 Status: accepted (2026-11-29)
 Context: User answer: "whisper.cpp, Azure Speech SDK, พจนานุกรม อังกฤษ-เวียดนาม, Codex/Claude ที่ฝังมาในแอป".
 Decision: Do not port whisper.cpp, the Azure Speech SDK providers (TTS, STT, pronunciation), the bundled en-vi/vi-en dictionaries, or the bundled Codex and Claude ACP agent binaries. Agent features stay and use agent CLIs installed on the machine.
-Consequences: Azure-only code paths answer as "not configured" in Rust. The bilingual lookup returns no entries, which Thai learners already get today.
+Consequences: Azure-only code paths answer as "not configured" in Rust. The bilingual lookup returns no entries, which Thai learners already get today. The Tauri renderer reports no bilingual dictionary (`hasBilingualDictionary`), so the Dictionary page, its menu entries and the en-vi presets in settings stay hidden there, and a Vietnamese learner's transcript lookup uses the AI meaning (2026-12-01).
 
 ## ADR-005: Existing data keeps working
 Status: accepted (2026-11-29)

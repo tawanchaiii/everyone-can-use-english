@@ -297,7 +297,7 @@ fn language_key(value: Option<&Value>) -> Option<String> {
 }
 
 /// The language of a word saved without one, from its script.
-// shortcut: Latin script counts as English, the only language Enjoy taught before ADR-033;
+// shortcut: any other script counts as English, the only language Enjoy taught before ADR-033;
 // an older Spanish word lists as English until it is saved again from a Spanish source.
 fn script_language(word: &str) -> &'static str {
     let has = |ranges: &[std::ops::RangeInclusive<char>]| {

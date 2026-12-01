@@ -133,6 +133,7 @@ export type LocalStudyBridge = {
       input: {
         extraction: LocalStudyExtraction;
         lookups: LocalStudyLookup[];
+        language: string;
       },
     ) => Promise<{ story: LocalStory; meanings: LocalMeaning[] }>;
   };

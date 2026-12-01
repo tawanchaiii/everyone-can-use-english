@@ -367,6 +367,8 @@
   "logout": "Logout",
   "logoutConfirmation": "Are you sure you want to logout?",
   "reset": "Reset",
+  "databaseInUse": "{{app}} (process {{pid}}) is using the database of this profile. Close {{app}}, then open Enjoy again.",
+  "databaseInICloud": "iCloud Drive is syncing the database of this profile, because the library is in a folder that iCloud Drive syncs, such as Documents. Relocate the library folder outside iCloud Drive, then open Enjoy again.",
   "resetAll": "Reset All",
   "resetAllConfirmation": "It will remove all of your personal data, are you sure?",
   "resetSettings": "Reset Settings",

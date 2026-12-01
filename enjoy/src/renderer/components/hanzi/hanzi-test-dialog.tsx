@@ -80,6 +80,7 @@ const TestBody = (props: {
               definition: word.meaning,
             },
           },
+          language: "zh-CN",
         });
         await EnjoyApp.localStudy.reviews.set(meaning.id, {
           status: "known",

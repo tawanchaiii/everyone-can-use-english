@@ -30,7 +30,7 @@ const pendingFor = (story: LocalStory | undefined, document: any, meanings: Loca
 export default () => {
   const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { EnjoyApp } = useContext(AppSettingsProviderContext);
+  const { EnjoyApp, learningLanguage } = useContext(AppSettingsProviderContext);
   const [loading, setLoading] = useState(true);
   const [story, setStory] = useState<LocalStory>();
   const [meanings, setMeanings] = useState<LocalMeaning[]>([]);
@@ -100,7 +100,11 @@ export default () => {
       }))
         .then(async (lookup) => {
           if (!lookup?.meaning) throw new Error("Provider returned no meaning");
-          await EnjoyApp.localStudy.meanings.upsert({ storyId: story.id, lookup: lookup as LocalStudyLookup });
+          await EnjoyApp.localStudy.meanings.upsert({
+            storyId: story.id,
+            lookup: lookup as LocalStudyLookup,
+            language: learningLanguage,
+          });
           await fetchMeanings();
         })
         .finally(() => setLookingUp(false)),
@@ -111,7 +115,7 @@ export default () => {
         position: "bottom-right",
       },
     );
-  }, [EnjoyApp, fetchMeanings, lookingUp, lookupWord, story]);
+  }, [EnjoyApp, fetchMeanings, learningLanguage, lookingUp, lookupWord, story]);
 
   const toggleStarred = async () => {
     if (story) setStory(await EnjoyApp.localStudy.stories.setStarred(story.id, !story.starred));

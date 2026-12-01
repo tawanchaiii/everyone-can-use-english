@@ -93,7 +93,7 @@ export const MediaCaptionLookup = (props: {
   const { anchor, ipa, isPhrase, score, pane, onClose } = props;
   const word = trimWordPunctuation(props.word);
   const { EnjoyApp, learningLanguage, nativeLanguage } = useContext(AppSettingsProviderContext);
-  const { caption } = useContext(MediaShadowProviderContext);
+  const { caption, media } = useContext(MediaShadowProviderContext);
   const { lookupWord } = useAiCommand();
   const navigate = useNavigate();
 
@@ -167,7 +167,10 @@ export const MediaCaptionLookup = (props: {
       .then(async (lookup) => {
         if (!lookup?.meaning) throw new Error(t("lookupFailed"));
         // The vocabulary page lists local-study meanings, not cached lookups.
-        await EnjoyApp.localStudy.meanings.upsert({ lookup: lookup as LocalStudyLookup });
+        await EnjoyApp.localStudy.meanings.upsert({
+          lookup: lookup as LocalStudyLookup,
+          language: media?.language || learningLanguage,
+        });
         setSaved(true);
         toast.success(t("wordLookup.savedToVocabularyToast", { word }), {
           action: { label: t("wordLookup.openVocabulary"), onClick: () => navigate("/vocabulary") },

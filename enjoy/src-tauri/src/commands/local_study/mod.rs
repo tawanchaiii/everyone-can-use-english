@@ -289,6 +289,41 @@ fn trimmed_or_null(value: Option<&Value>) -> Value {
     }
 }
 
+/// The primary subtag a word is filed under (ADR-033): `zh-CN` and `zh-HK` both list as `zh`.
+fn language_key(value: Option<&Value>) -> Option<String> {
+    let code = value.and_then(Value::as_str)?.split(['-', '_']).next()?;
+    let key = trim(code).to_ascii_lowercase();
+    (!key.is_empty()).then_some(key)
+}
+
+/// The language of a word saved without one, from its script.
+// shortcut: any other script counts as English, the only language Enjoy taught before ADR-033;
+// an older Spanish word lists as English until it is saved again from a Spanish source.
+fn script_language(word: &str) -> &'static str {
+    let has = |ranges: &[std::ops::RangeInclusive<char>]| {
+        word.chars()
+            .any(|c| ranges.iter().any(|range| range.contains(&c)))
+    };
+    if has(&['\u{3040}'..='\u{309F}', '\u{30A0}'..='\u{30FF}']) {
+        "ja"
+    } else if has(&[
+        '\u{1100}'..='\u{11FF}',
+        '\u{3130}'..='\u{318F}',
+        '\u{AC00}'..='\u{D7AF}',
+    ]) {
+        "ko"
+    } else if has(&[
+        '\u{3400}'..='\u{4DBF}',
+        '\u{4E00}'..='\u{9FFF}',
+        '\u{F900}'..='\u{FAFF}',
+        '\u{20000}'..='\u{3134F}',
+    ]) {
+        "zh"
+    } else {
+        "en"
+    }
+}
+
 /// `BEGIN` ... `COMMIT`, or `ROLLBACK` when the work fails.
 async fn transaction<T>(
     conn: &Connection,
@@ -569,10 +604,46 @@ impl Repo<'_> {
         Ok(Value::Object(out))
     }
 
+    /// A language the caller sent replaces the saved one; without it, the script decides
+    /// only for a word that has no language yet.
+    async fn set_language(
+        &self,
+        meaning_id: &str,
+        word: &str,
+        language: Option<&str>,
+    ) -> Result<(), String> {
+        let (verb, language) = match language {
+            Some(language) => ("REPLACE", language),
+            None => ("IGNORE", script_language(word)),
+        };
+        rows::execute(
+            self.conn,
+            &format!("INSERT OR {verb} INTO `local_meaning_languages` (`meaning_id`, `profile_id`, `language`) VALUES (?, ?, ?)"),
+            vec![meaning_id.into(), self.profile.into(), language.into()],
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// Words saved before ADR-033, or by the Electron app, get a language from their script.
+    async fn label_unlabelled_meanings(&self) -> Result<(), String> {
+        let sql = format!(
+            "SELECT {} FROM `local_meanings` WHERE `profile_id` = ? AND `id` NOT IN (SELECT `meaning_id` FROM `local_meaning_languages`)",
+            MEANING.select_list()
+        );
+        for row in rows::query_rows(self.conn, &sql, vec![self.profile.into()]).await? {
+            let row = MEANING.to_json(&row);
+            self.set_language(str_of(&row, "id"), str_of(&row, "word"), None)
+                .await?;
+        }
+        Ok(())
+    }
+
     async fn upsert_meaning_row(
         &self,
         lookup: &Value,
         story_id: Option<&str>,
+        language: Option<&str>,
     ) -> Result<Fields, String> {
         validate_lookup(lookup)?;
         if let Some(story_id) = story_id {
@@ -630,6 +701,8 @@ impl Repo<'_> {
                 data
             }
         };
+        self.set_language(str_of(&record, "id"), str_of(&record, "word"), language)
+            .await?;
         if let Some(story_id) = story_id {
             let meaning_id = str_of(&record, "id");
             let related = self
@@ -664,8 +737,11 @@ impl Repo<'_> {
             .get("storyId")
             .filter(|id| truthy(Some(id)))
             .map(js_string);
+        let language = language_key(input.get("language"));
         transaction(self.conn, async {
-            let record = self.upsert_meaning_row(lookup, story_id.as_deref()).await?;
+            let record = self
+                .upsert_meaning_row(lookup, story_id.as_deref(), language.as_deref())
+                .await?;
             self.meaning_json(&record).await
         })
         .await
@@ -676,11 +752,15 @@ impl Repo<'_> {
             return error("Cannot read properties of undefined (reading 'forEach')");
         };
         lookups.iter().try_for_each(validate_lookup)?;
+        let language = language_key(input.get("language"));
         transaction(self.conn, async {
             let story = self.require_story(story_id).await?;
             let mut records = Vec::new();
             for lookup in lookups {
-                records.push(self.upsert_meaning_row(lookup, Some(story_id)).await?);
+                records.push(
+                    self.upsert_meaning_row(lookup, Some(story_id), language.as_deref())
+                        .await?,
+                );
             }
             let ids: Vec<&str> = records.iter().map(|record| str_of(record, "id")).collect();
             let mut clause = "`profile_id` = ? AND `story_id` = ?".to_string();
@@ -740,6 +820,14 @@ impl Repo<'_> {
                     .into(),
             );
             args.extend([self.profile.into(), story_id.into()]);
+        }
+        if let Some(language) = language_key(params.get("language")) {
+            self.label_unlabelled_meanings().await?;
+            clauses.push(
+                "`id` IN (SELECT `meaning_id` FROM `local_meaning_languages` WHERE `profile_id` = ? AND `language` = ?)"
+                    .into(),
+            );
+            args.extend([self.profile.into(), language.into()]);
         }
         let (status, due_before) = (text("status"), text("dueBefore"));
         if status.is_some() || due_before.is_some() {
@@ -867,6 +955,7 @@ impl Repo<'_> {
                 if remaining == 0 {
                     for sql in [
                         "DELETE FROM `local_reviews` WHERE `meaning_id` = ? AND `profile_id` = ?",
+                        "DELETE FROM `local_meaning_languages` WHERE `meaning_id` = ? AND `profile_id` = ?",
                         "DELETE FROM `local_meanings` WHERE `id` = ? AND `profile_id` = ?",
                     ] {
                         let params = vec![meaning_id.as_str().into(), self.profile.into()];
@@ -898,4 +987,113 @@ fn review_json(review: &Fields) -> Value {
         "dueAt": review["dueAt"],
         "updatedAt": review["updatedAt"],
     })
+}
+
+#[cfg(test)]
+#[expect(clippy::unwrap_used, reason = "tests fail loudly on setup errors")]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    struct Library {
+        backend: Backend,
+        _dir: tempfile::TempDir,
+    }
+
+    impl Library {
+        async fn open() -> Self {
+            let dir = tempfile::tempdir().unwrap();
+            let library = dir.path().join("EnjoyLibrary");
+            std::fs::create_dir_all(&library).unwrap();
+            let settings = crate::settings::SettingsStore::new(&dir.path().join("settings"));
+            settings
+                .set("library", json!(library.display().to_string()))
+                .unwrap();
+            settings
+                .set("user", json!({"id": "local", "name": "Local"}))
+                .unwrap();
+            let backend = Backend::new(settings, dir.path().join("Documents"), Box::new(|_, _| {}));
+            let library = Self { backend, _dir: dir };
+            library.call("db-connect", vec![]).await.unwrap();
+            library
+        }
+
+        async fn call(&self, channel: &str, args: Vec<Value>) -> IpcResult {
+            crate::ipc::dispatch_backend(&self.backend, channel, &args)
+                .await
+                .unwrap()
+        }
+
+        async fn save(&self, word: &str, language: Option<&str>) {
+            let mut input = json!({"lookup": {
+                "word": word, "context": "a sentence", "meaning": {"definition": "x"},
+            }});
+            if let Some(language) = language {
+                input["language"] = json!(language);
+            }
+            self.call("local-study-meanings-upsert", vec![input])
+                .await
+                .unwrap();
+        }
+
+        async fn words(&self, params: Value) -> Vec<String> {
+            let page = self
+                .call("local-study-meanings-list", vec![params])
+                .await
+                .unwrap();
+            let mut words: Vec<String> = page["meanings"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|meaning| meaning["word"].as_str().unwrap().to_string())
+                .collect();
+            words.sort();
+            words
+        }
+
+        /// Forget every saved language, as in a database from before ADR-033.
+        async fn forget_languages(&self) {
+            let conn = self.backend.connected().await.unwrap().db.conn().unwrap();
+            rows::execute(&conn, "DELETE FROM `local_meaning_languages`", vec![])
+                .await
+                .unwrap();
+        }
+    }
+
+    #[tokio::test]
+    async fn vocabulary_lists_one_learning_language_at_a_time() {
+        let library = Library::open().await;
+        library.save("hello", Some("en-US")).await;
+        library.save("建议", Some("zh-CN")).await;
+        assert_eq!(library.words(json!({"language": "en-GB"})).await, ["hello"]);
+        assert_eq!(library.words(json!({"language": "zh-CN"})).await, ["建议"]);
+        assert_eq!(library.words(json!({})).await, ["hello", "建议"]);
+    }
+
+    #[tokio::test]
+    async fn words_saved_without_a_language_are_filed_by_their_script() {
+        let library = Library::open().await;
+        for word in ["book", "学习", "ありがとう", "사랑"] {
+            library.save(word, None).await;
+        }
+        library.forget_languages().await;
+        assert_eq!(library.words(json!({"language": "en"})).await, ["book"]);
+        assert_eq!(library.words(json!({"language": "zh"})).await, ["学习"]);
+        assert_eq!(
+            library.words(json!({"language": "ja"})).await,
+            ["ありがとう"]
+        );
+        assert_eq!(library.words(json!({"language": "ko"})).await, ["사랑"]);
+    }
+
+    #[tokio::test]
+    async fn a_language_the_caller_sends_replaces_the_script_guess() {
+        let library = Library::open().await;
+        library.save("OK", None).await;
+        library.save("OK", Some("zh-CN")).await;
+        assert!(library.words(json!({"language": "en"})).await.is_empty());
+        assert_eq!(library.words(json!({"language": "zh"})).await, ["OK"]);
+        library.save("OK", None).await;
+        assert_eq!(library.words(json!({"language": "zh"})).await, ["OK"]);
+    }
 }

@@ -68,6 +68,7 @@ export default function HanziPage() {
       for (let page: number | null = 1; page; ) {
         const res = await EnjoyApp.localStudy.meanings.list({
           status: "known",
+          language: "zh",
           page,
           items: 100,
         });

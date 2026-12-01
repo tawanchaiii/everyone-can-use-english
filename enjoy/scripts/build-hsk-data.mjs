@@ -14,6 +14,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { pinyin } from "pinyin-pro";
 
 const VOCAB_SHA = "7ac65bf1a6387d35f1ade478906172a19311c7f9";
 const VOCAB_BASE = `https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/${VOCAB_SHA}`;
@@ -55,27 +56,47 @@ fs.writeFileSync(path.join(tmp, "h.tgz"), tgz);
 if (spawnSync("tar", ["xzf", "h.tgz"], { cwd: tmp }).status !== 0) fail("tar failed");
 const pkg = path.join(tmp, "package");
 
-// complete.json lists a surname reading first for many characters (都 "Dū: surname Du"
-// before "dōu: all"). Take the first common reading: lowercase pinyin, not a variant
-// pointer. Proper nouns such as 中国 have no such form and keep their first one.
-const commonForm = (forms) =>
-  forms.find(
-    (f) =>
-      /^\p{Ll}/u.test(f.transcriptions.pinyin) &&
-      !/^(old |unofficial )?variant of/i.test(f.meanings[0] ?? "")
-  ) ?? forms[0];
+// complete.json lists readings in dictionary order, not by use: 都 gives the surname "Dū"
+// before "dōu: all", 个 "gě: used in 自个儿" before "gè", 打 "dá: dozen" before "dǎ".
+// Keep the common readings (lowercase pinyin, not a variant, "used in" or "see" pointer)
+// and take the one pinyin-pro reads for the word, as the transcripts do. Proper nouns such
+// as 中国 have no common reading and keep their first one.
+const pointer = /^((old |unofficial )?variant of|used in |see )/i;
+const flat = (text) => text.normalize("NFC").replace(/\s+/g, "");
+// pinyin-pro reads a lone 了 as liǎo; the HSK 1 word is the particle le.
+const READING = { 了: "le" };
+const commonForm = (word, forms) => {
+  const common = forms.filter(
+    (f) => /^\p{Ll}/u.test(f.transcriptions.pinyin) && !pointer.test(f.meanings[0] ?? "")
+  );
+  const read = READING[word] ?? flat(pinyin(word, { toneType: "symbol", type: "array" }).join(""));
+  return common.find((f) => flat(f.transcriptions.pinyin) === read) ?? common[0] ?? forms[0];
+};
+
+// Glosses in dictionary order up to about 50 characters, so 等 reads "class; rank; grade;
+// equal to; same as; to wait for" rather than only "class".
+const MEANING_CHARS = 50;
+const meaningOf = (all) => {
+  const glosses = all.filter((gloss) => !pointer.test(gloss));
+  let out = glosses[0] ?? all[0] ?? "";
+  for (const gloss of glosses.slice(1)) {
+    if (out.length + 2 + gloss.length > MEANING_CHARS) break;
+    out += `; ${gloss}`;
+  }
+  return out;
+};
 
 const words = [];
 for (const e of JSON.parse(complete)) {
   const levels = e.level.filter((l) => /^new-[1-7]$/.test(l)).map((l) => Number(l.slice(4)));
   if (!levels.length) continue;
-  const form = commonForm(e.forms);
+  const form = commonForm(e.simplified, e.forms);
   words.push({
     word: e.simplified,
     pinyin: form.transcriptions.pinyin,
     level: Math.min(...levels),
     frequency: e.frequency,
-    meaning: form.meanings[0],
+    meaning: meaningOf(form.meanings),
   });
 }
 words.sort((a, b) => a.level - b.level || a.frequency - b.frequency);

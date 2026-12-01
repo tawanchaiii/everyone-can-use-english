@@ -45,7 +45,7 @@ const dueLabel = (review: LocalStudyReview) => {
   return dayjs(review.dueAt).fromNow();
 };
 
-export default () => {
+const VocabularyDeck = ({ language }: { language: string }) => {
   const { EnjoyApp } = useContext(AppSettingsProviderContext);
   const { currentHotkeys, enabled } = useContext(
     HotKeysSettingsProviderContext
@@ -65,7 +65,7 @@ export default () => {
 
     setLoading(true);
     EnjoyApp.localStudy.meanings
-      .list({ page, items: PAGE_SIZE })
+      .list({ page, items: PAGE_SIZE, language })
       .then((response) => {
         setMeanings((current) => {
           const byId = new Map(current.map((meaning) => [meaning.id, meaning]));
@@ -79,7 +79,7 @@ export default () => {
         setNextPage(null);
       })
       .finally(() => setLoading(false));
-  }, [EnjoyApp]);
+  }, [EnjoyApp, language]);
 
   useEffect(() => {
     fetchMeanings(1);
@@ -454,4 +454,10 @@ export default () => {
       </div>
     </EjPage>
   );
+};
+
+// Keyed by language: switching the learning language starts a fresh deck.
+export default () => {
+  const { learningLanguage } = useContext(AppSettingsProviderContext);
+  return <VocabularyDeck key={learningLanguage} language={learningLanguage} />;
 };

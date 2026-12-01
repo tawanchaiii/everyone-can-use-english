@@ -119,10 +119,14 @@ export type LocalStudyBridge = {
       storyId?: string;
       status?: LocalStudyReviewStatus;
       dueBefore?: string;
+      /** A BCP 47 code; only its primary subtag counts, so `zh-CN` lists `zh` words. */
+      language?: string;
     }) => Promise<LocalStudyPage<{ meanings: LocalMeaning[] }>>;
     upsert: (input: {
       storyId?: string;
       lookup: LocalStudyLookup;
+      /** The language the word belongs to, such as the media language it was looked up in. */
+      language: string;
     }) => Promise<LocalMeaning>;
     replaceStory: (
       storyId: string,

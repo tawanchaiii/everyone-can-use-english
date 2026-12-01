@@ -6,6 +6,7 @@ import { useAiCommand } from "@renderer/hooks";
 import { toast } from "@renderer/components/ui";
 import { speakText } from "@renderer/lib/speak";
 import { cn } from "@renderer/lib/utils";
+import type { LocalStudyLookup } from "@/types/local-study-api";
 
 const posLabel = (pos: string) =>
   t(`bilingual.pos.${pos}`, { defaultValue: pos });
@@ -86,12 +87,12 @@ const SpeakButton = (props: {
   </button>
 );
 
-/**
- * Saves the word into the vocabulary deck through the existing lookup pipeline,
- * which is what fills the flashcards on the vocabulary screen.
- */
+/** Saves an English headword with its AI meaning to the vocabulary deck. */
 const AddToVocabularyButton = (props: { word: string; context: string }) => {
-  const { word, context } = props;
+  const { word } = props;
+  // A saved word is keyed by its sentence, so a word without an example uses itself.
+  const context = props.context || word;
+  const { EnjoyApp } = useContext(AppSettingsProviderContext);
   const { lookupWord } = useAiCommand();
   const [saving, setSaving] = useState<boolean>(false);
   const [saved, setSaved] = useState<boolean>(false);
@@ -101,8 +102,12 @@ const AddToVocabularyButton = (props: { word: string; context: string }) => {
 
     setSaving(true);
     lookupWord({ word, context })
-      .then((lookup) => {
+      .then(async (lookup) => {
         if (!lookup?.meaning) throw new Error(t("bilingual.saveFailed"));
+        await EnjoyApp.localStudy.meanings.upsert({
+          lookup: lookup as LocalStudyLookup,
+          language: "en",
+        });
         setSaved(true);
         toast.success(t("bilingual.savedToVocabularyToast", { word }));
       })
@@ -198,7 +203,10 @@ export const BilingualEntryCard = (props: {
               lang="vi-VN"
             />
           )}
-          <AddToVocabularyButton word={word} context={firstExample(entries)} />
+          {/* A vi-en headword is the learner's own language, not vocabulary to study. */}
+          {direction === "en-vi" && (
+            <AddToVocabularyButton word={word} context={firstExample(entries)} />
+          )}
         </div>
       </div>
 

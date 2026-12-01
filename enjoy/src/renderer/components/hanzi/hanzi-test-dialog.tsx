@@ -17,8 +17,11 @@ const CONTEXT = "HSK 3.0";
 
 export type HanziTestScope = {
   title: string;
+  /** The characters the test covers: the scope's not yet known ones, or all when every one is known. */
   chars: string[];
   words: HskWord[];
+  /** A new seed per attempt, so a retake asks other words. */
+  seed: number;
 };
 
 export const HanziTestDialog = (props: {

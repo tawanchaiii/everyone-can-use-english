@@ -17,13 +17,13 @@ const checkQuiz = (quiz, scope, n) => {
     assert.equal(q.answer, q.word[q.ask]);
   }
   assert.equal(new Set(quiz.questions.map((q) => q.word.word)).size, n);
-  assert.deepEqual(buildQuiz(scope, poolOf(scope.words[0].level)), quiz);
+  assert.deepEqual(buildQuiz(scope, poolOf(scope.words[0].level)), quiz, "same seed, same quiz");
 };
 
 const l1 = levels.find((l) => l.level === 1);
 const cover = [];
 for (const u of l1.units) {
-  const scope = { chars: u.chars, words: u.words };
+  const scope = { chars: u.chars, words: u.words, seed: 1 };
   const quiz = buildQuiz(scope, poolOf(1));
   checkQuiz(quiz, scope, 10);
   assert.equal(quiz.passMark, 8);
@@ -34,7 +34,7 @@ for (const u of l1.units) {
 console.log(`level 1 coverage (of 20 chars per unit): ${cover.join(" ")}`);
 
 // small scope: all usable words, scaled pass mark
-const small = { chars: ["银", "行"], words: words.filter((w) => /[银行]/.test(w.word)).slice(0, 3) };
+const small = { chars: ["银", "行"], words: words.filter((w) => /[银行]/.test(w.word)).slice(0, 3), seed: 1 };
 const sq = buildQuiz(small, poolOf(1));
 assert.equal(sq.questions.length, small.words.length);
 assert.equal(sq.passMark, Math.ceil(small.words.length * 0.8));
@@ -42,11 +42,28 @@ console.log(`small scope: ${sq.questions.length} questions, pass ${sq.passMark}`
 
 for (const lv of [1, 7]) {
   const level = levels.find((l) => l.level === lv);
-  const scope = { chars: level.chars, words: poolOf(lv) };
+  const scope = { chars: level.chars, words: poolOf(lv), seed: 1 };
   const quiz = buildQuiz(scope, scope.words);
   checkQuiz(quiz, scope, 10);
   const covered = new Set(quiz.questions.flatMap((q) => [...q.word.word]).filter((c) => level.chars.includes(c)));
   console.log(`level ${lv} test: 10 questions, pass ${quiz.passMark}, covers ${covered.size}/${level.chars.length} chars`);
 }
 assert.deepEqual(pickWords(l1.chars, poolOf(1)), pickWords(l1.chars, poolOf(1)));
+
+// A retake (new seed) asks other words.
+const unit = l1.units[0];
+const wordsOf = (quiz) => quiz.questions.map((q) => q.word.word).sort().join(" ");
+const sets = new Set([1, 2, 3, 4, 5].map((seed) => wordsOf(buildQuiz({ chars: unit.chars, words: unit.words, seed }, poolOf(1)))));
+assert.ok(sets.size >= 3, `5 seeds gave only ${sets.size} different word sets`);
+console.log(`unit 1 retakes: ${sets.size} different word sets in 5 attempts`);
+
+// After a pass, the next test covers the characters still unknown, as the page passes them.
+const first = buildQuiz({ chars: unit.chars, words: unit.words, seed: 1 }, poolOf(1));
+const known = new Set(first.questions.flatMap((q) => [...q.word.word]));
+const unknown = unit.chars.filter((c) => !known.has(c));
+const next = buildQuiz({ chars: unknown, words: unit.words, seed: 2 }, poolOf(1));
+assert.ok(next.questions.length > 0);
+for (const q of next.questions) assert.ok([...q.word.word].some((c) => unknown.includes(c)), q.word.word);
+const newlyCovered = new Set(next.questions.flatMap((q) => [...q.word.word]).filter((c) => unknown.includes(c)));
+console.log(`after a pass: ${unknown.length} chars left in unit 1, next test covers ${newlyCovered.size}`);
 console.log("PASS");

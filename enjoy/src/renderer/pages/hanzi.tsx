@@ -88,10 +88,13 @@ export default function HanziPage() {
   const index = useMemo(() => buildHanziIndex(levels), [levels]);
   const hits = useMemo(() => searchHanzi(index, query), [index, query]);
   // Distractors come from the level's whole word list; a level test also tests from it.
+  // A test covers the characters not yet known, so each pass moves on to new ones.
   const startTest = (from: HanziLevel | HanziUnit, title: string) => {
     const pool = hskWords.filter((w) => w.level === from.level);
     const words = "units" in from ? pool : from.words;
-    setTest({ scope: { title, chars: from.chars, words }, pool });
+    const unknown = from.chars.filter((c) => !known.has(c));
+    const chars = unknown.length ? unknown : from.chars;
+    setTest({ scope: { title, chars, words, seed: Date.now() }, pool });
   };
   const searching = query.trim() !== "";
 

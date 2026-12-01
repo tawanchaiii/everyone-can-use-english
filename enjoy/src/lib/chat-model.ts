@@ -51,6 +51,7 @@ const SUPPORTED_PROVIDERS = new Set([
   "codex-acp",
   "claude-acp",
   "opencode-acp",
+  "antigravity-acp",
   "vertex-express",
 ]);
 

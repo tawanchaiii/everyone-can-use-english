@@ -23,7 +23,7 @@ pub struct AgentSpec {
     pub mcp_via_config: bool,
 }
 
-pub const AGENTS: [AgentSpec; 4] = [
+pub const AGENTS: [AgentSpec; 5] = [
     AgentSpec {
         id: "opencode",
         programs: &[("opencode", &["acp"])],
@@ -31,6 +31,14 @@ pub const AGENTS: [AgentSpec; 4] = [
         cli: None,
         cli_env: None,
         mcp_via_config: true,
+    },
+    AgentSpec {
+        id: "antigravity",
+        programs: &[("agy", &["acp"]), ("antigravity", &["acp"])],
+        npx_package: None,
+        cli: None,
+        cli_env: None,
+        mcp_via_config: false,
     },
     AgentSpec {
         id: "gemini",
@@ -220,6 +228,15 @@ mod tests {
         let launch = resolve(spec("opencode").unwrap(), &dirs, &[]).unwrap();
         assert_eq!(launch.args, ["acp"]);
         assert!(launch.program.ends_with("opencode"));
+
+        assert_eq!(
+            resolve(spec("antigravity").unwrap(), &dirs, &[]).unwrap_err(),
+            "native_unavailable"
+        );
+        install(empty.path(), "agy");
+        let launch = resolve(spec("antigravity").unwrap(), &dirs, &[]).unwrap();
+        assert_eq!(launch.args, ["acp"]);
+        assert!(launch.program.ends_with("agy"));
 
         // The CLI alone is not an ACP agent: Codex needs its adapter or npx.
         install(empty.path(), "codex");

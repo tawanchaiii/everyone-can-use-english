@@ -134,8 +134,9 @@ async fn until(mut condition: impl FnMut() -> bool) {
 async fn status_lists_every_agent_and_sanitizes_failures() {
     let statuses = service(Arc::default()).status().await;
     let by_id = |id: &str| statuses.iter().find(|s| s.provider == id).unwrap();
-    assert_eq!(statuses.len(), 4);
+    assert_eq!(statuses.len(), 5);
     assert!(by_id("opencode").available);
+    assert!(by_id("antigravity").available);
     assert_eq!(
         by_id("opencode").models,
         [json!({"id": "fixture-small", "name": "Fixture Small"})]
@@ -400,4 +401,55 @@ async fn live_opencode() {
         .unwrap();
     println!("chosen model answer: {result:?}");
     assert_eq!(result.model.as_deref(), Some("opencode/big-pickle"));
+}
+
+/// Needs an installed and logged-in Antigravity CLI (`agy`): `cargo test live_antigravity -- --ignored --nocapture`.
+#[tokio::test]
+#[ignore = "calls the installed antigravity CLI"]
+async fn live_antigravity() {
+    let service = TextService::new();
+    let statuses = service.status().await;
+    let agy = statuses
+        .iter()
+        .find(|s| s.provider == "antigravity")
+        .unwrap();
+    println!("status: {agy:?}");
+    assert!(agy.available, "{:?}", agy.reason);
+    assert!(!agy.models.is_empty(), "expected at least one model");
+    let (publish, seen) = updates();
+    let result = service
+        .invoke(
+            request(
+                uuid(97),
+                json!({
+                    "provider": "antigravity",
+                    "messages": [{"role": "user", "content": "Reply with exactly one word: pong"}],
+                }),
+            ),
+            publish,
+        )
+        .await
+        .unwrap();
+    println!(
+        "answer: {result:?}; updates: {}",
+        seen.lock().unwrap().len()
+    );
+    assert!(result.text.to_lowercase().contains("pong"));
+    let chosen = agy.models[0]["id"].as_str().unwrap().to_string();
+    let result = service
+        .invoke(
+            request(
+                uuid(96),
+                json!({
+                    "provider": "antigravity",
+                    "model": chosen,
+                    "messages": [{"role": "user", "content": "Reply with exactly one word: pong"}],
+                }),
+            ),
+            updates().0,
+        )
+        .await
+        .unwrap();
+    println!("chosen model answer: {result:?}");
+    assert_eq!(result.model.as_deref(), Some(chosen.as_str()));
 }

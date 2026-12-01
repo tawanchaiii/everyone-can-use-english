@@ -7,7 +7,7 @@
 use serde_json::{Map, Value, json};
 
 pub const REQUIRED: &str = "needs-selection";
-const SUPPORTED: [&str; 10] = [
+const SUPPORTED: [&str; 12] = [
     "openai",
     "azure-openai",
     "gemini",
@@ -18,6 +18,8 @@ const SUPPORTED: [&str; 10] = [
     "lmstudio",
     "codex-acp",
     "claude-acp",
+    "opencode-acp",
+    "antigravity-acp",
 ];
 const OPENAI_TTS_MODELS: [&str; 3] = ["tts-1", "tts-1-hd", "gpt-4o-mini-tts"];
 const LEARNING_ASR_ENGINES: [&str; 6] = [
@@ -36,7 +38,10 @@ pub fn is_supported_provider(name: &str) -> bool {
 }
 
 fn is_acp(name: &str) -> bool {
-    name == "codex-acp" || name == "claude-acp"
+    matches!(
+        name,
+        "codex-acp" | "claude-acp" | "opencode-acp" | "antigravity-acp"
+    )
 }
 
 /// The trimmed string, or `""` for anything else (`clean`).
@@ -231,6 +236,10 @@ mod tests {
             &json!("gpt-4o")
         ));
         assert!(text_provider_configured(&json!("codex-acp"), &Value::Null));
+        assert!(text_provider_configured(
+            &json!("antigravity-acp"),
+            &Value::Null
+        ));
     }
 
     #[test]

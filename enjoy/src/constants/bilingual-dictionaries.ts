@@ -6,8 +6,11 @@ export const BILINGUAL_DICTIONARIES = [
 export const isBilingualDirection = (value: string): value is BilingualDirection =>
   value === "en-vi" || value === "vi-en";
 
-// The bundled offline dictionaries are English-Vietnamese only.
-export const hasBilingualDictionary = (nativeLanguage?: string) => Boolean(nativeLanguage?.startsWith("vi"));
+// The bundled offline dictionaries are English-Vietnamese only, and the Tauri app does not
+// ship them (ADR-004), so there the Dictionary page and the en-vi presets stay hidden.
+const shipsBilingualDictionaries = !(typeof window !== "undefined" && "__TAURI_INTERNALS__" in window);
+export const hasBilingualDictionary = (nativeLanguage?: string) =>
+  shipsBilingualDictionaries && Boolean(nativeLanguage?.startsWith("vi"));
 
 export const getDefaultDictionary = (saved: string, available: string[], learningLanguage: string, nativeLanguage?: string) =>
   available.includes(saved)

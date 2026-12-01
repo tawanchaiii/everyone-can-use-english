@@ -10124,5 +10124,80 @@
     "source": "No characters match.",
     "target": "ไม่มีอักขระที่ตรงกัน",
     "problems": []
+  },
+  "hanzi.testOut": {
+    "source": "Take the test",
+    "target": "ทำแบบทดสอบ",
+    "problems": []
+  },
+  "hanzi.testUnitTitle": {
+    "source": "Test for unit {{n}}",
+    "target": "ทดสอบหน่วย {{n}}",
+    "problems": []
+  },
+  "hanzi.testLevelTitle": {
+    "source": "Test for HSK {{level}}",
+    "target": "ทดสอบ HSK {{level}}",
+    "problems": []
+  },
+  "hanzi.testProgress": {
+    "source": "Question {{n}} of {{total}}",
+    "target": "คำถาม {{n}} ของ {{total}}",
+    "problems": []
+  },
+  "hanzi.testAskPinyin": {
+    "source": "What is the pinyin of this word?",
+    "target": "พินยินของคำนี้คืออะไร?",
+    "problems": []
+  },
+  "hanzi.testAskMeaning": {
+    "source": "What does this word mean?",
+    "target": "คำนี้หมายความว่าอะไร?",
+    "problems": []
+  },
+  "hanzi.testCorrect": {
+    "source": "Correct.",
+    "target": "ถูกต้อง",
+    "problems": []
+  },
+  "hanzi.testWrong": {
+    "source": "Not quite. The answer is: {{answer}}",
+    "target": "ยังไม่ถูกต้อง คำตอบคือ: {{answer}}",
+    "problems": []
+  },
+  "hanzi.testNext": {
+    "source": "Next",
+    "target": "ถัดไป",
+    "problems": []
+  },
+  "hanzi.testFinish": {
+    "source": "See result",
+    "target": "ดูผลลัพธ์",
+    "problems": []
+  },
+  "hanzi.testPassed": {
+    "source": "You passed. You answered {{score}} of {{total}} questions correctly. The words in this test are now saved as words you know.",
+    "target": "คุณผ่านแล้ว คุณตอบคำถาม {{score}} ในจำนวน {{total}} คำถามได้ถูกต้อง คำศัพท์ในการทดสอบนี้ตอนนี้ถูกเก็บไว้เป็นคำศัพท์ที่คุณรู้แล้ว",
+    "problems": []
+  },
+  "hanzi.testFailed": {
+    "source": "You did not pass. You answered {{score}} of {{total}} questions correctly, and you need {{pass}} correct answers. Nothing was saved.",
+    "target": "คุณไม่ผ่าน คุณตอบคำถาม {{score}} ในจำนวน {{total}} คำถามได้ถูกต้อง และคุณต้องการคำตอบที่ถูกต้อง {{pass}} ไม่มีอะไรถูกบันทึกไว้",
+    "problems": []
+  },
+  "hanzi.testSaveFailed": {
+    "source": "Could not save your result.",
+    "target": "ไม่สามารถบันทึกผลการทดสอบของคุณได้",
+    "problems": []
+  },
+  "hanzi.testEmpty": {
+    "source": "There are no words to test here.",
+    "target": "ไม่มีคำใดสำหรับการทดสอบที่นี่",
+    "problems": []
+  },
+  "hanzi.testClose": {
+    "source": "Close",
+    "target": "ปิด",
+    "problems": []
   }
 }

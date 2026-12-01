@@ -1,8 +1,9 @@
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { t } from "i18next";
 import { EjPage, EjPageHeader, EjSearchInput } from "@renderer/components/enjoy";
-import { Progress } from "@renderer/components/ui";
+import { Button, Progress } from "@renderer/components/ui";
 import { AppSettingsProviderContext } from "@renderer/context";
+import { HanziTestDialog, HanziTestScope } from "@renderer/components/hanzi/hanzi-test-dialog";
 import { HanziCharDialog } from "@renderer/components/hanzi/hanzi-char-dialog";
 import {
   HanziLevel,
@@ -42,24 +43,27 @@ const CharTile = (props: {
 export default function HanziPage() {
   const { EnjoyApp } = useContext(AppSettingsProviderContext);
   const [levels, setLevels] = useState<HanziLevel[]>([]);
+  const [hskWords, setHskWords] = useState<HskWord[]>([]);
   const [hsk2, setHsk2] = useState<Record<string, number>>({});
   const [known, setKnown] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState("");
   const [error, setError] = useState(false);
+  const [test, setTest] = useState<{ scope: HanziTestScope; pool: HskWord[] } | null>(null);
   const [open, setOpen] = useState<{ char: string; unit: HanziUnit } | null>(null);
 
   // The word lists are separate chunks, so the page paints before they arrive.
   useEffect(() => {
     Promise.all([import("@/constants/hsk.json"), import("@/constants/hsk-chars.json")])
       .then(([words, chars]) => {
+        setHskWords(words.default as HskWord[]);
         setLevels(buildHanziLevels(words.default as HskWord[]));
         setHsk2(chars.default as Record<string, number>);
       })
       .catch(() => setError(true));
   }, []);
 
-  useEffect(() => {
-    (async () => {
+  const loadKnown = useCallback(async () => {
+    try {
       const words: string[] = [];
       for (let page: number | null = 1; page; ) {
         const res = await EnjoyApp.localStudy.meanings.list({
@@ -71,11 +75,23 @@ export default function HanziPage() {
         page = res.next;
       }
       setKnown(knownCharsOf(words));
-    })().catch(() => setError(true));
+    } catch {
+      setError(true);
+    }
   }, [EnjoyApp]);
+
+  useEffect(() => {
+    loadKnown();
+  }, [loadKnown]);
 
   const index = useMemo(() => buildHanziIndex(levels), [levels]);
   const hits = useMemo(() => searchHanzi(index, query), [index, query]);
+  // Distractors come from the level's whole word list; a level test also tests from it.
+  const startTest = (from: HanziLevel | HanziUnit, title: string) => {
+    const pool = hskWords.filter((w) => w.level === from.level);
+    const words = "units" in from ? pool : from.words;
+    setTest({ scope: { title, chars: from.chars, words }, pool });
+  };
   const searching = query.trim() !== "";
 
   return (
@@ -128,12 +144,30 @@ export default function HanziPage() {
                   indicatorClassName="bg-ej-ok"
                   value={(knownCount / level.chars.length) * 100}
                 />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="ml-auto"
+                  onClick={() => startTest(level, t("hanzi.testLevelTitle", { level: hskLevelName(level.level) }))}
+                >
+                  {t("hanzi.testOut")}
+                </Button>
               </div>
               <div className="space-y-4">
                 {level.units.map((unit) => (
                   <div key={unit.id}>
-                    <div className="ej-label mb-1.5 text-ej-muted">
-                      {t("hanzi.unit", { n: unit.index + 1 })}
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="ej-label text-ej-muted">
+                        {t("hanzi.unit", { n: unit.index + 1 })}
+                      </span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-6 px-2 text-xs"
+                        onClick={() => startTest(unit, t("hanzi.testUnitTitle", { n: unit.index + 1 }))}
+                      >
+                        {t("hanzi.testOut")}
+                      </Button>
                     </div>
                     <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
                       {unit.chars.map((char) => (
@@ -152,6 +186,12 @@ export default function HanziPage() {
           );
         })
       )}
+      <HanziTestDialog
+        scope={test?.scope ?? null}
+        pool={test?.pool ?? []}
+        onClose={() => setTest(null)}
+        onPassed={loadKnown}
+      />
       <HanziCharDialog
         char={open?.char ?? null}
         words={open?.unit.words ?? []}

@@ -2239,6 +2239,21 @@
     "words": "Từ",
     "loadFailed": "Không thể tải dữ liệu Hán tự.",
     "searchPlaceholder": "Tìm kiếm theo ký tự, bính âm hoặc ý nghĩa",
-    "noResults": "Không có ký tự trùng khớp."
+    "noResults": "Không có ký tự trùng khớp.",
+    "testOut": "Làm bài kiểm tra",
+    "testUnitTitle": "Kiểm tra đơn vị {{n}}",
+    "testLevelTitle": "Kiểm tra HSK {{level}}",
+    "testProgress": "Câu hỏi {{n}} trong tổng số {{total}}",
+    "testAskPinyin": "Pinyin của từ này là gì?",
+    "testAskMeaning": "Từ này có nghĩa là gì?",
+    "testCorrect": "Đúng.",
+    "testWrong": "Không hoàn toàn. Câu trả lời là: {{answer}}",
+    "testNext": "Tiếp theo",
+    "testFinish": "Xem kết quả",
+    "testPassed": "Bạn đã vượt qua. Bạn đã trả lời {{score}} câu trong tổng số {{total}} câu đúng. Những từ trong bài kiểm tra này giờ đã được lưu dưới dạng những từ mà bạn biết.",
+    "testFailed": "Bạn đã không vượt qua. Bạn đã trả lời {{score}} câu trong tổng số {{total}} câu đúng, và bạn cần {{pass}} đáp án đúng. Không có gì được lưu lại.",
+    "testSaveFailed": "Không thể lưu kết quả của bạn.",
+    "testEmpty": "Ở đây không có từ nào để kiểm tra.",
+    "testClose": "Đóng"
   }
 }

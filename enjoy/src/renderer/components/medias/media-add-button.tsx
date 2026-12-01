@@ -22,6 +22,8 @@ import {
   DbProviderContext,
 } from "@renderer/context";
 import { useNavigate } from "react-router-dom";
+import { useFileDrop } from "@renderer/hooks";
+import { cn } from "@renderer/lib/utils";
 
 export const MediaAddButton = (props: { type?: "Audio" | "Video" }) => {
   const { type = "Audio" } = props;
@@ -36,6 +38,25 @@ export const MediaAddButton = (props: { type?: "Audio" | "Video" }) => {
   const [createdCount, setCreatedCount] = useState(0);
 
   const navigate = useNavigate();
+
+  // Files dropped anywhere while the dialog is open, filtered like the file picker.
+  const formats = type === "Audio" ? AudioFormats : VideoFormats;
+  const dragging = useFileDrop(open && !submitting, (paths) => {
+    const extension = (path: string) => path.split(".").pop()?.toLowerCase() ?? "";
+    const accepted = paths.filter((path) => formats.includes(extension(path)));
+    const rejected = paths.filter((path) => !accepted.includes(path));
+    if (rejected.length) {
+      toast.error(
+        t(`models.${type.toLowerCase()}.fileNotSupported`, {
+          file: rejected.map((path) => path.split(/[\\/]/).pop()).join(", "),
+        })
+      );
+    }
+    if (!accepted.length) return;
+    setSource("local");
+    setFiles(accepted);
+    setUri(accepted[0]);
+  });
 
   const handleOpen = (value: boolean) => {
     if (submitting) {
@@ -170,7 +191,7 @@ export const MediaAddButton = (props: { type?: "Audio" | "Video" }) => {
                 filters: [
                   {
                     name: "audio,video",
-                    extensions: type === "Audio" ? AudioFormats : VideoFormats,
+                    extensions: formats,
                   },
                 ],
               });
@@ -179,7 +200,10 @@ export const MediaAddButton = (props: { type?: "Audio" | "Video" }) => {
                 setUri(selected[0]);
               }
             }}
-            className="w-full rounded-ej-lg border border-dashed border-ej-line2 bg-ej-surface2/40 hover:border-ej-accent hover:bg-ej-accent-soft/40 transition-colors duration-ej py-8 flex flex-col items-center gap-2"
+            className={cn(
+              "w-full rounded-ej-lg border border-dashed border-ej-line2 bg-ej-surface2/40 hover:border-ej-accent hover:bg-ej-accent-soft/40 transition-colors duration-ej py-8 flex flex-col items-center gap-2",
+              dragging && "border-ej-accent bg-ej-accent-soft/40"
+            )}
           >
             <UploadCloudIcon className="size-7 text-ej-muted" />
             <span className="text-[13px] font-semibold text-ej-ink">

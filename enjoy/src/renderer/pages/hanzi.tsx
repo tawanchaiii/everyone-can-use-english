@@ -194,7 +194,7 @@ export default function HanziPage() {
         scope={test?.scope ?? null}
         pool={test?.pool ?? []}
         onClose={() => setTest(null)}
-        onPassed={loadKnown}
+        onSaved={loadKnown}
       />
       <HanziCharDialog
         char={open?.char ?? null}

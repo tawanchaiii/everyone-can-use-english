@@ -9,7 +9,7 @@ import {
 } from "@renderer/components/ui";
 import { AppSettingsProviderContext } from "@renderer/context";
 import { HskWord } from "@renderer/lib/hanzi-units";
-import { buildQuiz } from "@renderer/lib/hanzi-quiz";
+import { advance, buildQuiz, startSession } from "@renderer/lib/hanzi-quiz";
 import { cn } from "@renderer/lib/utils";
 
 // One fixed context makes a repeated pass reuse the same vocabulary entries.
@@ -28,10 +28,10 @@ export const HanziTestDialog = (props: {
   scope: HanziTestScope | null;
   pool: HskWord[];
   onClose: () => void;
-  /** Called after a pass was saved, so the page can re-read the known characters. */
-  onPassed: () => void;
+  /** Called after a result was saved, so the page can re-read the known characters. */
+  onSaved: () => void;
 }) => {
-  const { scope, pool, onClose, onPassed } = props;
+  const { scope, pool, onClose, onSaved } = props;
   return (
     <Dialog open={!!scope} onOpenChange={(o) => !o && onClose()}>
       {/* The dialog is a grid; minmax(0,1fr) keeps a long meaning from widening it. */}
@@ -42,7 +42,7 @@ export const HanziTestDialog = (props: {
             scope={scope}
             pool={pool}
             onClose={onClose}
-            onPassed={onPassed}
+            onSaved={onSaved}
           />
         )}
       </DialogContent>
@@ -54,24 +54,32 @@ const TestBody = (props: {
   scope: HanziTestScope;
   pool: HskWord[];
   onClose: () => void;
-  onPassed: () => void;
+  onSaved: () => void;
 }) => {
-  const { scope, pool, onClose, onPassed } = props;
+  const { scope, pool, onClose, onSaved } = props;
   const { EnjoyApp } = useContext(AppSettingsProviderContext);
   const quiz = useMemo(() => buildQuiz(scope, pool), [scope, pool]);
-  const [at, setAt] = useState(0);
+  const [session, setSession] = useState(() => startSession(quiz));
   const [picked, setPicked] = useState<string | null>(null);
-  const [score, setScore] = useState(0);
   const [saveFailed, setSaveFailed] = useState(false);
   const total = quiz.questions.length;
-  const done = at >= total;
-  const passed = done && score >= quiz.passMark;
-  const q = quiz.questions[at];
+  const { queue, at, missed } = session;
+  const done = at >= queue.length;
+  const reviewing = at >= total;
+  const score = total - missed.length;
+  const passed = score >= quiz.passMark;
+  const q = queue[at];
 
-  const finish = async (finalScore: number) => {
-    if (finalScore < quiz.passMark) return;
+  // Saved once the first round ends, so closing during the review loses nothing.
+  // A pass marks the words answered right known; a miss goes to the vocabulary to review.
+  const save = async (missed: HskWord[]) => {
+    const missedWords = new Set(missed.map((w) => w.word));
+    const passed = total - missed.length >= quiz.passMark;
+    const now = new Date().toISOString();
     try {
       for (const { word } of quiz.questions) {
+        const miss = missedWords.has(word.word);
+        if (!miss && !passed) continue;
         const meaning = await EnjoyApp.localStudy.meanings.upsert({
           lookup: {
             word: word.word,
@@ -85,24 +93,26 @@ const TestBody = (props: {
           },
           language: "zh-CN",
         });
-        await EnjoyApp.localStudy.reviews.set(meaning.id, {
-          status: "known",
-          dueAt: null,
-        });
+        await EnjoyApp.localStudy.reviews.set(
+          meaning.id,
+          miss
+            ? { status: "learning", dueAt: now }
+            : { status: "known", dueAt: null }
+        );
       }
-      onPassed();
+      onSaved();
     } catch {
       setSaveFailed(true);
     }
   };
 
   const next = () => {
-    const gained = picked === q.answer ? 1 : 0;
-    setScore(score + gained);
+    const after = advance(session, quiz, picked);
+    setSession(after);
     setPicked(null);
-    setAt(at + 1);
-    if (at + 1 >= total) finish(score + gained);
+    if (at + 1 === total) save(after.missed);
   };
+  const lastQuestion = at + 1 >= queue.length && picked === q?.answer;
 
   return (
     <>
@@ -118,8 +128,12 @@ const TestBody = (props: {
               ? t("hanzi.testPassed", { score, total })
               : t("hanzi.testFailed", { score, total, pass: quiz.passMark })}
           </div>
-          {saveFailed && (
+          {saveFailed ? (
             <div className="text-xs text-ej-bad">{t("hanzi.testSaveFailed")}</div>
+          ) : (
+            missed.length > 0 && (
+              <div className="text-xs text-ej-muted">{t("hanzi.testMissedSaved")}</div>
+            )
           )}
           <Button size="sm" onClick={onClose}>
             {t("hanzi.testClose")}
@@ -128,7 +142,9 @@ const TestBody = (props: {
       ) : (
         <div className="space-y-4">
           <div className="text-xs text-ej-muted ej-tabular">
-            {t("hanzi.testProgress", { n: at + 1, total })}
+            {reviewing
+              ? t("hanzi.testReviewProgress", { n: queue.length - at })
+              : t("hanzi.testProgress", { n: at + 1, total })}
           </div>
           <div className="text-center">
             <div className="text-4xl text-ej-ink">{q.word.word}</div>
@@ -174,7 +190,7 @@ const TestBody = (props: {
                   : t("hanzi.testWrong", { answer: q.answer })}
               </span>
               <Button size="sm" onClick={next}>
-                {at + 1 >= total ? t("hanzi.testFinish") : t("hanzi.testNext")}
+                {lastQuestion ? t("hanzi.testFinish") : t("hanzi.testNext")}
               </Button>
             </div>
           )}

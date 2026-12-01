@@ -79,3 +79,37 @@ export function buildQuiz(
   });
   return { questions, passMark: Math.ceil(questions.length * 0.8) };
 }
+
+/**
+ * One attempt at a quiz. `queue` starts as the quiz's questions; a miss is asked
+ * again at the end until it is answered right. Only first-round misses count
+ * against the score.
+ */
+export type QuizSession = {
+  queue: QuizQuestion[];
+  at: number;
+  missed: HskWord[];
+};
+
+export const startSession = (quiz: Quiz): QuizSession => ({
+  queue: quiz.questions,
+  at: 0,
+  missed: [],
+});
+
+export function advance(
+  session: QuizSession,
+  quiz: Quiz,
+  choice: string,
+  rand: () => number = Math.random
+): QuizSession {
+  const q = session.queue[session.at];
+  if (choice === q.answer) return { ...session, at: session.at + 1 };
+  const firstRound = session.at < quiz.questions.length;
+  return {
+    // New choice order, so the retry is not answered by position.
+    queue: [...session.queue, { ...q, choices: shuffled(q.choices, rand) }],
+    at: session.at + 1,
+    missed: firstRound ? [...session.missed, q.word] : session.missed,
+  };
+}

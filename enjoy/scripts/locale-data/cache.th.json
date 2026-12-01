@@ -10209,5 +10209,15 @@
     "source": "The words you missed are saved in your vocabulary, so you can review them again later.",
     "target": "คำที่คุณพลาดไปถูกเก็บไว้ในคำศัพท์ของคุณ เพื่อให้คุณสามารถทบทวนอีกครั้งในภายหลัง",
     "problems": []
+  },
+  "databaseInUse": {
+    "source": "{{app}} (process {{pid}}) is using the database of this profile. Close {{app}}, then open Enjoy again.",
+    "target": "{{app}} (กระบวนการ {{pid}}) กำลังใช้ฐานข้อมูลของโปรไฟล์นี้ ปิด {{app}} จากนั้นเปิด Enjoy อีกครั้ง",
+    "problems": []
+  },
+  "databaseInICloud": {
+    "source": "iCloud Drive is syncing the database of this profile, because the library is in a folder that iCloud Drive syncs, such as Documents. Relocate the library folder outside iCloud Drive, then open Enjoy again.",
+    "target": "iCloud Drive กำลังซิงค์ฐานข้อมูลของโปรไฟล์นี้ เนื่องจากไลบรารีอยู่ในโฟลเดอร์ที่ iCloud Drive กำลังซิงค์ เช่น Documents นำโฟลเดอร์ไลบรารีไปวางไว้ด้านนอก iCloud Drive จากนั้นเปิด Enjoy อีกครั้ง",
+    "problems": []
   }
 }

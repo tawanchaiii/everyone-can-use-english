@@ -38,7 +38,7 @@ export const HanziTestDialog = (props: {
       <DialogContent className="max-w-md grid-cols-[minmax(0,1fr)]">
         {scope && (
           <TestBody
-            key={scope.title}
+            key={scope.seed}
             scope={scope}
             pool={pool}
             onClose={onClose}

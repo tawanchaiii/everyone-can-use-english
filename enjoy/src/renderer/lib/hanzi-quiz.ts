@@ -106,9 +106,11 @@ export function advance(
   const q = session.queue[session.at];
   if (choice === q.answer) return { ...session, at: session.at + 1 };
   const firstRound = session.at < quiz.questions.length;
+  // A different choice order, so the retry is not answered by position.
+  let choices = shuffled(q.choices, rand);
+  if (choices.every((c, i) => c === q.choices[i])) choices = [...choices.slice(1), choices[0]];
   return {
-    // New choice order, so the retry is not answered by position.
-    queue: [...session.queue, { ...q, choices: shuffled(q.choices, rand) }],
+    queue: [...session.queue, { ...q, choices }],
     at: session.at + 1,
     missed: firstRound ? [...session.missed, q.word] : session.missed,
   };

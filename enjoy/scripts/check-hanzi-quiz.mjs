@@ -82,6 +82,8 @@ console.log(`after a pass: ${unknown.length} chars left in unit 1, next test cov
   assert.deepEqual(s.missed.map((w) => w.word), quiz.questions.slice(0, 2).map((q) => q.word.word));
   assert.deepEqual(s.queue.slice(n).map((q) => q.word.word), s.missed.map((w) => w.word));
   assert.deepEqual([...s.queue[n].choices].sort(), [...quiz.questions[0].choices].sort());
+  assert.notDeepEqual(s.queue[n].choices, quiz.questions[0].choices);
+  assert.notDeepEqual(advance(startSession(quiz), quiz, "x", () => 0.999).queue.at(-1).choices, quiz.questions[0].choices);
   s = advance(s, quiz, wrong(s.queue[s.at])); // miss a retry: it comes back, the score does not change
   assert.equal(s.queue.length, n + 3);
   assert.equal(s.missed.length, 2);

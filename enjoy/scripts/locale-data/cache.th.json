@@ -10176,13 +10176,13 @@
     "problems": []
   },
   "hanzi.testPassed": {
-    "source": "You passed. You answered {{score}} of {{total}} questions correctly. The words in this test are now saved as words you know.",
-    "target": "คุณผ่านแล้ว คุณตอบคำถาม {{score}} ในจำนวน {{total}} คำถามได้ถูกต้อง คำศัพท์ในการทดสอบนี้ตอนนี้ถูกเก็บไว้เป็นคำศัพท์ที่คุณรู้แล้ว",
+    "source": "You passed. You answered {{score}} of {{total}} questions correctly on the first try. The words you answered correctly are now saved as words you know.",
+    "target": "คุณผ่านแล้ว คุณตอบคำถาม {{score}} ในจำนวน {{total}} คำถามได้ถูกต้องในครั้งแรก คำที่คุณตอบถูกต้องนั้นจะถูกบันทึกไว้ในฐานะคำที่คุณรู้แล้ว",
     "problems": []
   },
   "hanzi.testFailed": {
-    "source": "You did not pass. You answered {{score}} of {{total}} questions correctly, and you need {{pass}} correct answers. Nothing was saved.",
-    "target": "คุณไม่ผ่าน คุณตอบคำถาม {{score}} ในจำนวน {{total}} คำถามได้ถูกต้อง และคุณต้องการคำตอบที่ถูกต้อง {{pass}} ไม่มีอะไรถูกบันทึกไว้",
+    "source": "You did not pass. You answered {{score}} of {{total}} questions correctly on the first try, and you need {{pass}} correct answers.",
+    "target": "คุณไม่ผ่าน คุณตอบคำถาม {{score}} ในจำนวน {{total}} คำถามได้ถูกต้องในครั้งแรก และคุณต้องมีคำตอบที่ถูกต้อง {{pass}} คำ",
     "problems": []
   },
   "hanzi.testSaveFailed": {
@@ -10198,6 +10198,16 @@
   "hanzi.testClose": {
     "source": "Close",
     "target": "ปิด",
+    "problems": []
+  },
+  "hanzi.testReviewProgress": {
+    "source": "Practice the words you missed. Remaining questions: {{n}}",
+    "target": "ฝึกใช้คำที่คุณพลาด คำถามที่เหลืออยู่: {{n}}",
+    "problems": []
+  },
+  "hanzi.testMissedSaved": {
+    "source": "The words you missed are saved in your vocabulary, so you can review them again later.",
+    "target": "คำที่คุณพลาดไปถูกเก็บไว้ในคำศัพท์ของคุณ เพื่อให้คุณสามารถทบทวนอีกครั้งในภายหลัง",
     "problems": []
   }
 }

@@ -2250,9 +2250,11 @@
     "testWrong": "Not quite. The answer is: {{answer}}",
     "testNext": "Next",
     "testFinish": "See result",
-    "testPassed": "You passed. You answered {{score}} of {{total}} questions correctly. The words in this test are now saved as words you know.",
-    "testFailed": "You did not pass. You answered {{score}} of {{total}} questions correctly, and you need {{pass}} correct answers. Nothing was saved.",
+    "testPassed": "You passed. You answered {{score}} of {{total}} questions correctly on the first try. The words you answered correctly are now saved as words you know.",
+    "testFailed": "You did not pass. You answered {{score}} of {{total}} questions correctly on the first try, and you need {{pass}} correct answers.",
     "testSaveFailed": "Could not save your result.",
+    "testReviewProgress": "Practice the words you missed. Remaining questions: {{n}}",
+    "testMissedSaved": "The words you missed are saved in your vocabulary, so you can review them again later.",
     "testEmpty": "There are no words to test here.",
     "testClose": "Close"
   }

@@ -1,4 +1,4 @@
-export type AcpProvider = "codex" | "claude" | "opencode";
+export type AcpProvider = "codex" | "claude" | "opencode" | "antigravity";
 
 export type AcpConnectionStatus = {
   provider: AcpProvider;

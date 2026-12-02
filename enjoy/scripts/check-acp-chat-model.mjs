@@ -115,6 +115,14 @@ try {
     new HumanMessage("Hi"),
   ]);
   assert.equal(requests.pop().provider, "opencode");
+  assert.equal(
+    getChatModelRequestPolicy({ provider: "antigravity-acp" }).protocol,
+    "acp"
+  );
+  await createChatModel({ provider: "antigravity-acp", acpBridge: bridge }).invoke([
+    new HumanMessage("Hi"),
+  ]);
+  assert.equal(requests.pop().provider, "antigravity");
   assert.throws(
     () => createChatModel({ provider: "codex-acp" }),
     /ACP runtime is unavailable/

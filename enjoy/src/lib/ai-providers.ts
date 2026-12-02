@@ -13,6 +13,7 @@ export const SUPPORTED_LLM_PROVIDER_IDS = [
   "codex-acp",
   "claude-acp",
   "opencode-acp",
+  "antigravity-acp",
 ] as const;
 
 // Single source of truth for ACP engines: engine id -> agent provider id -> settings key.
@@ -20,6 +21,7 @@ export const ACP_ENGINES = {
   "codex-acp": { provider: "codex", settingKey: UserSettingKeyEnum.CODEX_ACP },
   "claude-acp": { provider: "claude", settingKey: UserSettingKeyEnum.CLAUDE_ACP },
   "opencode-acp": { provider: "opencode", settingKey: UserSettingKeyEnum.OPENCODE_ACP },
+  "antigravity-acp": { provider: "antigravity", settingKey: UserSettingKeyEnum.ANTIGRAVITY_ACP },
 } as const satisfies Record<string, { provider: AcpProvider; settingKey: UserSettingKeyEnum }>;
 
 export type AcpEngineId = keyof typeof ACP_ENGINES;
@@ -332,6 +334,14 @@ export const AI_PROVIDER_CATALOG: Readonly<
   "opencode-acp": {
     id: "opencode-acp",
     name: "OpenCode (ACP)",
+    descriptionKey: "providerNoApiKeyRequired",
+    models: [],
+    acceptsApiKey: false,
+    configurable: ACP_OPTIONS,
+  },
+  "antigravity-acp": {
+    id: "antigravity-acp",
+    name: "Antigravity (ACP)",
     descriptionKey: "providerNoApiKeyRequired",
     models: [],
     acceptsApiKey: false,

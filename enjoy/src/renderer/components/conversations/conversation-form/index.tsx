@@ -81,7 +81,7 @@ export const ConversationForm = (props: {
       historyBufferSize: z.number().min(0).default(10),
       tts: z.object({
         language: z.string().default(learningLanguage).optional(),
-        engine: z.enum(["openai", "azure", PROVIDER_SELECTION_REQUIRED]).default(PROVIDER_SELECTION_REQUIRED),
+        engine: z.enum(["openai", "azure", "local_server", PROVIDER_SELECTION_REQUIRED]).default(PROVIDER_SELECTION_REQUIRED),
         model: z.string().default(""),
         voice: z.string().default(""),
         baseUrl: z.string().optional(),

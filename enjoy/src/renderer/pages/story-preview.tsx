@@ -9,7 +9,6 @@ import { useState, useContext, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AppSettingsProviderContext } from "@renderer/context";
 import { Readability } from "@mozilla/readability";
-import { convert } from "html-to-text";
 import { ChevronLeftIcon, BookOpenTextIcon } from "lucide-react";
 import { t } from "i18next";
 import nlp from "compromise";
@@ -21,6 +20,12 @@ import type {
   LocalStoryCreateInput,
 } from "../../types/local-study-api";
 import { isRetiredEnjoyUrl } from "../../lib/network-policy";
+import {
+  extractStoryContent,
+  normalizeDocumentImages,
+  resolveStoryUrl,
+  stripStoryImages,
+} from "../../lib/story-content";
 nlp.plugin(paragraphs);
 
 export default () => {
@@ -100,7 +105,9 @@ export default () => {
     if (state !== "did-finish-load") return;
     if (!html) return;
 
+    const baseUrl = event.url || url;
     const doc = new DOMParser().parseFromString(html, "text/html");
+    normalizeDocumentImages(doc, baseUrl);
     const reader = new Readability(doc);
     const parsed = reader.parse();
     const fallbackContent = doc.body?.textContent?.trim() || "";
@@ -119,30 +126,12 @@ export default () => {
       return;
     }
 
-    const content = convert(article.content, {
-      wordwrap: false,
-      selectors: [
-        {
-          selector: "a",
-          options: {
-            hideLinkHrefIfSameAsText: true,
-            ignoreHref: true,
-          },
-        },
-        {
-          selector: "img",
-          options: {
-            linkBrackets: ["![](", ")"],
-          },
-        },
-      ],
-    });
+    const content = extractStoryContent(article.content, baseUrl);
 
-    let favicon =
-      doc.querySelector('link[rel="icon"]')?.getAttribute("href") || "";
-    if (favicon.startsWith("/")) {
-      favicon = new URL(favicon, new URL(url).origin).href;
-    }
+    const favicon = resolveStoryUrl(
+      doc.querySelector('link[rel="icon"]')?.getAttribute("href"),
+      baseUrl
+    );
 
     const ogUrl =
       doc.querySelector('meta[property="og:url"]')?.getAttribute("content") ||
@@ -156,10 +145,12 @@ export default () => {
           .querySelector('meta[name="description"]')
           ?.getAttribute("content") || article.excerpt || "",
       byline: article.byline || "",
-      image:
+      image: resolveStoryUrl(
         doc
           .querySelector('meta[property="og:image"]')
-          ?.getAttribute("content") || "",
+          ?.getAttribute("content"),
+        baseUrl
+      ),
       favicon,
     };
 
@@ -175,7 +166,7 @@ export default () => {
       url,
     });
 
-    const _doc = nlp(content);
+    const _doc = nlp(stripStoryImages(content));
     _doc.cache();
     setDoc(_doc);
 

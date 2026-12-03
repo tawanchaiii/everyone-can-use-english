@@ -8,20 +8,29 @@ import { useAiCommand } from "@renderer/hooks";
 import nlp from "compromise";
 import paragraphs from "compromise-paragraphs";
 import type { LocalMeaning, LocalStory, LocalStudyExtraction, LocalStudyLookup } from "../../types/local-study-api";
+import { stripStoryImages } from "../../lib/story-content";
+import type { StoryVocabularyLevel } from "@commands";
 
 nlp.plugin(paragraphs);
 
-const pendingFor = (story: LocalStory | undefined, document: any, meanings: LocalMeaning[]): LocalStudyLookup[] => {
+const pendingFor = (
+  story: LocalStory | undefined,
+  document: any,
+  meanings: LocalMeaning[],
+  knownWords: Set<string>,
+): LocalStudyLookup[] => {
   if (!story?.extraction || !document) return [];
   const completed = new Set(meanings.map((meaning) => meaning.word.toLocaleLowerCase()));
   const pending = new Map<string, LocalStudyLookup>();
   for (const word of [...story.extraction.words, ...story.extraction.idioms]) {
-    if (completed.has(word.toLocaleLowerCase())) continue;
+    const key = word.trim().toLocaleLowerCase();
+    if (!key || completed.has(key) || knownWords.has(key) || pending.has(key)) continue;
     const sentences = document.lookup(word).sentences().json();
     for (const sentence of sentences) {
       const context = String(sentence.text || "").trim();
       if (!context) continue;
-      pending.set(`${word.toLocaleLowerCase()}\n${context}`, { word, context, status: "pending" });
+      pending.set(key, { word: word.trim(), context, status: "pending" });
+      break;
     }
   }
   return [...pending.values()];
@@ -30,10 +39,11 @@ const pendingFor = (story: LocalStory | undefined, document: any, meanings: Loca
 export default () => {
   const { id = "" } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { EnjoyApp, learningLanguage } = useContext(AppSettingsProviderContext);
+  const { EnjoyApp, learningLanguage, vocabularyConfig, setVocabularyConfig } = useContext(AppSettingsProviderContext);
   const [loading, setLoading] = useState(true);
   const [story, setStory] = useState<LocalStory>();
   const [meanings, setMeanings] = useState<LocalMeaning[]>([]);
+  const [knownWords, setKnownWords] = useState<Set<string>>(() => new Set());
   const [scanning, setScanning] = useState(false);
   const [extractionFailed, setExtractionFailed] = useState(false);
   const [marked, setMarked] = useState(true);
@@ -41,14 +51,22 @@ export default () => {
   const [lookingUpInBatch, setLookupInBatch] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
   const { lookupWord, extractStory } = useAiCommand();
+  const storyLevel: StoryVocabularyLevel = vocabularyConfig?.storyLevel ?? "B2";
 
   const document = useMemo(() => {
     if (!story?.content) return null;
-    const parsed = nlp(story.content);
+    const parsed = nlp(stripStoryImages(story.content));
     parsed.cache();
     return parsed;
   }, [story?.content]);
-  const pendingLookups = useMemo(() => pendingFor(story, document, meanings), [story, document, meanings]);
+  const pendingLookups = useMemo(
+    () => pendingFor(story, document, meanings, knownWords),
+    [story, document, meanings, knownWords],
+  );
+  const highlightMeanings = useMemo(
+    () => meanings.filter((meaning) => meaning.review?.status !== "known"),
+    [meanings],
+  );
 
   const fetchStory = useCallback(async () => {
     try {
@@ -67,12 +85,42 @@ export default () => {
     setMeanings(response.meanings);
   }, [EnjoyApp, id]);
 
-  const extractVocabulary = async () => {
+  const fetchKnownWords = useCallback(async () => {
+    try {
+      const response = await EnjoyApp.localStudy.meanings.list({
+        status: "known",
+        language: learningLanguage,
+        page: 1,
+        items: 500,
+      });
+      const next = new Set<string>();
+      for (const meaning of response.meanings) {
+        if (meaning.word) next.add(meaning.word.trim().toLocaleLowerCase());
+        if (meaning.lemma) next.add(meaning.lemma.trim().toLocaleLowerCase());
+      }
+      setKnownWords(next);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [EnjoyApp, learningLanguage]);
+
+  const changeLevel = async (nextLevel: StoryVocabularyLevel) => {
+    await setVocabularyConfig?.({
+      lookupOnMouseOver: vocabularyConfig?.lookupOnMouseOver ?? true,
+      ...vocabularyConfig,
+      storyLevel: nextLevel,
+    });
+  };
+
+  const extractVocabulary = async (levelOverride?: StoryVocabularyLevel) => {
     if (!story || scanning) return;
     setExtractionFailed(false);
     setScanning(true);
     try {
-      const result = await extractStory(story as unknown as StoryType);
+      const result = await extractStory(
+        story as unknown as StoryType,
+        levelOverride ?? storyLevel,
+      );
       const extraction = result as unknown as LocalStudyExtraction;
       if (!Array.isArray(extraction?.words) || !Array.isArray(extraction?.idioms)) {
         throw new Error("Provider returned an invalid vocabulary extraction");
@@ -80,13 +128,25 @@ export default () => {
       setStory(await EnjoyApp.localStudy.stories.update(story.id, { extraction, extracted: true }));
       setVocabularyVisible(true);
       toast.success(t("extractedSuccessfully"), { position: "bottom-right" });
-    } catch {
+    } catch (error) {
       setExtractionFailed(true);
-      toast.error(t("extractionFailed"), { position: "bottom-right" });
+      const detail = error instanceof Error && error.message ? error.message : "";
+      toast.error(detail || t("extractionFailed"), { position: "bottom-right" });
     } finally {
       setScanning(false);
     }
   };
+
+  const dismissLookup = useCallback(async (word: string) => {
+    if (!story?.extraction) return;
+    const target = word.trim().toLocaleLowerCase();
+    const keep = (item: string) => item.trim().toLocaleLowerCase() !== target;
+    const extraction: LocalStudyExtraction = {
+      words: story.extraction.words.filter(keep),
+      idioms: story.extraction.idioms.filter(keep),
+    };
+    setStory(await EnjoyApp.localStudy.stories.update(story.id, { extraction }));
+  }, [EnjoyApp, story]);
 
   const processLookup = useCallback(async (pendingLookup: LocalStudyLookup) => {
     if (lookingUp || !story) return;
@@ -127,11 +187,11 @@ export default () => {
   };
 
   useEffect(() => {
-    void Promise.all([fetchStory(), fetchMeanings()]).catch((error) => {
+    void Promise.all([fetchStory(), fetchMeanings(), fetchKnownWords()]).catch((error) => {
       console.error(error);
       setLoading(false);
     });
-  }, [fetchMeanings, fetchStory]);
+  }, [fetchKnownWords, fetchMeanings, fetchStory]);
 
   useEffect(() => {
     if (!lookingUpInBatch || lookingUp) return;
@@ -152,7 +212,7 @@ export default () => {
           story={story}
           marked={marked}
           pendingLookups={pendingLookups}
-          meanings={meanings}
+          meanings={highlightMeanings}
           setMeanings={setMeanings}
           doc={document}
           actions={<StoryToolbar
@@ -160,7 +220,7 @@ export default () => {
             toggleMarked={() => setMarked(!marked)}
             meanings={meanings}
             scanning={scanning}
-            onScan={story.extracted ? () => setVocabularyVisible(true) : extractVocabulary}
+            onScan={story.extracted ? () => setVocabularyVisible(true) : () => void extractVocabulary()}
             extracted={story.extracted}
             starred={story.starred}
             toggleStarred={() => void toggleStarred()}
@@ -176,7 +236,10 @@ export default () => {
         extracted={story.extracted}
         scanning={scanning}
         extractionFailed={extractionFailed}
+        level={storyLevel}
+        onLevelChange={(next) => void changeLevel(next)}
         onExtract={() => void extractVocabulary()}
+        onDismiss={(word) => void dismissLookup(word)}
         meanings={meanings}
         vocabularyVisible={vocabularyVisible}
         setVocabularyVisible={setVocabularyVisible}

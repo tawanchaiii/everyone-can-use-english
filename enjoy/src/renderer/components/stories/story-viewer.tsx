@@ -1,10 +1,12 @@
-import { useEffect, useContext, useRef, Fragment } from "react";
+import { useEffect, useContext, useMemo, useRef, Fragment } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppSettingsProviderContext } from "@renderer/context";
 import { ChevronLeftIcon, ExternalLinkIcon } from "lucide-react";
 import { EjIconButton, EjReader, EjReaderFontSize } from "@renderer/components/enjoy";
 import uniq from "lodash/uniq";
 import Mark from "mark.js";
+import nlp from "compromise";
+import paragraphsPlugin from "compromise-paragraphs";
 import { Vocabulary } from "@renderer/components";
 import { t } from "i18next";
 import type {
@@ -12,6 +14,9 @@ import type {
   LocalStudyLookup,
 } from "../../../types/local-study-api";
 import { displayableResourceUrl } from "@renderer/lib/retired-resource";
+import { parseStoryBlocks } from "../../../lib/story-content";
+
+nlp.plugin(paragraphsPlugin);
 
 export const StoryViewer = (props: {
   story: {
@@ -37,17 +42,25 @@ export const StoryViewer = (props: {
     doc,
     actions,
   } = props;
-  if (!story || !doc) return null;
-  const faviconUrl = displayableResourceUrl(story.metadata?.favicon);
-
-  const paragraphs: { terms: any[]; text: string }[][] = doc
-    .paragraphs()
-    .json();
   const { EnjoyApp } = useContext(AppSettingsProviderContext);
-
   const ref = useRef<HTMLDivElement>();
 
+  const renderedBlocks = useMemo(() => {
+    if (!story?.content) return [];
+    return parseStoryBlocks(story.content).map((block) => {
+      if (block.type === "image") return block;
+      const parsed = nlp<{
+        paragraphs: () => { json: () => { terms: any[]; text: string }[][] };
+      }>(block.text);
+      return {
+        type: "paragraph" as const,
+        sentences: parsed.paragraphs().json().flat(),
+      };
+    });
+  }, [story?.content]);
+
   useEffect(() => {
+    if (!ref.current) return;
     const marker = new Mark(ref.current);
     if (marked) {
       const words = uniq([
@@ -68,6 +81,9 @@ export const StoryViewer = (props: {
       marker.unmark();
     };
   }, [meanings, pendingLookups, marked]);
+
+  if (!story || !doc) return null;
+  const faviconUrl = displayableResourceUrl(story.metadata?.favicon);
 
   return (
     <EjReader>
@@ -118,19 +134,26 @@ export const StoryViewer = (props: {
         >
           <h1>{story.title}</h1>
 
-          {paragraphs.map((sentences, i: number) => (
-            <p key={`paragraph-${i}`}>
-              {sentences.map((sentence, j: number) => {
-                if (sentence.text.match(/!\[\]\(\S+\)/g)) {
-                  const [img] = sentence.text.match(/!\[\]\(\S+\)/g);
-                  const src = displayableResourceUrl(
-                    img.replace(/!\[\]\(/g, "").replace(/\)/g, "")
-                  );
-                  if (!src) return null;
-                  return <img key={`paragraph-${i}-sentence-${j}`} src={src} />;
-                }
+          {renderedBlocks.map((block, i: number) => {
+            if (block.type === "image") {
+              const src = displayableResourceUrl(block.src);
+              if (!src) return null;
+              return (
+                <figure key={`image-${i}`} className="my-5">
+                  <img
+                    src={src}
+                    alt={block.alt}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className="mx-auto max-w-full h-auto rounded-ej border border-ej-line"
+                  />
+                </figure>
+              );
+            }
 
-                return (
+            return (
+              <p key={`paragraph-${i}`}>
+                {block.sentences.map((sentence, j: number) => (
                   <span
                     className="sentence select-auto whitespace-normal"
                     key={`paragraph-${i}-sentence-${j}`}
@@ -143,10 +166,10 @@ export const StoryViewer = (props: {
                       </Fragment>
                     ))}
                   </span>
-                );
-              })}
-            </p>
-          ))}
+                ))}
+              </p>
+            );
+          })}
         </article>
       </div>
     </EjReader>

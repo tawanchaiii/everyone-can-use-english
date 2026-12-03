@@ -22,6 +22,7 @@ import {
   createLookupCacheKey,
   createAICacheKey,
 } from "@/lib/local-ai-services";
+import { stripStoryImages } from "@/lib/story-content";
 
 type RuntimeAISettings = {
   currentGptEngine?: GptEngineSettingType;
@@ -110,11 +111,15 @@ export const useAiCommand = () => {
     return result;
   };
 
-  const extractStory = async (story: StoryType) => {
+  const extractStory = async (
+    story: StoryType,
+    level?: "A2" | "B1" | "B2" | "C1"
+  ) => {
     const res = await extractStoryCommand(
-      story.content,
+      stripStoryImages(story.content),
       learningLanguage,
-      providerOptions(modelFor("extractStory"))
+      providerOptions(modelFor("extractStory")),
+      level
     );
     const { words = [], idioms = [] } = res;
 
